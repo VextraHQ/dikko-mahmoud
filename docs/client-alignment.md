@@ -3,6 +3,42 @@
 Implementation status: implemented for local review. Verification is recorded in
 [the October log archive](archive/implementation-log-2026-10.md); content and consent gates remain.
 
+## Development update · 14 December 2026
+
+The firm asked Vextra to continue development while it prepares the remaining
+content, as reported by the user. Start with the CMS and enquiry preparation
+described in the [delivery checklist](handover-checklist.md). Collect final
+copy, edited photographs and access in parallel. Written design approval and
+the domain decision remain open in the project record. The Careers and Awards
+holds and the Selected matters publication-consent rules still apply.
+
+## Meeting follow-up · 24 November 2026
+
+- Mustapha is happy with the finalised design and is seeking the partners' formal
+  written sign-off. Record it as outstanding, not as approval already received.
+  He requested the proposed remaining-stage schedule while that approval is
+  being obtained. This is not acceptance of calendar dates or authorisation to
+  activate providers. The client follow-up is drafted, not confirmed sent.
+- The firm asked to hold Careers and Awards for now. Careers remains unbuilt and
+  absent from all menus. Awards is retained in the code, but its Firm section and
+  archive are disabled even in the no-index preview. Its archive is excluded from
+  route availability and the sitemap. Neither is a launch dependency unless the
+  firm explicitly asks to resume it.
+- Selected matters is unchanged: links stay hidden, Home and practice consent
+  gates remain, and the deliberate no-index listing/detail preview still exists.
+  The Awards hold does not alter any matter's publication status.
+- A new website domain is being considered, not confirmed. Do not register one,
+  change the current fallback URL, move email or change DNS from this discussion.
+  Obtain the firm's confirmed address and ownership/access decision before final
+  canonical URLs, sharing previews, sender verification, redirects and launch.
+  The old domain's email and redirect dependencies still need checking even if
+  the website uses a different domain.
+- Remaining stages and inputs are proposed in [delivery-plan.md](delivery-plan.md).
+  Provider activation and deployment remain separate authorised checkpoints.
+  The client-facing schedule uses the usual Vextra cover and letterhead and is
+  stored outside the repository. Its three-week programme is an estimate subject
+  to approval, account access, content delivery and review availability.
+
 ## Client correction batch · 11 November 2026
 
 From the client's review email; implemented for local review.
@@ -194,8 +230,9 @@ when indexing is enabled. The existing firm/client/matter approval rules stand.
 
 ### Careers (`/careers`)
 
-- A design has been supplied. Implementation waits for the firm's response on
-  its recruitment process; Careers remains in the proposal's scope.
+- A design has been supplied. The firm put Careers on hold on 24 November.
+  Retain it in scope, but do not build or treat it as a launch dependency until
+  explicitly resumed.
 - Hidden from the header, mobile menu and footer until ready. The route is
   reserved, not implemented. See [the Careers brief](routes/careers.md) for
   the CMS vacancy and email/external-application requirements.

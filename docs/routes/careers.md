@@ -1,7 +1,9 @@
 # Careers (`/careers`)
 
-**Status: deferred. The user confirms a design is available. Implementation
-waits for the client’s recruitment-process response. Careers remains in scope.**
+**Status: on hold at the firm's request, confirmed on 24 November 2026.
+A design is available; the route remains unbuilt and hidden. Retain the scope
+record, but exclude Careers from the current launch dependencies unless the
+firm explicitly asks to resume it.**
 
 ## What exists today
 
@@ -13,7 +15,8 @@ waits for the client’s recruitment-process response. Careers remains in scope.
 
 ## Needed before building
 
-1. Review the supplied design against the client’s recruitment-process response.
+1. Obtain an explicit instruction from the firm to resume Careers, then review
+   the supplied design against its recruitment-process response.
 2. From the firm: whether it lists open roles, takes general applications, or
    both; who receives applications; and the wording about the firm as a place
    to work.

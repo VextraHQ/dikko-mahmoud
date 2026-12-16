@@ -6,6 +6,7 @@ import {
   emptyFilters,
   filtersToSearch,
   readFilters,
+  type DirectoryFilterValues,
   type DirectoryFilters,
 } from "@/lib/people/directory";
 import { routes } from "@/lib/routes";
@@ -25,7 +26,7 @@ const urlDelay = 300;
  * - `resetKey` changes on clear so uncontrolled fields remount with the new values.
  */
 export function usePeopleFilters(
-  valid: { practices: readonly string[]; roles: readonly string[] },
+  valid: DirectoryFilterValues,
   searchInputId: string,
 ) {
   const searchParams = useSearchParams();

@@ -3,7 +3,7 @@
 import { Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PracticeFilter } from "@/components/people/practice-filter";
+import { FilterSelect } from "@/components/shared/filter-select";
 import { peopleDirectory as copy } from "@/content/people";
 import type { PeopleDirectoryData } from "@/lib/people/directory-data";
 import { filterParams, type DirectoryFilters } from "@/lib/people/directory";
@@ -11,35 +11,55 @@ import { cn } from "@/lib/utils";
 
 export const peopleSearchInputId = "people-search";
 
+export type DirectorySelectName = "practice" | "office";
+
 /**
- * Search, practice and role controls as one plain form. The fields are
- * uncontrolled for search/role and controlled for the themed practice select.
- * A hidden field keeps practice in FormData when search or role changes. The
- * same markup works in the server fallback. Controls with no useful data
- * (one role, no confirmed practices) are left out.
+ * Search, practice, office and role controls as one plain form. The fields
+ * are uncontrolled for search/role and controlled for the themed selects.
+ * Hidden fields keep practice and office in FormData when search or role
+ * changes. The same markup works in the server fallback. Controls with no
+ * useful data (one role, no confirmed practices or offices) are left out.
  */
 export function DirectoryToolbar({
   data,
   filters,
   onChange,
   onClearQuery,
-  onPracticeChange,
+  onSelectChange,
 }: {
   data: PeopleDirectoryData;
   filters: DirectoryFilters;
   onChange?: (form: FormData) => void;
   onClearQuery?: () => void;
-  onPracticeChange?: (practice: string) => void;
+  onSelectChange?: (name: DirectorySelectName, value: string) => void;
 }) {
   const roleOptions = [{ id: "", label: copy.allRoles }, ...data.roles];
+  const selects = (
+    [
+      {
+        name: filterParams.practice,
+        label: copy.practiceLabel,
+        closeLabel: copy.closePractices,
+        allLabel: copy.allPractices,
+        options: data.practices,
+      },
+      {
+        name: filterParams.office,
+        label: copy.officeLabel,
+        closeLabel: copy.closeOffices,
+        allLabel: copy.allOffices,
+        options: data.offices,
+      },
+    ] as const
+  ).filter((select) => select.options.length > 0);
   return (
     <form
       role="search"
       aria-label={copy.toolbarLabel}
       onChange={(event) => {
         // Radix Select emits a change from its hidden native select inside
-        // forms. Practice already has a callback; only read the text/radio
-        // fields here so that event cannot restore a stale practice value.
+        // forms. Practice and office already have callbacks; only read the
+        // text/radio fields here so that event cannot restore a stale value.
         const target = event.target;
         if (
           target instanceof HTMLInputElement &&
@@ -52,15 +72,22 @@ export function DirectoryToolbar({
       onSubmit={(event) => event.preventDefault()}
       className="grid gap-4"
     >
-      {/* Search takes the full width unless the practice dropdown sits beside it. */}
+      {/* Search takes the full width unless dropdowns sit beside it. */}
       <div
         className={cn(
           "grid min-w-0 gap-4",
-          data.practices.length > 0 &&
+          selects.length === 1 &&
             "lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]",
+          selects.length === 2 &&
+            "sm:grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)]",
         )}
       >
-        <div className="group/search relative min-w-0">
+        <div
+          className={cn(
+            "group/search relative min-w-0",
+            selects.length === 2 && "sm:col-span-2 lg:col-span-1",
+          )}
+        >
           <Search
             aria-hidden="true"
             strokeWidth={1.5}
@@ -92,23 +119,33 @@ export function DirectoryToolbar({
             </Button>
           )}
         </div>
-        {data.practices.length > 0 && (
-          <div className="min-w-0">
-            <label htmlFor="people-practice" className="sr-only">
-              {copy.practiceLabel}
+        {selects.map((select) => (
+          <div key={select.name} className="min-w-0">
+            <label htmlFor={`people-${select.name}`} className="sr-only">
+              {select.label}
             </label>
             <input
               type="hidden"
-              name={filterParams.practice}
-              value={filters.practice}
+              name={select.name}
+              value={filters[select.name]}
             />
-            <PracticeFilter
-              practices={data.practices}
-              value={filters.practice}
-              onChange={onPracticeChange}
+            <FilterSelect
+              id={`people-${select.name}`}
+              label={select.label}
+              closeLabel={select.closeLabel}
+              value={filters[select.name]}
+              options={[
+                { value: "", label: select.allLabel },
+                ...select.options.map((option) => ({
+                  value: option.id,
+                  label: option.title,
+                })),
+              ]}
+              onChange={(value) => onSelectChange?.(select.name, value)}
+              sheet
             />
           </div>
-        )}
+        ))}
       </div>
 
       {data.roles.length > 1 && (

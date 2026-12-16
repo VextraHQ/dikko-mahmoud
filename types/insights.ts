@@ -30,6 +30,14 @@ export type InsightReference = {
   note?: string;
 };
 
+export type InsightDownload = {
+  assetId: string;
+  title: string;
+  filename: string;
+  format: string;
+  sizeBytes?: number;
+};
+
 export type CalloutBlock = {
   _type: "takeaways";
   _key: string;
@@ -98,6 +106,7 @@ export type InsightCard = Omit<
 export type InsightArticle = InsightCard & {
   body: InsightBlock[];
   references: InsightReference[];
+  download?: InsightDownload;
   practices: { slug: string; title: string; summary: string }[];
   seo?: InsightSource["seo"];
 };

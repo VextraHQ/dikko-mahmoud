@@ -2,7 +2,7 @@ import { practiceIndex as practiceCatalogue } from "@/content/practice-index";
 import { availableProfileSlugs, directoryPeople } from "@/lib/people/roster";
 import { previewOptions } from "@/lib/preview";
 import { availableMatterIds } from "@/content/matter-manifest";
-import { availableAwardIds } from "@/content/awards";
+import { availableAwardIds, awardsEnabled } from "@/content/awards";
 
 // Every internal page address lives here. Components link with `routes.*`,
 // never a hand-typed path, so renaming a page is a one-line change.
@@ -22,6 +22,7 @@ export const routes = {
   person: (slug: string) => `/people/${slug}`,
   insights: "/insights",
   insight: (id: string) => `/insights/${id}`,
+  insightDownload: (id: string) => `/insights/${id}/download`,
   careers: "/careers",
   contact: "/contact",
   smeRetainer: "/sme-retainer",
@@ -45,7 +46,8 @@ export const launchedRoutes: readonly string[] = [
   routes.terms,
   routes.insights,
   routes.contact,
-  ...(previewOptions.allowPreview || availableAwardIds(previewOptions).length
+  ...(awardsEnabled &&
+  (previewOptions.allowPreview || availableAwardIds(previewOptions).length)
     ? [routes.awards]
     : []),
   ...practiceCatalogue.map((practice) => routes.practiceArea(practice.slug)),

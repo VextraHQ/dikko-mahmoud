@@ -1,12 +1,16 @@
 # Insights — layout and content contract
 
-## Remaining proposal requirement · 12 November 2026
+## Local Insights editor model · 14 December 2026
 
-The proposal includes optional document attachments/downloads on articles.
-Today's `InsightSource` and renderer have no document-download field or control.
-Add the file contract, CMS validation and accessible presentation during the
-integration pass, showing nothing when an article has no file. The current rich
-article layout does not complete this requirement. See
+The existing corporate-decisions sample now reads through the editor model and
+remains the lead Home card. The archive and detail use the same record, author
+reference, practice reference and media. The slug and layout are unchanged.
+
+The detail page shows a download link with its label, file format and size when
+known. The sample TXT response sits behind the same article eligibility check
+as the detail page. Articles without a valid attachment show no download link.
+Studio registration, actual asset access and delivery are still pending. See
+[the local walkthrough](../../sanity/README.md) and
 [the handover checklist](../handover-checklist.md).
 
 ## Status and scope · 3 November 2026

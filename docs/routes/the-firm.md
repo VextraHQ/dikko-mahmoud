@@ -121,7 +121,16 @@ wireframe graphics as public-site photographs.
 - Without JavaScript, the historical text must remain readable through a simple
   static/disclosure fallback. No empty timeline shell or offscreen focus targets.
 
-## Awards and recognition contract · updated 20 November 2026
+## Awards and recognition contract · updated 24 November 2026
+
+**Current status: held at the firm's request on 24 November.** The implementation
+below is retained, not removed. `awardsEnabled` in `content/awards.ts` is false:
+`AwardsSection` returns no markup, the archive returns not found, and the route
+registry/sitemap omit it, including in the no-index preview. Re-enable only on
+explicit instruction and then apply the existing content/publication checks.
+No award is approved or withheld by changing this presentation switch. Careers
+and Selected matters keep their own, separate controls. The states below describe
+behaviour only after Awards is enabled again.
 
 Reference: Figma frame `142-7940` in "Dikko - Mahmoud Dev" (Awards and
 recognition, after Core values). First agreed on 19 November in the "Awards

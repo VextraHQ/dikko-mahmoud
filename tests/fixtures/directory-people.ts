@@ -29,6 +29,7 @@ export function makeDirectoryPeople(count = 60): DirectoryPerson[] {
       portrait: null,
       seniority,
       practices: [{ id: practice.slug, title: practice.title }],
+      offices: [],
     };
   });
 }

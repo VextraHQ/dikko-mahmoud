@@ -7,6 +7,10 @@ import {
   insightSelection,
 } from "@/content/insight-articles";
 import { demoInsightBodies } from "@/content/insight-bodies";
+import {
+  insightEditorFixture,
+  insightFixtureSlug,
+} from "@/content/insight-editor-fixture";
 import { people } from "@/content/people";
 import { practiceIndex } from "@/content/practice-index";
 import { previewOptions } from "@/lib/preview";
@@ -18,6 +22,7 @@ import {
   validInsightImage,
 } from "@/lib/insights/article";
 import { matchesSearch } from "@/lib/search";
+import { projectInsightEditorData } from "@/lib/insights/editor-data";
 import { defaultInsightView, insightPageSize } from "@/lib/insights/query";
 import {
   insightTypes,
@@ -25,22 +30,39 @@ import {
   type InsightAuthor,
   type InsightBlock,
   type InsightCard,
+  type InsightDownload,
   type InsightPage,
   type InsightQuery,
   type InsightReference,
   type InsightSource,
 } from "@/types/insights";
 
-type Bodies = Record<
-  string,
-  { body: InsightBlock[]; references: InsightReference[] }
->;
+export type InsightContent = {
+  body: InsightBlock[];
+  references: InsightReference[];
+  download?: InsightDownload;
+};
 
-export type InsightData = { index: readonly InsightSource[]; bodies: Bodies };
+export type InsightData = {
+  index: readonly InsightSource[];
+  bodies: Record<string, InsightContent>;
+  homeIds?: readonly string[];
+};
 
+const editorData = projectInsightEditorData(
+  insightEditorFixture,
+  previewOptions,
+);
 const localData: InsightData = {
-  index: demoInsightIndex,
-  bodies: demoInsightBodies,
+  index: [
+    ...demoInsightIndex.filter((source) => source.id !== insightFixtureSlug),
+    ...editorData.index,
+  ],
+  bodies: { ...demoInsightBodies, ...editorData.bodies },
+  homeIds: [
+    ...editorData.homeIds,
+    ...insightSelection.homeIds.filter((id) => id !== insightFixtureSlug),
+  ],
 };
 type Options = { allowPreview: boolean; now?: number };
 
@@ -59,7 +81,7 @@ function authorsFor(source: InsightSource): InsightAuthor[] {
 
 export function insightIssues(
   source: InsightSource,
-  content: Bodies[string] | undefined,
+  content: InsightContent | undefined,
   options: Options,
 ): string[] {
   const issues: string[] = [];
@@ -223,15 +245,17 @@ export function resolveInsight(
   const source = data.index.find((entry) => entry.id === id);
   if (!source || insightIssues(source, data.bodies[id], options).length)
     return null;
-  const references = data.bodies[id].references.filter(
+  const content = data.bodies[id];
+  const references = content.references.filter(
     (ref, index, refs) =>
       refs.findIndex((item) => item.id === ref.id || item.href === ref.href) ===
       index,
   );
   return {
     ...toCard(source, data),
-    body: data.bodies[id].body,
+    body: content.body,
     references,
+    download: content.download,
     practices: practiceIndex.filter((practice) =>
       source.practiceIds.includes(practice.slug),
     ),
@@ -313,12 +337,18 @@ export const getInsight = cache(async (id: string) => {
   return resolveInsight(id);
 });
 
-export function getInsightSlugs(options: Options = previewOptions) {
-  return eligibleInsightSources(options).map((source) => source.id);
+export function getInsightSlugs(
+  options: Options = previewOptions,
+  data = localData,
+) {
+  return eligibleInsightSources(options, data).map((source) => source.id);
 }
 
-export function getInsightSitemapEntries() {
-  return eligibleInsightSources().map((source) => ({
+export function getInsightSitemapEntries(
+  options: Options = previewOptions,
+  data = localData,
+) {
+  return eligibleInsightSources(options, data).map((source) => ({
     id: source.id,
     modified: source.revisedAt ?? source.publishedAt,
   }));
@@ -351,11 +381,14 @@ export function getRelatedInsights(
     .map((candidate) => toCard(candidate, data));
 }
 
-export function getHomeInsights(options: Options = previewOptions) {
-  const available = eligibleInsightSources(options);
-  const selected = insightSelection.homeIds.flatMap((id) => {
+export function getHomeInsights(
+  options: Options = previewOptions,
+  data = localData,
+) {
+  const available = eligibleInsightSources(options, data);
+  const selected = (data.homeIds ?? insightSelection.homeIds).flatMap((id) => {
     const item = available.find((source) => source.id === id);
-    return item ? [toCard(item, localData)] : [];
+    return item ? [toCard(item, data)] : [];
   });
   const [feature, ...supporting] = selected;
   return feature ? { feature, supporting: supporting.slice(0, 3) } : null;
@@ -366,8 +399,9 @@ export function getPracticeInsights(
   practiceSlug: string,
   limit = 3,
   options: Options = previewOptions,
+  data = localData,
 ) {
-  return eligibleInsightSources(options)
+  return eligibleInsightSources(options, data)
     .filter((source) => source.practiceIds.includes(practiceSlug))
     .sort(
       (a, b) =>
@@ -375,5 +409,5 @@ export function getPracticeInsights(
         a.id.localeCompare(b.id),
     )
     .slice(0, limit)
-    .map((source) => toCard(source, localData));
+    .map((source) => toCard(source, data));
 }

@@ -16,14 +16,18 @@ import {
   readFilters,
   showDirectoryToolbar,
 } from "@/lib/people/directory";
+import { projectPeopleEditorData } from "@/lib/people/editor-data";
 import { normalizeText } from "@/lib/search";
+import { personDocument } from "@/sanity/people-schema";
 import { makeDirectoryPeople } from "./fixtures/directory-people";
+import { peopleEditorFixture } from "./fixtures/people-editor";
 
 const preview = { allowPreview: true };
 const team = makeDirectoryPeople(60);
 const valid = {
   practices: ["energy-oil-gas", "litigation-dispute-resolution"],
   roles: ["partner", "associate"],
+  offices: ["abuja", "kano"],
 };
 
 describe("directory records", () => {
@@ -34,6 +38,7 @@ describe("directory records", () => {
         "id",
         "initials",
         "name",
+        "offices",
         "portrait",
         "practices",
         "role",
@@ -188,6 +193,7 @@ describe("filterPeople", () => {
       query: "test",
       role: "partner",
       practice: "energy-oil-gas",
+      office: "",
     });
     expect(result.length).toBeGreaterThan(0);
     for (const person of result) {
@@ -218,12 +224,13 @@ describe("groupPeople", () => {
 describe("URL filters", () => {
   it("reads known values and ignores unknown ones", () => {
     const params = new URLSearchParams(
-      "q=ab&practice=energy-oil-gas&role=chairman",
+      "q=ab&practice=energy-oil-gas&role=chairman&office=lagos",
     );
     expect(readFilters(params, valid)).toEqual({
       query: "ab",
       practice: "energy-oil-gas",
       role: "",
+      office: "",
     });
   });
 
@@ -232,9 +239,13 @@ describe("URL filters", () => {
       query: " ab mahmoud ",
       practice: "litigation-dispute-resolution",
       role: "partner",
+      office: "kano",
     };
     const search = filtersToSearch(filters);
     expect(search).toBe(
+      "?q=ab+mahmoud&practice=litigation-dispute-resolution&role=partner&office=kano",
+    );
+    expect(filtersToSearch({ ...filters, office: "" })).toBe(
       "?q=ab+mahmoud&practice=litigation-dispute-resolution&role=partner",
     );
     expect(readFilters(new URLSearchParams(search), valid)).toEqual({
@@ -268,5 +279,269 @@ describe("showDirectoryToolbar", () => {
   it("passes the preview switch through from the page data", () => {
     expect(peopleDirectoryData({ allowPreview: true }).preview).toBe(true);
     expect(peopleDirectoryData({ allowPreview: false }).preview).toBe(false);
+  });
+});
+
+describe("office references from the editor model", () => {
+  const listed = (options = preview) =>
+    projectPeopleEditorData(peopleEditorFixture, options).map(
+      toDirectoryPerson,
+    );
+  const byKey = (people: ReturnType<typeof listed>, key: string) =>
+    people.find((person) => person.slug === `test-person-${key}`);
+
+  it("resolves valid references to stable IDs and readable labels", () => {
+    const abuja = byKey(listed(), "abuja");
+    expect(abuja?.offices).toEqual([{ id: "abuja", title: "Abuja" }]);
+    expect(abuja?.practices).toEqual([
+      { id: "energy-oil-gas", title: "Energy, Oil & Gas" },
+    ]);
+  });
+
+  it("keeps unassigned people and those with missing, deleted or unknown references", () => {
+    const people = listed();
+    expect(byKey(people, "unassigned")?.offices).toEqual([]);
+    const missing = byKey(people, "missing");
+    expect(missing).toBeDefined();
+    expect(missing?.offices).toEqual([]);
+    expect(missing?.practices).toEqual([]);
+  });
+
+  it("offers only offices that an eligible listed person holds", () => {
+    const data = peopleDirectoryData(preview, listed());
+    // The draft moves the Kano person to Abuja; Lagos is only withheld.
+    expect(data.offices).toEqual([{ id: "abuja", title: "Abuja" }]);
+    expect(data.people.map((person) => person.slug)).not.toContain(
+      "test-person-withheld",
+    );
+  });
+
+  it("keeps CMS draft state separate from firm approval", () => {
+    const publicPeople = listed({ allowPreview: false });
+    expect(byKey(publicPeople, "kano")?.offices).toEqual([
+      { id: "kano", title: "Kano" },
+    ]);
+    expect(byKey(publicPeople, "pending")).toBeUndefined();
+    expect(
+      peopleDirectoryData({ allowPreview: false }, publicPeople).offices,
+    ).toEqual([
+      { id: "abuja", title: "Abuja" },
+      { id: "kano", title: "Kano" },
+    ]);
+    expect(byKey(listed(), "pending")).toBeDefined();
+  });
+
+  it("drops records that cannot be listed or would share an address", () => {
+    const base = peopleEditorFixture.people[0];
+    const project = (people: typeof peopleEditorFixture.people) =>
+      projectPeopleEditorData({ ...peopleEditorFixture, people }, preview);
+    expect(project([{ ...base, name: "  " }])).toEqual([]);
+    expect(project([{ ...base, seniority: "chairman" }])).toEqual([]);
+    expect(project([{ ...base, slug: { current: "Not A Slug" } }])).toEqual([]);
+    expect(project([base, { ...base, _id: "person-test-copy" }]).length).toBe(
+      0,
+    );
+  });
+
+  it("shows no office option, and ignores ?office=, when nobody is assigned", () => {
+    const current = peopleDirectoryData(preview);
+    expect(current.offices).toEqual([]);
+    expect(
+      readFilters(new URLSearchParams("office=abuja"), {
+        practices: [],
+        roles: ["partner"],
+        offices: current.offices.map((office) => office.id),
+      }).office,
+    ).toBe("");
+  });
+
+  it("combines office with search, role and practice", () => {
+    const people = listed();
+    const ids = (filters: Partial<typeof emptyFilters>) =>
+      filterPeople(people, { ...emptyFilters, ...filters }).map((p) => p.slug);
+    expect(ids({ office: "abuja" })).toEqual([
+      "test-person-abuja",
+      "test-person-kano",
+    ]);
+    expect(ids({ office: "abuja", role: "partner" })).toEqual([
+      "test-person-abuja",
+    ]);
+    expect(
+      ids({ office: "abuja", practice: "litigation-dispute-resolution" }),
+    ).toEqual(["test-person-kano"]);
+    expect(ids({ office: "abuja", query: "kano" })).toEqual([
+      "test-person-kano",
+    ]);
+    expect(ids({ office: "abuja", role: "counsel" })).toEqual([]);
+  });
+
+  it("keeps the leadership feature only while no office is chosen", () => {
+    const people = listed();
+    const featured = people[0].id;
+    expect(
+      directoryPresentation(people, emptyFilters, featured).showFeatured,
+    ).toBe(true);
+    const filtered = directoryPresentation(
+      people,
+      { ...emptyFilters, office: "abuja" },
+      featured,
+    );
+    expect(filtered.showFeatured).toBe(false);
+    expect(filtered.results.map((person) => person.id)).toContain(featured);
+    expect(hasActiveFilters({ ...emptyFilters, office: "abuja" })).toBe(true);
+  });
+
+  it("describes office and practice references for editors", () => {
+    const field = (name: string) =>
+      personDocument.fields.find((item) => item.name === name);
+    expect(field("offices")?.of).toEqual([
+      expect.objectContaining({ type: "reference", to: [{ type: "office" }] }),
+    ]);
+    expect(field("practices")?.of).toEqual([
+      expect.objectContaining({
+        type: "reference",
+        to: [{ type: "practice" }],
+      }),
+    ]);
+    expect(field("offices")?.description).toContain(
+      "A blank office keeps the person in the directory.",
+    );
+    expect(
+      personDocument.preview.prepare({
+        title: "Test Person",
+        subtitle: "Partner",
+        status: "pending",
+      }),
+    ).toEqual({ title: "Test Person", subtitle: "Partner · Pending" });
+  });
+});
+
+describe("editor drafts and permanent keys", () => {
+  const [abuja] = peopleEditorFixture.people;
+  const project = (
+    input: Partial<typeof peopleEditorFixture>,
+    options = preview,
+  ) => projectPeopleEditorData({ ...peopleEditorFixture, ...input }, options);
+  const slugs = (people: ReturnType<typeof project>) =>
+    people.map((person) => person.slug);
+
+  it("skips unfinished person and office drafts and still loads the roster", () => {
+    const people = [
+      ...peopleEditorFixture.people,
+      { _id: "drafts.person-new" },
+      { _id: "drafts.person-test-abuja", slug: null },
+    ];
+    const offices = [
+      ...peopleEditorFixture.offices,
+      { _id: "drafts.office-new" },
+      { _id: "drafts.office-kano", slug: { current: "" } },
+    ];
+    for (const options of [preview, { allowPreview: false }]) {
+      const result = project({ people, offices }, options);
+      expect(slugs(result)).toEqual(slugs(project({}, options)));
+      expect(
+        result.find((p) => p.slug === "test-person-abuja")?.officeIds,
+      ).toEqual(["abuja"]);
+    }
+  });
+
+  it("ignores draft-only offices and practices in public reads", () => {
+    const offices = [
+      {
+        _id: "drafts.office-abuja",
+        title: "Abuja",
+        slug: { current: "abuja" },
+      },
+    ];
+    const practices = [
+      {
+        _id: "drafts.practice-energy-oil-gas",
+        title: "Energy, Oil & Gas",
+        slug: { current: "energy-oil-gas" },
+      },
+    ];
+    const people = [abuja];
+    const publicPerson = project(
+      { people, offices, practices },
+      { allowPreview: false },
+    )[0];
+    expect(publicPerson.officeIds).toEqual([]);
+    expect(publicPerson.practiceIds).toEqual([]);
+    expect(
+      peopleDirectoryData({ allowPreview: false }, [
+        toDirectoryPerson(publicPerson),
+      ]).offices,
+    ).toEqual([]);
+    const previewPerson = project({ people, offices, practices })[0];
+    expect(previewPerson.officeIds).toEqual(["abuja"]);
+    expect(previewPerson.practiceIds).toEqual(["energy-oil-gas"]);
+  });
+
+  it("keeps the published profile address and office key when a draft renames them", () => {
+    const people = [
+      abuja,
+      {
+        ...abuja,
+        _id: `drafts.${abuja._id}`,
+        slug: { current: "test-person-renamed" },
+      },
+      {
+        _id: "drafts.person-test-new",
+        name: "Test Person new",
+        slug: { current: "test-person-new" },
+        role: "Associate",
+        seniority: "associate",
+        initials: "TP",
+        publicationStatus: "approved" as const,
+      },
+    ];
+    const offices = [
+      ...peopleEditorFixture.offices,
+      {
+        _id: "drafts.office-abuja",
+        title: "Abuja",
+        slug: { current: "abuja-hq" },
+      },
+    ];
+    const result = project({ people, offices });
+    expect(slugs(result)).toEqual(["test-person-abuja", "test-person-new"]);
+    expect(result[0].officeIds).toEqual(["abuja"]);
+  });
+
+  it("validates that Studio drafts keep the published address", async () => {
+    const field = personDocument.fields.find((item) => item.name === "slug");
+    const validate = async (
+      current: string | undefined,
+      published: string | null,
+      id = "drafts.person-test",
+    ) => {
+      let check:
+        | ((value: unknown, context: unknown) => Promise<true | string>)
+        | undefined;
+      const rule = {
+        required: () => rule,
+        custom: (fn: typeof check) => {
+          check = fn;
+          return rule;
+        },
+      };
+      (field?.validation as (rule: unknown) => unknown)(rule);
+      const client = { fetch: async () => published };
+      return check?.(
+        { current },
+        {
+          document: { _id: id },
+          getClient: () => ({ withConfig: () => client }),
+        },
+      );
+    };
+    expect(await validate("test-person", "test-person")).toBe(true);
+    expect(await validate("test-person", null)).toBe(true);
+    expect(await validate("test-person-renamed", "test-person")).toBe(
+      "Keep the published address. Agree a redirect before changing it.",
+    );
+    expect(await validate(undefined, null)).toBe(
+      "Use lowercase words separated by hyphens.",
+    );
   });
 });

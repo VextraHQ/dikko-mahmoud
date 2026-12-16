@@ -2,6 +2,20 @@
 
 ## Current objective
 
+**14 December development update:** The firm asked Vextra to continue while
+the remaining content is prepared. The next batch is local CMS and enquiry
+development using preview data. Final migration, live service setup and release
+remain dependent on their respective inputs in the [delivery checklist](handover-checklist.md).
+
+**24 November meeting update:** design finalised with Mustapha; the partners'
+written approval is still outstanding. Careers and Awards are on hold at the
+firm's request and are not launch dependencies unless explicitly resumed.
+Awards remains built but its Firm section and archive are disabled, including in
+preview and the sitemap. Careers remains unbuilt and hidden. Selected matters
+retains its separate navigation and publication-consent gates unchanged.
+A possible new domain is unconfirmed; no URL, DNS or email changes are authorised.
+The proposed remaining stages are in [delivery-plan.md](delivery-plan.md).
+
 The client-alignment pass is implemented for local review; see
 [client-alignment.md](client-alignment.md) for the authoritative before/after scope.
 Use [handover-checklist.md](handover-checklist.md) for the full delivery status
@@ -22,14 +36,13 @@ marked. These are working route presentations, not publication approval.
 Article-author references and brochure biography drafts are prepared; no author or
 unconfirmed profile copy is invented. Insights listing/articles are now implemented for no-index review. Contact is
 implemented for visual review (preview submission, no delivery). Careers
-has a supplied design and remains deferred until the firm confirms its
-recruitment process; see [routes/careers.md](routes/careers.md). Nine practices, SME and
+has a supplied design and is on hold at the firm's request (24 November); see [routes/careers.md](routes/careers.md). Nine practices, SME and
 Terms are in the agreed scope, awaiting the firm's written acknowledgement.
 
 Capital Markets placement, final practice names, current biographies, media,
 permissions, SME/legal text and missing contact details remain firm review gates.
-Sanity, other providers, deployment and the later Claude workflow remain outside
-this checkpoint. Vercel Analytics, hero autoplay and Firm Journey are preserved.
+Local CMS and enquiry development are next. Live provider setup needs firm-owned
+access and deployment remains a separate release milestone.
 
 ## People checkpoint history
 
@@ -74,38 +87,38 @@ Careers is the remaining unbuilt primary route checkpoint. Contact delivery
 
 ## Status
 
-| Milestone                                   | Status   | Outcome                                                                                    |
-| ------------------------------------------- | -------- | ------------------------------------------------------------------------------------------ |
-| 1. Repository foundation                    | Complete | Local Next.js, TypeScript, Tailwind, ESLint, Prettier, docs, and Git foundation            |
-| 1a. Temporary holding page                  | Complete | Responsive, no-index interim screen pending approved design work                           |
-| 2. Figma audit and homepage brief           | Complete | Frames, brand direction, section map, and provisional content identified                   |
-| 2a. Fonts, tokens, and shadcn foundations   | Complete | Lean reusable system derived from the supplied design                                      |
-| 2b. Navigation and hero                     | Review   | Responsive checkpoint with manual fades, text motion and image preparation                 |
-| 2b.1 Firm facts and story                   | Review   | Responsive sections, shared firm content, placeholders and one-time reveals                |
-| 2b.2 Sticky navigation and selected clients | Review   | Route-aware header and accessible placeholder marquee                                      |
-| 2b.3 Practice-area explorer                 | Review   | Nine shared practices, desktop index, mobile accordion, photo placeholders                 |
-| 2b.4 Selected matters                       | Review   | Consent-gated records; pending matters hidden; approved selection fallback                 |
-| 2b.5 Maintainability audit                  | Review   | Style ownership, click-only matters, accessibility fixes and aligned docs                  |
-| 2b.6 People, client perspectives, insights  | Review   | Four-person preview, testimonials removed, article-author support                          |
-| 2c. FAQ, enquiry CTA and footer             | Review   | Shared Accordion, two CTA surfaces and footer; stock avatars removed                       |
-| 2c.1 Whole-page presentation QA             | Hold     | Homepage visuals held for client identity/content/imagery review                           |
-| 2d. Final publication content               | Waiting  | Approved portraits, imagery, publication consent and destinations                          |
-| 3. Information architecture                 | Scoped   | Firm route, shared ownership and destination activation mapped; other routes later         |
-| 4. Desktop and mobile design references     | Supplied | User-provided Figma frames; missing states resolved during audit                           |
-| 5. Secondary-page implementation            | Review   | Primary route previews built except Careers; approved content and integrations remain      |
-| 5a. The Firm                                | Review   | Route, shared reuse and interactions implemented; content/media gates remain               |
-| 5b. Practice areas                          | Review   | Hub/menu and nine detail previews; full detail content supplied only for Corporate         |
-| 5c. Client alignment and SME/legal previews | Review   | Shared catalogue, consent controls, copy corrections and three route previews              |
-| 5d. People directory and profiles           | Review   | Editorial directory, four profiles, shared popup/page and data-driven filters              |
-| 5e. Selected matters listing and details    | Review   | Four sourced experiences, separate instructions, consent-gated static routes               |
-| 5f. Insights listing and articles           | Review   | Shared Home catalogue, server pagination, rich reading/share UX and demo-only data         |
-| 5g. Contact page and enquiry form           | Review   | Reason-first form, preview submission, offices and maps; no email delivery yet             |
-| 5h. Codebase clean-up                       | Review   | Licence, security headers, plan docs, folder tidy, comment pass, quick speed wins          |
-| 5i. Careers                                 | Waiting  | Design supplied; build waits for the firm's recruitment requirements (`routes/careers.md`) |
-| 5j. Motion                                  | Complete | Native CSS motion, no animation library; signed off 15 November; Home unchanged            |
-| 5k. Awards                                  | Review   | Firm section and archive built 19–20 November; records and photo rights from the firm      |
-| 6. CMS and service integrations             | Later    | Plans in `integrations/`; providers connected only when their scope is approved            |
-| 7. Launch readiness                         | Later    | Content, accessibility, SEO, security, and deployment verified                             |
+| Milestone                                   | Status   | Outcome                                                                               |
+| ------------------------------------------- | -------- | ------------------------------------------------------------------------------------- |
+| 1. Repository foundation                    | Complete | Local Next.js, TypeScript, Tailwind, ESLint, Prettier, docs, and Git foundation       |
+| 1a. Temporary holding page                  | Complete | Responsive, no-index interim screen pending approved design work                      |
+| 2. Figma audit and homepage brief           | Complete | Frames, brand direction, section map, and provisional content identified              |
+| 2a. Fonts, tokens, and shadcn foundations   | Complete | Lean reusable system derived from the supplied design                                 |
+| 2b. Navigation and hero                     | Review   | Responsive checkpoint with manual fades, text motion and image preparation            |
+| 2b.1 Firm facts and story                   | Review   | Responsive sections, shared firm content, placeholders and one-time reveals           |
+| 2b.2 Sticky navigation and selected clients | Review   | Route-aware header and accessible placeholder marquee                                 |
+| 2b.3 Practice-area explorer                 | Review   | Nine shared practices, desktop index, mobile accordion, photo placeholders            |
+| 2b.4 Selected matters                       | Review   | Consent-gated records; pending matters hidden; approved selection fallback            |
+| 2b.5 Maintainability audit                  | Review   | Style ownership, click-only matters, accessibility fixes and aligned docs             |
+| 2b.6 People, client perspectives, insights  | Review   | Four-person preview, testimonials removed, article-author support                     |
+| 2c. FAQ, enquiry CTA and footer             | Review   | Shared Accordion, two CTA surfaces and footer; stock avatars removed                  |
+| 2c.1 Whole-page presentation QA             | Hold     | Homepage visuals held for client identity/content/imagery review                      |
+| 2d. Final publication content               | Waiting  | Approved portraits, imagery, publication consent and destinations                     |
+| 3. Information architecture                 | Scoped   | Firm route, shared ownership and destination activation mapped; other routes later    |
+| 4. Desktop and mobile design references     | Supplied | User-provided Figma frames; missing states resolved during audit                      |
+| 5. Secondary-page implementation            | Review   | Primary route previews built except Careers; approved content and integrations remain |
+| 5a. The Firm                                | Review   | Route, shared reuse and interactions implemented; content/media gates remain          |
+| 5b. Practice areas                          | Review   | Hub/menu and nine detail previews; full detail content supplied only for Corporate    |
+| 5c. Client alignment and SME/legal previews | Review   | Shared catalogue, consent controls, copy corrections and three route previews         |
+| 5d. People directory and profiles           | Review   | Editorial directory, four profiles, shared popup/page and data-driven filters         |
+| 5e. Selected matters listing and details    | Review   | Four sourced experiences, separate instructions, consent-gated static routes          |
+| 5f. Insights listing and articles           | Review   | Shared Home catalogue, server pagination, rich reading/share UX and demo-only data    |
+| 5g. Contact page and enquiry form           | Review   | Reason-first form, preview submission, offices and maps; no email delivery yet        |
+| 5h. Codebase clean-up                       | Review   | Licence, security headers, plan docs, folder tidy, comment pass, quick speed wins     |
+| 5i. Careers                                 | Hold     | Firm deferred on 24 November; remains unbuilt and hidden; resume only on instruction  |
+| 5j. Motion                                  | Complete | Native CSS motion, no animation library; signed off 15 November; Home unchanged       |
+| 5k. Awards                                  | Hold     | Section/archive retained but disabled on 24 November, including preview and sitemap   |
+| 6. CMS and service integrations             | Next     | Build local schemas and enquiry workflow first; live setup follows access             |
+| 7. Launch readiness                         | Later    | Content, accessibility, SEO, security, and deployment verified                        |
 
 ## Open reminders
 

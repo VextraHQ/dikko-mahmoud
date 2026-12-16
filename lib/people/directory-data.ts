@@ -4,27 +4,69 @@ import {
   seniorityGroups,
   type Person,
 } from "@/content/people";
+import { contact } from "@/content/contact";
 import { practiceIndex } from "@/content/practice-index";
 import { hasText } from "@/lib/content";
-import type { DirectoryPerson } from "@/lib/people/directory";
+import type { DirectoryOption, DirectoryPerson } from "@/lib/people/directory";
 import { resolveProfile } from "@/lib/people/profiles";
 import { directoryPeople } from "@/lib/people/roster";
 import type { PreviewOptions } from "@/lib/publication";
 
-/** Card fields plus confirmed practice titles; unknown practice IDs drop. */
+const practiceOptions = practiceIndex.map(({ slug, title }) => ({
+  id: slug,
+  title,
+}));
+const officeOptions = contact.offices.map(({ id, city }) => ({
+  id,
+  title: city,
+}));
+
+/** Known options for these IDs, once each, in the person's order. */
+function resolveOptions(
+  ids: readonly string[] = [],
+  options: readonly DirectoryOption[],
+) {
+  return [...new Set(ids)].flatMap((id) =>
+    options.filter((option) => option.id === id),
+  );
+}
+
+/** Options someone listed actually holds, in catalogue order. */
+function heldOptions(
+  options: readonly DirectoryOption[],
+  held: (person: DirectoryPerson) => readonly DirectoryOption[],
+  people: readonly DirectoryPerson[],
+) {
+  return options.filter((option) =>
+    people.some((person) => held(person).some((item) => item.id === option.id)),
+  );
+}
+
+/**
+ * Card fields plus confirmed practice and office labels. Unknown, deleted or
+ * repeated IDs drop; the person stays listed.
+ */
 export function toDirectoryPerson(person: Person): DirectoryPerson {
   const { id, slug, name, role, initials, portrait, seniority } = person;
-  const practices = (person.practiceIds ?? []).flatMap((practiceId) => {
-    const practice = practiceIndex.find((item) => item.slug === practiceId);
-    return practice ? [{ id: practice.slug, title: practice.title }] : [];
-  });
-  return { id, slug, name, role, initials, portrait, seniority, practices };
+  return {
+    id,
+    slug,
+    name,
+    role,
+    initials,
+    portrait,
+    seniority,
+    practices: resolveOptions(person.practiceIds, practiceOptions),
+    offices: resolveOptions(person.officeIds, officeOptions),
+  };
 }
 
 /**
  * Everything the /people page needs, decided on the server: the listed people
  * (slim records) and only the filter options that actually narrow the list.
- * A role or practice nobody holds is never offered.
+ * A role, practice or office nobody listed holds is never offered. Options
+ * come from the whole eligible list, never filtered results, so choosing one
+ * filter cannot remove another's selected option.
  */
 export function peopleDirectoryData(
   options: PreviewOptions,
@@ -35,15 +77,10 @@ export function peopleDirectoryData(
   const roles = seniorityGroups.filter((group) =>
     people.some((person) => person.seniority === group.id),
   );
-  const practices = practiceIndex
-    .filter((practice) =>
-      people.some((person) =>
-        person.practices.some((item) => item.id === practice.slug),
-      ),
-    )
-    .map((practice) => ({ id: practice.slug, title: practice.title }));
+  const practices = heldOptions(practiceOptions, (p) => p.practices, people);
+  const offices = heldOptions(officeOptions, (p) => p.offices, people);
   // The toolbar also shows during the no-index preview (see showDirectoryToolbar).
-  return { people, roles, practices, preview: options.allowPreview };
+  return { people, roles, practices, offices, preview: options.allowPreview };
 }
 
 export type PeopleDirectoryData = ReturnType<typeof peopleDirectoryData>;

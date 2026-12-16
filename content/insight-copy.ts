@@ -41,6 +41,7 @@ export const insightsCopy = {
   expertise: "Related expertise",
   references: "References",
   sources: "Sources & further reading",
+  download: "Download",
   back: "Back to all insights",
   articleTop: "Back to article top",
   relatedEyebrow: "Further reading",

@@ -6,9 +6,11 @@ import { PersonCard } from "@/components/shared/person-card";
 import { Button } from "@/components/ui/button";
 import { peopleDirectory as copy } from "@/content/people";
 import type { PeopleDirectoryData } from "@/lib/people/directory-data";
+import type { DirectorySelectName } from "@/components/people/directory-toolbar";
 import {
   directoryPresentation,
   groupPeople,
+  hasSelectedFilters,
   showDirectoryToolbar,
   type DirectoryFilters,
   type DirectoryPerson,
@@ -33,7 +35,7 @@ export function DirectoryView({
   onFormChange,
   onClear,
   onClearQuery,
-  onPracticeChange,
+  onSelectChange,
   resetKey = 0,
 }: {
   data: PeopleDirectoryData;
@@ -43,9 +45,10 @@ export function DirectoryView({
   onFormChange?: (form: FormData) => void;
   onClear?: () => void;
   onClearQuery?: () => void;
-  onPracticeChange?: (practice: string) => void;
+  onSelectChange?: (name: DirectorySelectName, value: string) => void;
   resetKey?: number;
 }) {
+  const selected = hasSelectedFilters(filters);
   const total = data.people.length;
   const { active, results, showFeatured } = directoryPresentation(
     data.people,
@@ -80,7 +83,7 @@ export function DirectoryView({
               >
                 {copy.count(active ? results.length : total, total)}
               </p>
-              {(filters.practice || filters.role) && onClear && (
+              {selected && onClear && (
                 <button
                   type="button"
                   onClick={onClear}
@@ -97,7 +100,7 @@ export function DirectoryView({
             filters={filters}
             onChange={onFormChange}
             onClearQuery={onClearQuery}
-            onPracticeChange={onPracticeChange}
+            onSelectChange={onSelectChange}
           />
         </div>
       )}
@@ -156,7 +159,7 @@ export function DirectoryView({
               headingLevel="h2"
               title={copy.empty.title}
               description={
-                filters.role || filters.practice
+                selected
                   ? copy.empty.filteredDescription
                   : copy.empty.description
               }
@@ -164,9 +167,7 @@ export function DirectoryView({
                 <>
                   {onClear && (
                     <Button onClick={onClear}>
-                      {filters.role || filters.practice
-                        ? copy.clearFilters
-                        : copy.empty.clearSearch}
+                      {selected ? copy.clearFilters : copy.empty.clearSearch}
                     </Button>
                   )}
                   <EnquiryLink className="text-primary decoration-primary/40 hover:decoration-primary inline-flex min-h-11 items-center text-sm underline underline-offset-4">

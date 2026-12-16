@@ -21,6 +21,7 @@ export function DirectoryBrowser({
   const valid = {
     practices: data.practices.map((practice) => practice.id),
     roles: data.roles.map((role) => role.id),
+    offices: data.offices.map((office) => office.id),
   };
   const { filters, setFilters, resetKey, clear, clearQuery } = usePeopleFilters(
     valid,
@@ -35,7 +36,9 @@ export function DirectoryBrowser({
       onFormChange={(form) => setFilters(readFilters(form, valid))}
       onClear={clear}
       onClearQuery={clearQuery}
-      onPracticeChange={(practice) => setFilters({ ...filters, practice })}
+      onSelectChange={(name, value) =>
+        setFilters({ ...filters, [name]: value })
+      }
       resetKey={resetKey}
     />
   );

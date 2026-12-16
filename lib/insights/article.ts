@@ -1,6 +1,7 @@
 import type {
   ArticleContentsItem,
   InsightBlock,
+  InsightDownload,
   InsightImage,
 } from "@/types/insights";
 
@@ -131,6 +132,18 @@ export function formatInsightDate(value: string): string {
         timeZone: "UTC",
       }).format(date)
     : "";
+}
+
+export function insightDownloadDetails({ format, sizeBytes }: InsightDownload) {
+  if (sizeBytes === undefined) return format;
+  const unit = sizeBytes >= 1024 ? "kilobyte" : "byte";
+  const size = new Intl.NumberFormat("en-GB", {
+    style: "unit",
+    unit,
+    unitDisplay: "short",
+    maximumFractionDigits: 1,
+  }).format(unit === "kilobyte" ? sizeBytes / 1024 : sizeBytes);
+  return `${format} · ${size}`;
 }
 
 export function cleanArticleShareUrl(origin: string, path: string): string {

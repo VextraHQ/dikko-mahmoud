@@ -8,6 +8,11 @@ final roster, then add office references and filtering during the CMS pass.
 Do not infer an office from biography text or change the approved presentation
 before that data is available. See [the handover checklist](../handover-checklist.md).
 
+**Status (15 December 2026):** the office filter and the local Person, Office
+and Practice references are implemented and checked with test fixtures (see
+"Office filter and editor references" below). The real roster still has no
+confirmed office assignments, so the live directory shows no Office control.
+
 ## Approved editorial directory update (3 November 2026)
 
 The user approved Codex's desktop/mobile wireframe after reviewing the designer's
@@ -504,8 +509,9 @@ option applies immediately, closes the sheet and returns focus to the trigger.
 There is no Apply step or drag handle. Escape/backdrop/close dismiss without changing
 the selection. Switching across the breakpoint closes an open picker.
 
-`PracticeFilter` owns presentation and `usePracticeFilter` owns responsive/open
-state. Both presentations use the same value callback and hidden form field, so
+`FilterSelect` owns presentation and `useFilterSelect` owns responsive/open
+state (the People toolbar renders one per practice and office since 15
+December). Both presentations use the same value callback and hidden form field, so
 practice selection combines with search/roles and resets through Clear filters.
 The search field's × appears only for entered text and clears that text alone,
 preserving practice and role. When either of those filters is selected, a visible
@@ -526,3 +532,58 @@ November at the user's request; synthetic people now exist only in
 - Career milestones are a year and description list (`MilestoneList`),
   below the hero on the page and after the links in the popup (PR2).
 - Person cards have no arrow circle, on every page including Home (PE1).
+
+## Office filter and editor references (Claude, 15 December 2026)
+
+Batch: [People, Offices and Practices handoff](../handoffs/people-office-practice-local.md).
+Local only; no Studio, dataset or provider is connected.
+
+- **Offices.** Each record in `content/contact.ts` has a permanent `id`
+  (`abuja`, `kano`, `lagos`); addresses and phones stay there. `Person.officeIds`
+  holds confirmed office IDs, like `practiceIds`. None are set for the four
+  partners, because no assignment is confirmed.
+- **Server boundary.** `toDirectoryPerson` resolves practice and office IDs to
+  `{ id, title }` labels (the office title is the city), keeps the person's
+  order and drops unknown or repeated IDs without dropping the person.
+  `peopleDirectoryData` offers only offices that an eligible listed person
+  holds, from the whole list, so a selected office stays offered when other
+  filters change. No eligible assignment means no Office control and an
+  ignored `?office=`.
+- **Filters and URL.** `?office=` joins `?q=&practice=&role=` (written last, so
+  the existing parameters are unchanged). Office combines with search, role and
+  practice; an unknown or unoffered value is dropped and the URL tidied. Clear
+  filters, the empty-state guidance and the leadership feature treat office
+  like practice and role. Search still matches name, role and practice only.
+- **Toolbar.** Practice and Office use the shared `FilterSelect` (menu from
+  64rem, bottom sheet below) with a hidden field each. With both: search, then
+  the two selects side by side from 640px, all three in one row from `lg`. With
+  one select the approved layout is unchanged.
+- **Editor model.** `sanity/people-schema.ts` defines `office`, `practice` and
+  `person` (the targets the Insights schema references). The person document
+  groups fields into Directory card, Practices and offices, and Firm approval;
+  references show the office or practice name and cannot create new documents
+  from the field. `lib/people/editor-data.ts` maps the existing practice
+  catalogue and office records to reference documents (`practice-<slug>`,
+  `office-<id>`) and projects person documents into roster records: firm
+  approval (`isPublishable`) decides eligibility, and missing, deleted or
+  unknown references drop. People, offices and practices follow one version
+  rule: public reads use published documents only, so a draft-only office or
+  practice adds nothing; the preview prefers a draft unless it has no key yet
+  or changes the published one, and an unfinished draft is skipped. Profile
+  addresses and office/practice keys are permanent: the Studio validator
+  compares a draft with the published value, as the Insights address does. The
+  walkthrough is in [`sanity/README.md`](../../sanity/README.md).
+
+**Verified.** Unit tests (`tests/people-directory.test.ts`, fixture
+`tests/fixtures/people-editor.ts`) cover reference resolution, blank and
+missing references, withheld and pending records, draft versus approval, the
+URL, combined filters and the leadership feature. In the browser: the live
+route with the four partners, and a temporary harness (the four partners plus
+the fixture, wired into the page on the local dev server and then reverted)
+for keyboard selection at 1440px, the sheet at 375px, the 768px row, combined
+filters, a pasted URL, Clear filters and Back/Forward. Details are in the
+[implementation log](../implementation-log.md#2026-12-15--local-people-office-and-practice-references).
+
+**Open.** Confirmed office and practice assignments for the real roster; the
+position taxonomy; registering the schemas in an authorised Studio with editor
+roles; moving profiles, portraits and office contact details into the CMS.

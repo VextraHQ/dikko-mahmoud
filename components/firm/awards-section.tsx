@@ -4,12 +4,13 @@ import { RevealGroup } from "@/components/shared/reveal-group";
 import { ReviewNote } from "@/components/shared/review-note";
 import { ArrowButton } from "@/components/ui/arrow-button";
 import { Eyebrow } from "@/components/ui/eyebrow";
-import { firmAwards as copy } from "@/content/awards";
+import { awardsEnabled, firmAwards as copy } from "@/content/awards";
 import { awardList } from "@/lib/awards";
 import { previewOptions } from "@/lib/preview";
 import { routes } from "@/lib/routes";
 
 export function AwardsSection() {
+  if (!awardsEnabled) return null;
   const awards = awardList(previewOptions, {
     limit: copy.limit,
     slots: copy.limit,

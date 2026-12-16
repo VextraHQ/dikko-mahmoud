@@ -8,7 +8,13 @@ import { matchesSearch } from "@/lib/search";
 export type DirectoryPerson = Pick<
   Person,
   "id" | "slug" | "name" | "role" | "initials" | "portrait" | "seniority"
-> & { practices: readonly { id: string; title: string }[] };
+> & {
+  practices: readonly DirectoryOption[];
+  offices: readonly DirectoryOption[];
+};
+
+/** A resolved reference: stable ID for the URL, readable label for people. */
+export type DirectoryOption = { id: string; title: string };
 
 export type DirectoryGroup = { id: SeniorityId; label: string };
 
@@ -16,23 +22,31 @@ export type DirectoryFilters = {
   query: string;
   practice: string;
   role: string;
+  office: string;
 };
 
 export const emptyFilters: DirectoryFilters = {
   query: "",
   practice: "",
   role: "",
+  office: "",
 };
 
-/** Field names shared by the URL (`?q=&practice=&role=`) and the toolbar form. */
+/** Field names shared by the URL (`?q=&practice=&role=&office=`) and the toolbar form. */
 export const filterParams = {
   query: "q",
   practice: "practice",
   role: "role",
+  office: "office",
 } as const;
 
+/** Role, practice or office is chosen (search text aside). */
+export function hasSelectedFilters(filters: DirectoryFilters) {
+  return Boolean(filters.practice || filters.role || filters.office);
+}
+
 export function hasActiveFilters(filters: DirectoryFilters) {
-  return Boolean(filters.query.trim() || filters.practice || filters.role);
+  return Boolean(filters.query.trim()) || hasSelectedFilters(filters);
 }
 
 /**
@@ -48,6 +62,12 @@ export function filterPeople(
     if (
       filters.practice &&
       !person.practices.some((practice) => practice.id === filters.practice)
+    ) {
+      return false;
+    }
+    if (
+      filters.office &&
+      !person.offices.some((office) => office.id === filters.office)
     ) {
       return false;
     }
@@ -96,12 +116,12 @@ export function groupPeople(
 
 /**
  * Filters read from the URL or the toolbar form (both have `.get(name)`).
- * Unknown practice or role values are ignored, so an old or edited link
- * never leaves the page stuck on an empty result.
+ * Unknown practice, role or office values are ignored, so an old or edited
+ * link never leaves the page stuck on an empty result.
  */
 export function readFilters(
   source: { get(name: string): unknown },
-  valid: { practices: readonly string[]; roles: readonly string[] },
+  valid: DirectoryFilterValues,
 ): DirectoryFilters {
   const text = (name: string) => {
     const value = source.get(name);
@@ -109,12 +129,21 @@ export function readFilters(
   };
   const practice = text(filterParams.practice);
   const role = text(filterParams.role);
+  const office = text(filterParams.office);
   return {
     query: text(filterParams.query).slice(0, 100),
     practice: valid.practices.includes(practice) ? practice : "",
     role: valid.roles.includes(role) ? role : "",
+    office: valid.offices.includes(office) ? office : "",
   };
 }
+
+/** The values each filter may hold: only options offered on the page. */
+export type DirectoryFilterValues = {
+  practices: readonly string[];
+  roles: readonly string[];
+  offices: readonly string[];
+};
 
 /** The `?…` part of the URL for these filters, or "" when none are active. */
 export function filtersToSearch(filters: DirectoryFilters) {
@@ -123,6 +152,7 @@ export function filtersToSearch(filters: DirectoryFilters) {
     params.set(filterParams.query, filters.query.trim());
   if (filters.practice) params.set(filterParams.practice, filters.practice);
   if (filters.role) params.set(filterParams.role, filters.role);
+  if (filters.office) params.set(filterParams.office, filters.office);
   const search = params.toString();
   return search ? `?${search}` : "";
 }

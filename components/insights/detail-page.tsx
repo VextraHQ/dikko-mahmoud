@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowDownToLine, ArrowLeft, ArrowUpRight } from "lucide-react";
 import { SiteLink } from "@/components/layout/site-link";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { ArticleBody } from "@/components/insights/article-body";
@@ -10,7 +10,11 @@ import { RelatedInsightsSection } from "@/components/insights/related-section";
 import { InsightByline } from "@/components/shared/insight-byline";
 import { EnquiryCta } from "@/components/shared/enquiry-cta";
 import { insightsCopy as copy } from "@/content/insight-copy";
-import { articleContents, formatInsightDate } from "@/lib/insights/article";
+import {
+  articleContents,
+  formatInsightDate,
+  insightDownloadDetails,
+} from "@/lib/insights/article";
 import { formatIndex, initialsFrom } from "@/lib/format";
 import {
   insightQueryString,
@@ -171,6 +175,23 @@ export function InsightDetailPage({
                 ))}
               </ol>
             </section>
+          )}
+          {article.download && (
+            <a
+              href={routes.insightDownload(article.id)}
+              download={article.download.filename}
+              className="text-primary hover:bg-muted mt-8 inline-flex min-h-11 max-w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm/6 print:hidden"
+            >
+              <ArrowDownToLine aria-hidden="true" className="size-4 shrink-0" />
+              <span className="min-w-0 wrap-break-word">
+                <span className="mr-2 font-medium underline underline-offset-4">
+                  {copy.download} {article.download.title}
+                </span>
+                <span className="text-muted-foreground text-xs/5">
+                  {insightDownloadDetails(article.download)}
+                </span>
+              </span>
+            </a>
           )}
           <div className="border-border mt-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-y py-4 print:hidden">
             <p className="text-sm/6 font-medium">{copy.shareEnd}</p>

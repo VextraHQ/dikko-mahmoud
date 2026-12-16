@@ -23,6 +23,8 @@ export type Person = {
   seniority: SeniorityId;
   /** Practice slugs from content/practice-index.ts, only once confirmed. */
   practiceIds?: readonly string[];
+  /** Office IDs from content/contact.ts, only once the assignment is confirmed. */
+  officeIds?: readonly string[];
   initials: string;
   biography?: string;
   milestones?: readonly { year: string; description: string }[];
@@ -63,6 +65,9 @@ export const peopleDirectory = {
   practiceLabel: "Practice area",
   closePractices: "Close practice areas",
   allPractices: "All practice areas",
+  officeLabel: "Office",
+  closeOffices: "Close offices",
+  allOffices: "All offices",
   roleLabel: "Role",
   allRoles: "All",
   clearFilters: "Clear filters",

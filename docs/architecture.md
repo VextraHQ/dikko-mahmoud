@@ -49,9 +49,13 @@ server-only biography bodies (`profiles.ts`). The rules live in `lib/people/`:
 `launchedRoutes`), `profiles.ts` is the server-only `resolveProfile(slug,
 previewOptions)` selection shared by the intercepted `@profile` popup and the
 standalone `/people/[slug]` page, `directory-data.ts` builds the slim `/people`
-records and filter options on the server, `directory.ts` owns the client-safe
-search/group/URL rules, `profile-links.ts` the validated per-person `links[]`
-model and `profile-metadata.ts` the metadata shared by popup and page.
+records and filter options on the server (practice and office IDs resolve to
+labels there; unknown IDs drop), `directory.ts` owns the client-safe
+search/group/URL rules, `editor-data.ts` the server-only projection of People
+editor documents and their office/practice references into roster records,
+`profile-links.ts` the validated per-person `links[]` model and
+`profile-metadata.ts` the metadata shared by popup and page. Office records and
+their stable IDs stay in `content/contact.ts`.
 `hooks/use-people-filters.ts` owns the URL syncing and `lib/preview.ts` the
 `allowPreview` switch (no-index only). `components/shared/enquiry-button.tsx` owns the one
 enquiry destination (`/contact#enquiry` now that Contact is launched; a
@@ -120,7 +124,7 @@ remain outside this presentation checkpoint.
 | `tests/`                       | Vitest unit tests for `lib/` and `content/` (see `testing.md`)                                                              |
 | `types/`                       | Shared contracts only when multiple domains need them                                                                       |
 | `public/`, `app/fonts/`        | Local approved assets; variable fonts and their licences                                                                    |
-| `sanity/`                      | Reserved boundary; no active CMS integration                                                                                |
+| `sanity/`                      | Local editor schemas (Insights, People/Office/Practice); no Studio or CMS connection                                        |
 | `docs/`                        | Durable decisions, status, source references and dated implementation history                                               |
 
 Keep full section entry files named `*-section.tsx`; supporting components keep
@@ -287,14 +291,15 @@ slots stay separate from real records. PersonCard links resolve through
 `launchedRoutes` (profile manifest + preview rule) with `scroll={false}`. Firm uses a small
 crop/role override for its founder composition.
 
-Insights data lives in `content/insight-articles.ts`: metadata/body fixtures,
-generic demo contributors, the feature pointer and four Home IDs. `insights.ts`
-keeps Home section copy and legacy canonical-author lookup; `insight-copy.ts`
-owns listing/reader/FAQ copy. `lib/insights/repository.ts` resolves canonical
-practices and real People authors, validates eligibility, and provides paged slim
-cards/full detail responses. Invalid records are excluded with diagnostics;
-unknown blocks cannot silently discard prose. Demo contributors resolve only for
-explicit demo records, which disappear when indexing is enabled.
+Insights uses the preview catalogue in `content/insight-articles.ts` and
+`content/insight-bodies.ts`. The corporate-decisions Home feature goes through
+`content/insight-editor-fixture.ts` and `lib/insights/editor-data.ts` to exercise
+reference, version, consent, media and attachment mapping. The same repository
+validates records, resolves People authors and practices, and serves slim cards
+and complete articles. File metadata belongs to the article detail. The local
+download handler uses article eligibility before serving the fixture file.
+Demo contributors appear only on explicit demo records, which are excluded
+when indexing is enabled.
 
 `types/insights.ts` defines the portable contract. Portable Text React renders
 keyed standard blocks and explicit takeaway/table/image blocks; links/citations
@@ -303,9 +308,9 @@ image position and safe links. Search/filter/pagination runs server-side;
 `use-insight-filters` owns only URL/draft navigation. `ReadingExperience` receives
 server-rendered prose as children and slim contents/practice data. One hook owns
 body-scoped progress and active contents; sharing reuses Sonner and `useCopyLink`.
-Home selects its four cards through this same repository, preserving its layout
-and existing destinations. Sanity must later replace the data adapter, not the
-presentation or article body format. See `routes/insights.md`.
+Home selects its four cards through this same repository. The Sanity integration
+will supply published and authenticated draft projections to this boundary.
+See `routes/insights.md`.
 
 ## FAQ, enquiry CTA and footer
 
@@ -470,7 +475,7 @@ no-index switch and user-added integrations remain unchanged.
 `@radix-ui/react-select`. It owns the portal, constrained scrollable menu, wrapping
 options and check indicator. Directory usage owns the underlined navy focus/open
 state. The select has an explicit value callback; a hidden form field retains the
-selected practice when search or role changes. `PracticeFilter` uses this menu
+selected practice when search or role changes. The People practice and office selects use this menu
 from the shared desktop breakpoint (64rem) and the existing Radix Dialog as a
 bottom sheet below it. `components/shared/filter-select.tsx` composes the control;
 `useFilterSelect` owns separate menu/sheet state and closes both on breakpoint
@@ -478,5 +483,5 @@ changes. A supplied `name` enables a labelled NativeSelect on the server and
 before hydration. After hydration, shadcn controls replace it and the component
 owns one hidden field for the named value. Insights supplies practice/type/sort
 names directly; its toolbar must not duplicate these hidden fields. People
-retains its existing unnamed control and separately owned practice form field.
+renders unnamed practice and office controls and owns their hidden form fields.
 No additional drawer dependency or styling framework is needed.

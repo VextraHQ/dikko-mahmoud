@@ -6,6 +6,10 @@ import {
 
 type AwardRecipient = { type: "firm" } | { type: "person"; personId: string };
 
+// Firm meeting, 24 November 2026: keep the section and archive hidden, even
+// in review previews. Re-enable only after the firm asks to resume Awards.
+export const awardsEnabled = false;
+
 /** One award. The fields match the future Sanity `award` document. */
 export type Award = {
   id: string;

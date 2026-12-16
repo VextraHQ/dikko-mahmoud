@@ -1,8 +1,11 @@
 # Sanity content plan
 
-**Status: planned. Sanity is not installed or connected.** This is the plan to
-approve before any schema or client code is written. `sanity/README.md`
-reserves the folder; `types/` holds the content types Sanity will fill.
+**Status: local Insights editor model and fixture adapter implemented.** The
+[local walkthrough](../../sanity/README.md) uses an existing preview article
+with a sample download and fixture references. The local People, Office and
+Practice model and its directory adapter followed on 15 December, checked with
+test fixtures. Studio, dataset access, live assets, authenticated preview and
+revalidation are open.
 
 ## The one rule
 
@@ -11,9 +14,11 @@ and its schemas will use Sanity APIs. Each kind of content has one
 server-side file that returns the same shapes the site uses today. Swapping
 local files for Sanity changes that file and nothing above it.
 
-Insights already works this way: `lib/insights/repository.ts` reads local
-records today and returns the types in `types/insights.ts`. Every other kind of
-content follows the same pattern when it moves.
+The Insights repository reads local records and returns the types in
+`types/insights.ts`. The fixture goes through `lib/insights/editor-data.ts`
+to resolve references, preserve media metadata and decide which version may
+render. The repository consumes that projection alongside the other preview
+articles. Every other kind of content can follow this pattern when it moves.
 
 ## What moves and what stays
 
@@ -27,7 +32,7 @@ content follows the same pattern when it moves.
 | Practice areas      | `content/practice-index.ts`, `practice-catalogue.ts` | `practice` document             | New `lib/practices/` when it moves |
 | FAQs                | `content/faqs.ts`, `practice-faqs.ts`                | `faq` document, grouped by page | New file when it moves             |
 | Privacy and Terms   | `content/legal.ts`                                   | `legalDocument` document        | New file when it moves             |
-| Offices and contact | `content/contact.ts`                                 | `siteSettings` (one document)   | New file when it moves             |
+| Offices and contact | `content/contact.ts`                                 | `office` documents + settings   | New file when it moves             |
 
 The full integration scope also includes:
 
@@ -35,15 +40,17 @@ The full integration scope also includes:
   references rather than copied text. Include approved page media and editorial
   sections in named groups after the field inventory.
 - Site settings for contact details, footer content and social destinations.
-  Office data is part of this singleton.
+  Settings refers to the `office` documents rather than copying them (see
+  "Offices and Settings" below).
 - Confirmed office references on people, alongside position and practice
-  references. The proposal includes office and position filtering; today's
-  directory has role/practice filters but no office filter or confirmed office
-  assignments. Finish that contract item when the roster is supplied.
-- Optional document attachments on Insights, as included in the proposal.
-  Today's article types and renderer do not expose downloads. Add the file
-  contract and accessible download presentation during this integration, with
-  no empty download control on articles without a file.
+  references. The local `person`, `office` and `practice` schemas
+  (`sanity/people-schema.ts`) and the server projection
+  (`lib/people/editor-data.ts`) drive the directory's office and practice
+  filters in tests. The real roster has no confirmed office assignments yet,
+  and position filtering waits for an agreed taxonomy.
+- Optional PDF or TXT attachments on Insights. The detail view uses the local
+  file contract and hides the control when a file is absent or invalid.
+  Connect file asset access and delivery in the authorised environment.
 - Careers introduction and CMS-managed vacancies, including closing a role and
   its application email or external link. Implementation is deferred until the
   client answers the recruitment questions; the user confirms a design exists.
@@ -59,6 +66,18 @@ Stays in code, on purpose:
   firm approval and controlled editing.
 - Routes, the launch list and navigation (`lib/routes.ts`).
 - Every rule: who may be listed, what may publish, search and filters (`lib/`).
+
+## Offices and Settings
+
+An office is a small document with a name and a permanent link key that matches
+`contact.offices[].id` (`abuja`, `kano`, `lagos`). People reference offices by
+document ID (`office-<key>`); the directory resolves the key to the city label.
+Addresses, phone numbers, hours and map pins stay in `content/contact.ts` for
+now. When settings move, either add those fields to the `office` document and
+give `siteSettings` an ordered list of office references (footer, Contact and
+The Firm order), or keep contact values in settings keyed by the same office
+reference. Either way an office exists once, and changing its name never breaks
+people's references or `?office=` links.
 
 ## Fields
 
@@ -88,8 +107,12 @@ Rules for every schema:
 
 ## Order of work
 
-1. Insights. The contract, types and tests exist (`docs/routes/insights.md`).
-2. People and profiles.
+1. Insights. The local schema, fixture-backed site reads and download are ready
+   for review. Register the schema and verify the workflow with approved records
+   in the authorised CMS environment (`docs/routes/insights.md`).
+2. People and profiles. The directory fields and office/practice references
+   are ready for review locally; profile bodies, portraits, links and the
+   position taxonomy are not modelled yet.
 3. Matters and clients.
 4. Practice areas.
 5. FAQs, legal documents, offices, homepage featuring and site settings.
