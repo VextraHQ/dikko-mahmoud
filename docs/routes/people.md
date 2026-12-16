@@ -535,7 +535,7 @@ November at the user's request; synthetic people now exist only in
 
 ## Office filter and editor references (Claude, 15 December 2026)
 
-Batch: [People, Offices and Practices handoff](../handoffs/people-office-practice-local.md).
+Batch: [People, Offices and Practices handoff](../archive/handoffs/people-office-practice-local.md).
 Local only; no Studio, dataset or provider is connected.
 
 - **Offices.** Each record in `content/contact.ts` has a permanent `id`

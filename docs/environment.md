@@ -17,16 +17,31 @@ then Vercel's address, then the fallback in `content/site.ts`.
 
 Planned, not read by any code yet:
 
-| Variable                                                                               | For                                                           |
-| -------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `RESEND_API_KEY`, `ENQUIRY_TO_EMAIL`                                                   | Enquiry email (`integrations/email.md`)                       |
-| `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`                               | Spam check on the enquiry form                                |
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`                                   | Rate limit on the enquiry form                                |
-| `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET`, `SANITY_API_READ_TOKEN` | Content (`integrations/sanity.md`)                            |
-| `SANITY_REVALIDATE_SECRET`                                                             | Authenticate CMS revalidation requests (planned; server only) |
+| Variable                                                 | For                                     |
+| -------------------------------------------------------- | --------------------------------------- |
+| `RESEND_API_KEY`, `ENQUIRY_TO_EMAIL`                     | Enquiry email (`integrations/email.md`) |
+| `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Spam check on the enquiry form          |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`     | Rate limit on the enquiry form          |
 
 Anything starting with `NEXT_PUBLIC_` is visible to visitors. Keys and tokens
 never get that prefix.
+
+### Sanity settings
+
+Planned, not connected. Each one is added in the
+[Sanity plan](integrations/sanity.md#phases) phase shown, not before.
+
+| Setting                         | Lives in                                 | Visible to visitors | Added in |
+| ------------------------------- | ---------------------------------------- | ------------------- | -------- |
+| `NEXT_PUBLIC_SANITY_PROJECT_ID` | `.env.local` and the hosting environment | Yes                 | Phase 3  |
+| `NEXT_PUBLIC_SANITY_DATASET`    | `.env.local` and the hosting environment | Yes                 | Phase 3  |
+| Allowed Studio origin           | Sanity project settings (API › CORS)     | No                  | Phase 3  |
+| `SANITY_API_READ_TOKEN`         | `.env.local` and the hosting environment | No, server only     | Phase 5  |
+| `SANITY_REVALIDATE_SECRET`      | Hosting environment and the webhook      | No, server only     | Phase 7  |
+| Webhook to the review address   | Sanity project settings (API › Webhooks) | No                  | Phase 7  |
+
+The review dataset comes first; production values are added in phase 9.
+Values are handed over through a secure channel, never written in this repo.
 
 ## Security headers
 

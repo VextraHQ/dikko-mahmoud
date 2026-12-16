@@ -70,7 +70,7 @@ Append-only factual history for the current month. Older entries are in
 
 ## 2026-12-15 — People directory implementation handoff
 
-- Prepared the [Claude handoff](handoffs/people-office-practice-local.md) for
+- Prepared the [Claude handoff](archive/handoffs/people-office-practice-local.md) for
   local Person, Office and Practice references and an office filter. Hassan
   owns scope and acceptance, Claude implements and verifies, and Codex
   independently reviews the resulting diff. The brief keeps unconfirmed
@@ -80,7 +80,7 @@ Append-only factual history for the current month. Older entries are in
 
 ## 2026-12-15 — Local People office and practice references
 
-- Implemented the [People, Offices and Practices batch](handoffs/people-office-practice-local.md)
+- Implemented the [People, Offices and Practices batch](archive/handoffs/people-office-practice-local.md)
   on `main` from `20f6058`, alongside the uncommitted Insights batch and Awards
   hold (both preserved). Offices in `content/contact.ts` gained permanent IDs;
   `Person.officeIds` holds confirmed office IDs (none for the four partners).
@@ -143,3 +143,27 @@ Append-only factual history for the current month. Older entries are in
   are in the adapter, schema and tests, which the live page does not use. The
   schemas were not compiled with Sanity here; Codex reports an offline
   Sanity 6.3 compile of both.
+
+## 2026-12-16 — One Sanity plan for review
+
+- Drafted a Sanity rollout on `feat/sanity-cms` from `46de268`, starting with
+  one article in a firm-owned review dataset, with the authorisation, editor
+  access, asset, publication and production gates for each batch.
+- Merged it into the single [Sanity plan](integrations/sanity.md) after
+  Codex's review, and removed the separate rollout file. The plan now has
+  phases 0–9: approval and the exception, Studio design sign-off, accounts,
+  settings and keys, Studio on the review dataset, published Insights reads,
+  editor preview, refresh after publish, content batches, and production with
+  handover. Codex's changes are in phase 1 (approved-article revisions,
+  editing rules, removal actions for fixed and referenced documents) and
+  phases 2–3 (review dataset only, keys added when their phase needs them,
+  visibility and file access checked with harmless samples).
+- `environment.md` now holds the Sanity settings table (where each lives and
+  which phase adds it). The delivery plan's week 1 links to the phases, the
+  checklist §5 items are tagged by phase, and its stale placeholder-README line
+  is corrected. The finished People handoff moved to
+  [`archive/handoffs/`](archive/handoffs/people-office-practice-local.md).
+- A Studio mockup (seven wireframe screens, linked from the plan) supports
+  phase 1; its visual sign-off is open.
+- The plan awaits Hassan's approval. The presentation checkpoint still governs
+  Studio setup and service access; no service is connected.

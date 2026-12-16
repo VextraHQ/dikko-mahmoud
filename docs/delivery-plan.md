@@ -48,13 +48,12 @@ all waiting time as development effort or guarantee launch within three weeks.
 
 ## Week 1: content management and account preparation (days 1–5)
 
-- Confirm Studio structure and editing UX, schema/adapters, publication gates,
-  image crops/hotspots, draft preview and revalidation.
-- Connect the approved firm-owned CMS environment. Prepare core pages, practices,
-  people/offices, Insights/files, FAQs, legal text, settings and consent-gated
-  matters. Keep deferred areas disabled.
-- Add confirmed People office references/filtering and the optional Insight
-  download contract. Keep shared Home and detail content aligned.
+- Work through [Sanity plan](integrations/sanity.md#phases) phases 1–7: Studio
+  design sign-off, firm accounts and settings, Studio on the review dataset,
+  published reads, editor preview and refresh after publish. Phase 2 depends on
+  the firm's administrator; phases 5–7 depend on the protected review site.
+- Start the content batches (phase 8) as the firm's fields and records are
+  confirmed. Deferred areas stay disabled.
 - Prepare branded notification/receipt templates and agree their wording.
   Check the confirmed sending domain and DNS access early, alongside the CMS work.
 

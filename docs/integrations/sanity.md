@@ -1,24 +1,263 @@
 # Sanity content plan
 
-**Status: local Insights editor model and fixture adapter implemented.** The
-[local walkthrough](../../sanity/README.md) uses an existing preview article
-with a sample download and fixture references. The local People, Office and
-Practice model and its directory adapter followed on 15 December, checked with
-test fixtures. Studio, dataset access, live assets, authenticated preview and
-revalidation are open.
+**Status: local models implemented; no service connected.** The
+[local walkthrough](../../sanity/README.md) covers the Insights editor model
+(one preview article with a sample download) and the People, Office and
+Practice model behind the directory filters, both checked with test fixtures.
+Studio, datasets, live assets, authenticated preview and page refresh are open.
+
+This file is the one Sanity plan: decisions, phases, Studio design and content
+scope. Other documents link here and keep only their own job:
+
+| Document                                                | Holds                                              |
+| ------------------------------------------------------- | -------------------------------------------------- |
+| [`environment.md`](../environment.md)                   | Every setting and key, where it lives, and backups |
+| [`delivery-plan.md`](../delivery-plan.md)               | Dates, dependencies and cross-project milestones   |
+| [`handover-checklist.md`](../handover-checklist.md) §5  | Evidence that each phase is done                   |
+| [`sanity/README.md`](../../sanity/README.md)            | Developer walkthrough of the local models          |
+| Route specs (`routes/insights.md`, `routes/people.md`…) | What each page shows and how it behaves            |
+
+Connecting any service still needs Hassan's review-only exception to the
+presentation checkpoint (phase 0).
 
 ## The one rule
 
 Website presentation components never talk directly to Sanity. The Studio
-and its schemas will use Sanity APIs. Each kind of content has one
-server-side file that returns the same shapes the site uses today. Swapping
-local files for Sanity changes that file and nothing above it.
+and its schemas use Sanity APIs. Each kind of content has one server-side file
+that returns the same shapes the site uses today. Swapping local files for
+Sanity changes that file and nothing above it.
 
 The Insights repository reads local records and returns the types in
 `types/insights.ts`. The fixture goes through `lib/insights/editor-data.ts`
-to resolve references, preserve media metadata and decide which version may
-render. The repository consumes that projection alongside the other preview
-articles. Every other kind of content can follow this pattern when it moves.
+to resolve references, keep media details and decide which version may
+render. People follow the same pattern through `lib/people/editor-data.ts`.
+Every other kind of content follows it when it moves.
+
+## Two gates before anything is public
+
+1. The Studio **Publish** action.
+2. **Firm publication approval** set to Approved (`pending`, `approved`,
+   `withheld`). This is its own field, not Sanity's draft/published state.
+   `lib/publication.ts` keeps deciding what renders.
+
+Either one missing means the record is not on the site.
+
+## Decisions and owners
+
+| Decision                   | Starting point                                                                                                                                                                                                                                      | Owner                                                                                 |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Scope of the exception     | Allow review-only Studio and dataset work first. Widen it explicitly when a phase needs protected hosting or production access.                                                                                                                     | Hassan                                                                                |
+| Project and Studio         | The firm owns the Sanity project. Run Studio locally against a `review` dataset first. Choose the editor-facing Studio address (`/studio` in this site or a separate address) before hosting it or inviting staff.                                  | Hassan approves the setup. The firm approves ownership, access and the plan.          |
+| Editors and approver       | A named firm administrator, editors and one approver. Vextra gets the access setup needs; the website gets a read-only key. If the plan can't stop editors changing the approval field, the firm agrees a working rule before real content goes in. | The firm names people and approves permissions. Hassan checks what the plan enforces. |
+| Review and production data | A private review dataset with disposable samples. Production is set up in phase 9. Agree which data may go into each dataset before importing client material.                                                                                      | Hassan approves the design. The firm approves visibility and any paid plan.           |
+| Files and photos           | A harmless sample PDF or TXT and image for the pilot. Agree who clears uploads and how restricted files are stored before any sensitive upload.                                                                                                     | The firm approves rights and access. Hassan approves delivery.                        |
+| Demo Insights articles     | Delete them, or replace them one for one with approved articles. They never count as firm content.                                                                                                                                                  | Hassan and the firm                                                                   |
+
+Privacy depends on the plan and dataset. A private dataset restricts document
+queries, but ordinary image and file links can be opened by anyone who has the
+link. Sanity documents that a private dataset can become public when a trial
+ends or a project moves to the Free plan. Check both on the chosen plan with
+harmless samples (phase 3) before any restricted material goes in.
+[Dataset visibility](https://www.sanity.io/docs/content-lake/datasets) ·
+[Asset access](https://www.sanity.io/docs/content-lake/manage-assets) ·
+[Roles](https://www.sanity.io/docs/content-lake/roles-concepts)
+
+## Phases
+
+Each phase lists what must be true before starting, what is built, and the
+proof that it works. The checklist (§5) records the proof.
+
+### 0. Approve the plan and the exception
+
+- **Before:** Hassan approves this plan.
+- **Build:** in the first authorised Sanity change, update `AGENTS.md` and
+  `.claude/rules/workflow.md` together to allow the agreed review-only scope.
+  Enquiry services and public release keep their own approvals.
+- **Proof:** the rules, `environment.md` and the checklist describe the same
+  scope. The log records the approval.
+
+### 1. Approve the Studio design
+
+No service is connected. Review the [Studio mockup](#studio-design) and record
+the exact revision that is approved.
+
+- **Approval view.** Status lists in the menu (Needs firm approval, Approved,
+  Withheld) and a badge next to Publish. The footer shows the Studio
+  publication state and the firm's approval side by side.
+- **Revising an approved article.** Walk through editing one: the approved
+  version stays public while the revision goes through approval. Decide the
+  steps (for example, the revision stays a draft until the approver confirms,
+  then it is published) so publishing a revision never takes the approved
+  version offline.
+- **Editing rules.**
+  - New Insights and People start as Pending.
+  - The editor confirms the public publication date; it is not filled in for
+    them.
+  - Summary length is a warning only. Alt text is required whenever an image
+    is added.
+  - Pickers choose existing records only. The People pickers already do this;
+    add `disableNew` to the Insight author and practice pickers.
+  - Addresses and office keys lock after the first publish. The validator
+    checks the published record, so test that the original key survives an
+    unpublish-and-republish cycle before calling the lock permanent.
+- **Removal actions.**
+  - Home and Site settings use fixed document IDs. Remove create, duplicate,
+    unpublish and delete for them.
+  - A featured article can't be withdrawn or deleted while Home strongly
+    references it. The Studio and the editing guide say which reference to
+    remove first.
+  - Confirm before Unpublish, in plain words.
+- **Help.** An editing-guide link in the Studio's help menu. The guide covers
+  the approval and withdrawal steps above.
+- **Proof:** Hassan approves the mockup revision and these rules. Permission
+  checks with real editor and approver accounts happen in phase 4.
+
+[Conditional fields](https://www.sanity.io/docs/studio/conditional-fields) ·
+[Singleton documents](https://www.sanity.io/guides/singleton-document) ·
+[Unpublishing referenced documents](https://www.sanity.io/docs/studio/archive-documents)
+
+### 2. Accounts and access
+
+- **Before:** the decisions table above is settled for the pilot.
+- **Build:** the firm's administrator creates the project and the `review`
+  dataset only, then invites the editors, the approver and Vextra. Production
+  waits for phase 9.
+- **Proof:** each person can sign in with the role agreed. The log names the
+  project owner and dataset, never credentials.
+
+### 3. Settings and keys
+
+- **Before:** phase 2 is done.
+- **Build:** record each setting in [`environment.md`](../environment.md):
+  its name, where it lives (`.env.local`, the hosting environment or Sanity's
+  project settings) and the phase that adds it. Allow the Studio's address as
+  an origin where needed. Keys stay server-side. Add the read key in phase 5
+  and the refresh secret in phase 7, not before.
+- **Proof:** dataset visibility and direct file access behave as expected on
+  the chosen plan, checked with harmless samples.
+
+[Studio settings](https://www.sanity.io/docs/studio/environment-variables) ·
+[Allowed origins](https://www.sanity.io/docs/content-lake/cors)
+
+### 4. Studio on the review dataset
+
+- **Before:** phases 1–3 are done.
+- **Build:** register the Insights and People schema lists together, with the
+  approved navigation, fixed Home selection and field help. Seed one
+  disposable article, author and practice, named so they are easy to remove.
+  Real office assignments wait for the confirmed roster.
+- **Proof:** with editor and approver accounts, check sign-in, permissions,
+  validation, reference labels, address locks, draft/publish, crop and alt
+  text, the optional download and the removal actions from phase 1.
+
+### 5. Published Insights reads
+
+- **Before:** Hassan accepts the Studio pass and authorises the protected
+  review site and its read key.
+- **Build:** connect only Insights through the existing repository. Read the
+  published perspective and keep firm approval as the second gate. Layouts,
+  URLs and routes stay the same. A failed query shows the error state, never
+  demo records; an empty result shows the empty state. Local mode keeps the
+  sample catalogue.
+- **Proof:** the test article appears on Home, the archive, the article page,
+  practice and related cards, the share card, the sitemap and the download. A
+  withdrawn article and its file stop being offered. An article published
+  after the site was built opens at its new address. Local mode still builds
+  without Sanity settings. Keys and drafts stay out of browser output.
+  [Perspectives](https://www.sanity.io/docs/content-lake/presenting-and-previewing-content)
+
+### 6. Editor preview
+
+- **Before:** Hassan approves the protected preview environment.
+- **Build:** authenticated Draft Mode for Insights. Draft reads and keys stay
+  on the server and out of shared caches. The review site stays protected and
+  no-index. Entering and leaving preview use known internal addresses only.
+- **Proof:** a test editor changes the title and cover image; their preview
+  shows the edit while the public view keeps the approved version. Preview
+  compares each draft's address and key with the published version: an
+  unfinished draft or an attempted rename keeps the existing address, as the
+  local tests already require. Check a signed-out browser, leaving preview,
+  pending and withheld records, missing files and direct file access.
+
+### 7. Refresh after publish
+
+- **Before:** Hassan approves the refresh scope. A firm-authorised owner
+  turns on the webhook for the review address.
+- **Build:** check the webhook's signature with `SANITY_REVALIDATE_SECRET` and
+  that the event comes from the expected dataset. Refresh the article, Home,
+  listing, practice, share-card and sitemap reads on publish, update,
+  withdrawal and deletion, including Home selection, author and practice
+  changes.
+- **Proof:** a request with a bad signature, or for the wrong environment, is
+  rejected and changes nothing. A new article and a changed image reach the
+  site without a redeploy; a withdrawn article and its file disappear.
+  [Signed webhooks](https://www.sanity.io/docs/nextjs/validating-sanity-webhooks-nextjs)
+
+### 8. Content batches
+
+- **Before each batch:** Hassan approves the brief and the firm confirms the
+  fields and any real data. Fixture-only modelling can go ahead meanwhile.
+
+1. **People, Offices and Practices.** Connect the existing directory model,
+   then add profile text, portraits, positions and practice detail fields in
+   small steps. Office assignments stay empty until confirmed.
+2. **Settings and page content.** Site settings, office contact details,
+   featured People and Practices on Home, Firm and SME copy, FAQs and approved
+   legal text. One office record, referenced in order from Settings and Home.
+3. **Consent-gated records.** Matters and clients keep their visibility rules
+   and item-by-item consent. Careers and Awards stay on hold.
+
+- **Proof per batch:** one editor walkthrough, one record traced to every page
+  that shows it, and tests for empty, draft, approved and withheld cases. Note
+  which fields editors own and which stay in code.
+
+### 9. Production, migration and handover
+
+- **Before:** Hassan approves the migration and rollback steps. The firm
+  confirms production ownership, editor access, data and file permissions, and
+  the approved content list. Going public needs separate written approval.
+- **Build:** set up the production dataset and settings. Import approved
+  material only.
+- **Proof:** references, address stability, direct file access and
+  approved-only output are checked. A backup is restored into an isolated
+  dataset (see [`environment.md`](../environment.md#backups-and-recovery)).
+  Deployment rollback is rehearsed and documented apart from content recovery.
+  Editors are trained on draft, review, publish and withdraw, and the firm has
+  the editing guide and named owners for access, billing and recovery.
+
+## Studio design
+
+The [Studio mockup](https://claude.ai/artifact/6hN8WBP5WmR3mEk5268QAi) is a
+wireframe for phase 1. It follows Sanity's layout (Structure and Presentation
+tools, panes, field groups, the publish bar) but not its exact look. Its seven
+screens: approval lists, the Insight editor, the live preview, the person
+editor, the fixed Home page, Site settings with roles, and an office.
+
+The Home schema covers featured Insights today. Featured People and Practices,
+office contact details and Site settings belong to batch 8.2; the mockup shows
+them so their place is agreed early.
+
+Rules for every screen:
+
+- Menu by task: Home page, Insights, People, Practice areas, Offices, Matters
+  and clients, FAQs, Privacy and Terms, Site settings. Careers and Awards show
+  as on hold.
+- Group fields by what the editor sees on the page. Titles, help text and
+  previews use plain words, not schema names. Help says where a value appears,
+  how to fill it and what happens when it's blank.
+- References, not copied text, for authors, practices, offices and Home
+  features. Pickers show useful details (role, city, status).
+- Show crop guidance beside the image field and preview the main desktop and
+  mobile crops. Keep originals, alt text, credits and focal points.
+- Layout and interaction stay in code. Editors fill the agreed content slots;
+  there is no free-form page builder.
+- Errors block publishing (missing alt text, author or address). Warnings only
+  advise (summary length).
+- FAQs are grouped by page, with new FAQs starting on that page.
+
+The pattern comes from the iProduce Studio (`sanity/structure.ts`,
+`sanity.config.ts`, `sanity/templates.ts`, `home-page.ts`, `image-with-alt.ts`
+in `/Users/nabeelhassan/Desktop/iproduce-africa`).
 
 ## What moves and what stays
 
@@ -34,54 +273,41 @@ articles. Every other kind of content can follow this pattern when it moves.
 | Privacy and Terms   | `content/legal.ts`                                   | `legalDocument` document        | New file when it moves             |
 | Offices and contact | `content/contact.ts`                                 | `office` documents + settings   | New file when it moves             |
 
-The full integration scope also includes:
+Also in scope:
 
-- A Home singleton for featured people, Insights and practices, using ordered
-  references rather than copied text. Include approved page media and editorial
-  sections in named groups after the field inventory.
-- Site settings for contact details, footer content and social destinations.
-  Settings refers to the `office` documents rather than copying them (see
-  "Offices and Settings" below).
-- Confirmed office references on people, alongside position and practice
-  references. The local `person`, `office` and `practice` schemas
-  (`sanity/people-schema.ts`) and the server projection
-  (`lib/people/editor-data.ts`) drive the directory's office and practice
-  filters in tests. The real roster has no confirmed office assignments yet,
-  and position filtering waits for an agreed taxonomy.
-- Optional PDF or TXT attachments on Insights. The detail view uses the local
-  file contract and hides the control when a file is absent or invalid.
-  Connect file asset access and delivery in the authorised environment.
-- Careers introduction and CMS-managed vacancies, including closing a role and
-  its application email or external link. Implementation is deferred until the
-  client answers the recruitment questions; the user confirms a design exists.
-- SME retainer content and Terms, with the firm's scope acknowledgement
-  tracked separately. Include approved firm-page copy/media
-  and the requested Awards records once their fields/content are agreed.
+- A Home fixed document with ordered references for featured Insights, people
+  and practices, plus approved page media and sections in named groups after
+  the field inventory.
+- Site settings for contact details, footer content and social links,
+  referring to `office` documents rather than copying them.
+- Optional PDF or TXT downloads on Insights. The article page hides the link
+  when a file is absent or invalid.
+- Careers vacancies once the firm answers the recruitment questions (a design
+  exists). SME retainer content and Terms, approved Firm page copy and media,
+  and Awards records once their fields are agreed.
 
 Stays in code, on purpose:
 
-- Component layout, control behaviour and stable interface labels. Inventory
-  editorial headings and body copy separately; footer content and social links
-  promised to editors belong in site settings. Final legal/form notices need
-  firm approval and controlled editing.
+- Layout, control behaviour and fixed interface labels. Editorial headings and
+  body copy are listed separately; final legal and form notices need firm
+  approval and controlled editing.
 - Routes, the launch list and navigation (`lib/routes.ts`).
 - Every rule: who may be listed, what may publish, search and filters (`lib/`).
 
-## Offices and Settings
+### Offices and Settings
 
 An office is a small document with a name and a permanent link key that matches
 `contact.offices[].id` (`abuja`, `kano`, `lagos`). People reference offices by
-document ID (`office-<key>`); the directory resolves the key to the city label.
-Addresses, phone numbers, hours and map pins stay in `content/contact.ts` for
-now. When settings move, either add those fields to the `office` document and
-give `siteSettings` an ordered list of office references (footer, Contact and
-The Firm order), or keep contact values in settings keyed by the same office
-reference. Either way an office exists once, and changing its name never breaks
-people's references or `?office=` links.
+document ID (`office-<key>`); the directory turns the key into the city label.
+Addresses, phone numbers, hours and map pins stay in `content/contact.ts` until
+batch 8.2. Then either the `office` document gains those fields and Site
+settings holds an ordered list of office references, or settings keys contact
+values by the same reference. Either way an office exists once, and renaming it
+never breaks people's references or `?office=` links.
 
-## Fields
+### Fields
 
-Start from the TypeScript types that exist; they are the contract.
+Start from the TypeScript types; they are the contract.
 
 | Document        | Fields (from today's types)                                                                            |
 | --------------- | ------------------------------------------------------------------------------------------------------ |
@@ -92,107 +318,41 @@ Start from the TypeScript types that exist; they are the contract.
 | `faq`           | `Faq` (`content/faqs.ts`) plus the page it belongs to                                                  |
 | `legalDocument` | `LegalDocument` (`content/legal.ts`)                                                                   |
 
-Rules for every schema:
+- Images carry alt text, credit, crop and focal point. `InsightImage` already
+  has these fields.
+- A public address never changes without an agreed redirect.
+- Each batch: list the fields, review the editing workflow, write the schema
+  and adapter, then check the existing pages with fixtures and approved
+  content. Check references, address stability and approval filtering before
+  retiring local records. Demo articles are never migration content.
 
-- **Publication status is its own field** (`pending`, `approved`, `withheld`),
-  not Sanity's draft/published state. The firm approves content; publishing a
-  document in the Studio must not make it public by itself. `lib/publication.ts`
-  keeps deciding what renders.
-- **References, not copied text.** An article's authors and practices are
-  references to `person` and `practice`, as `authorIds` and `practiceIds` are
-  today.
-- **Images carry alt text, credit, crop and hotspot.** Alt text is required in
-  the Studio. `InsightImage` already has these fields.
-- **Slugs are permanent** once a page is public. Changing one needs a redirect.
+## How a batch is reviewed
 
-## Order of work
+`feat/sanity-cms` is the integration branch; a smaller branch from it is fine
+when work needs isolation. Claude builds one approved phase or batch per
+reviewable change, updates the docs, checklist and log, and hands back the
+diff, the exact checks run and any open decisions. Codex reviews the change and
+repeats the proof. Hassan decides when it merges and when the branch is ready
+for a pull request to `main`.
 
-1. Insights. The local schema, fixture-backed site reads and download are ready
-   for review. Register the schema and verify the workflow with approved records
-   in the authorised CMS environment (`docs/routes/insights.md`).
-2. People and profiles. The directory fields and office/practice references
-   are ready for review locally; profile bodies, portraits, links and the
-   position taxonomy are not modelled yet.
-3. Matters and clients.
-4. Practice areas.
-5. FAQs, legal documents, offices, homepage featuring and site settings.
-6. The agreed SME/firm-page content and Awards once the supplied records are
-   approved. Careers stays deferred pending the client response.
-
-Each step: inventory the fields, review the editing workflow, write the schema
-and adapter, then check the existing public behaviour with fixtures and approved
-firm content. Verify references, URL stability and approval filtering before
-retiring local records. Never treat demo articles as approved migration content.
-
-## How fresh content reaches the site
-
-- Preserve static pages and existing server-filtered archives according to
-  their current behaviour. Define cache tags and webhook revalidation during
-  the technical plan; filtered archives do not become static automatically.
-- Editors use authenticated preview/draft mode. Draft reads and privileged
-  tokens stay server-side; the public site reads approved published content.
-- If Sanity cannot be reached, the page shows the error state. It never falls
-  back to demo records.
-
-## Decisions to make before starting
-
-1. Which designated firm staff edit and approve content, and what roles they
-   need. Firm editing access, one training session and an editing guide are
-   included in the proposal.
-2. Where the Studio lives: inside this site at `/studio`, or a separate address.
-3. Which plan and dataset names (`production`, plus one for review).
-4. Whether the demo Insights articles are deleted or replaced one for one.
-
-## Variables it will need
-
-`NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET`,
-`SANITY_API_READ_TOKEN`, and `SANITY_REVALIDATE_SECRET` (server only).
-These names are planned, not connected. See `docs/environment.md`.
+Record format, lint, typecheck, tests, build, Knip and whitespace results, plus
+the Studio or review-site behaviour tested. Keep local checks, live service
+checks, firm approvals and launch approval separate in the checklist.
 
 ## Done means
 
-- Public presentation components use the content adapters. Sanity imports stay
-  in the server integration and Studio boundaries.
-- Existing tests pass against the Sanity adapter with fixture data.
+- Presentation components use the content adapters. Sanity imports stay in the
+  server integration and Studio.
+- Existing tests pass against the Sanity adapters with fixture data.
 - Unapproved content cannot render on an indexable site.
-- An editor can add an article, preview it and publish it without a developer.
-
-## Studio experience to agree before implementation
-
-Inspected reference files in `/Users/nabeelhassan/Desktop/iproduce-africa`:
-`sanity/structure.ts`, `sanity.config.ts`, `sanity/templates.ts`,
-`sanity/schemaTypes/documents/home-page.ts` and
-`sanity/schemaTypes/objects/image-with-alt.ts`.
-
-Carry forward these patterns, adapted to the firm:
-
-- A task-oriented navigation tree with Pages, Insights, People, Practices,
-  Matters/Clients, FAQs and Settings. Reserve Careers as deferred work.
-- One document per fixed page/settings entry. Avoid duplicate Home or settings
-  documents and hide generic creation options for those types.
-- Group page fields by the visible sections. Show editor-facing titles,
-  descriptions and previews instead of internal schema names.
-- Scope FAQs by page and offer creation templates with that page prefilled.
-- Use references for authors, practices and Home features. Explain why pending
-  or withheld records will not show publicly, and validate missing references.
-- Show image crop guidance beside the field. Retain originals, alt text, credits
-  and hotspot/crop values; preview the important desktop/mobile crops.
-- Keep layout and interaction fixed in code. Editors change the agreed content
-  slots, without an unrestricted page builder.
-- Review an editor walkthrough before expanding the schema: add an article,
-  assign its author/practice, preview it, approve it, feature it on Home and
-  update its image. Also exercise empty lists and missing optional content.
-
-These are proposed editing patterns. The formal technical plan will settle
-schema boundaries, permissions, preview and revalidation details.
+- An editor can add an article, preview it, get it approved and publish it
+  without a developer.
 
 ## Accounts and handover
 
-Hosting, Sanity and other production service accounts belong to the firm, with
-Vextra added as a technical collaborator. Confirm plan costs before activating a
-paid service. Include account ownership, purpose and billing responsibility in
-handover, alongside editor training and the written content-editing guide.
-
-Agree dataset/asset backup ownership and retention, then test an isolated
-restore before launch. See the backup and recovery plan in
-[`environment.md`](../environment.md).
+Hosting, Sanity and other production accounts belong to the firm, with Vextra
+added as a technical collaborator. Confirm plan costs with the firm before
+activating a paid service. Handover covers account ownership, purpose and
+billing responsibility, editor training and the written editing guide. Backup
+ownership, retention and the restore test are in
+[`environment.md`](../environment.md#backups-and-recovery).

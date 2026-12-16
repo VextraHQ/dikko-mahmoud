@@ -97,7 +97,8 @@ ownership and final client acceptance are not verified by this checklist.
 - [x] Security headers, report-only content policy, code organisation and initial
       image/build improvements are implemented. This is not final security or speed QA.
 - [x] Sanity, enquiry-email and environment/recovery plans are documented.
-      Sanity contains only a placeholder README, and Contact uses its preview action.
+      `sanity/` holds the local Insights and People models and their
+      walkthrough, with no project connected. Contact uses its preview action.
 - [x] Agent instructions require checking relevant delivery items before work
       and updating verified progress afterwards. Evidence and limits are in the
       [13 November log entry](archive/implementation-log-2026-11.md#2026-11-13--agent-checklist-workflow);
@@ -197,13 +198,15 @@ ownership and final client acceptance are not verified by this checklist.
 
 ## 5. Sanity integration and migration
 
-Use [integrations/sanity.md](integrations/sanity.md) to scope the first
-development batch. Schemas, adapters and editor workflows can be built with
-preview fixtures while the firm prepares final content. iProduce is a reference
-for the editing workflow.
+The [Sanity plan](integrations/sanity.md#phases) sets out the phases; these
+items record the proof. Schemas, adapters and editor workflows can be built
+with preview fixtures while the firm prepares final content.
 
+- [ ] Approve the plan and the review-only exception (phase 0), then the Studio
+      mockup revision and editing rules (phase 1).
 - [ ] Agree designated editors/approvers, Studio location, datasets, account
-      ownership, service tier and any recurring cost before activation.
+      ownership, service tier and any recurring cost before activation
+      (phases 2–3).
 - [x] Define the **local Insights editor model** for one article and an ordered
       Home selection. Check the field groups, editor help, slug validation,
       Portable Text and media contracts with fixture author and practice
@@ -217,33 +220,34 @@ for the editing workflow.
       ineligible records. Local browser checks exercise the existing Home card,
       filtered archive, mobile article and download. See the
       [14 December verification](implementation-log.md#2026-12-14--local-insights-editor-and-download).
-- [ ] Extend schemas/adapters to people/profiles and office/position references,
-      practices, matters/clients, FAQs, legal documents, offices/contact, site
-      settings and approved Firm/SME copy. Add ordered Home people/practice
-      selections. Review named groups and singleton controls for fixed pages.
-      Awards and Careers editor work stays on hold. Local `person`, `office`
-      and `practice` directory fields and references are done, with a server
-      projection and fixture tests (the
-      [15 December implementation](implementation-log.md#2026-12-15--local-people-office-and-practice-references)).
+- [ ] (Phase 8) Extend schemas/adapters to people/profiles and office/position
+      references, practices, matters/clients, FAQs, legal documents,
+      offices/contact, site settings and approved Firm/SME copy. Add ordered
+      Home people/practice selections. Review named groups and singleton
+      controls for fixed pages. Awards and Careers editor work stays on hold.
+      Local `person`, `office` and `practice` directory fields and references
+      are done, with a server projection and fixture tests (the [15 December
+      implementation](implementation-log.md#2026-12-15--local-people-office-and-practice-references)).
       Profile bodies, portraits, links, positions, office contact/settings and
       Studio registration remain.
-- [ ] In the authorised CMS environment, verify designated editors can create,
-      preview, approve through the agreed workflow, publish, feature and
-      unpublish an article. Verify authenticated draft preview, server-only
+- [ ] (Phases 4–7) In the authorised CMS environment, verify designated editors
+      can create, preview, approve through the agreed workflow, publish, feature
+      and unpublish an article. Verify authenticated draft preview, server-only
       tokens and authenticated revalidation using `SANITY_REVALIDATE_SECRET`.
-      Confirm affected pages and sitemap refresh, and unauthorised reads
-      expose neither draft records nor restricted attachments.
-- [ ] Migrate agreed final content: nine practices (pending acknowledgement),
-      up to 30 profiles, up to five final Insights and up to six approved matters,
-      plus core firm and office/contact content. These are allowances, not counts
-      already received or migrated. The 27 demo articles do not count as firm content.
-- [ ] Retire the demo catalogue from service-backed reads. Verify missing/deleted
-      references, empty and larger collections, invalid slugs and provider
-      failures against the connected CMS.
-- [ ] Verify real image hotspot/crop/file delivery and pagination/query limits
-      with the CMS data, including when editors archive a record. Use an
-      authorised asset strategy for restricted uploads and verify the direct
-      file URL follows the intended access rules.
+      Confirm affected pages and sitemap refresh, and unauthorised reads expose
+      neither draft records nor restricted attachments.
+- [ ] (Phase 9) Migrate agreed final content: nine practices (pending
+      acknowledgement), up to 30 profiles, up to five final Insights and up to
+      six approved matters, plus core firm and office/contact content. These are
+      allowances, not counts already received or migrated. The 27 demo articles
+      do not count as firm content.
+- [ ] (Phase 9) Retire the demo catalogue from service-backed reads. Verify
+      missing/deleted references, empty and larger collections, invalid slugs
+      and provider failures against the connected CMS.
+- [ ] (Phases 5 and 9) Verify real image hotspot/crop/file delivery and
+      pagination/query limits with the CMS data, including when editors archive
+      a record. Use an authorised asset strategy for restricted uploads and
+      verify the direct file URL follows the intended access rules.
 
 ## 6. Enquiry delivery and email
 

@@ -34,7 +34,7 @@ checklist and log.
    content and photos as each batch arrives. Verify the agreed release
    content, redirects, accessibility, performance, recovery and launch gates.
    Hand over accounts, source and guides, then record editor training and
-   acceptance. The [delivery checklist](../handover-checklist.md) tracks
+   acceptance. The [delivery checklist](../../handover-checklist.md) tracks
    completion and external dependencies.
 
 ## Paste-ready prompt for Claude
@@ -47,7 +47,7 @@ diff after you hand it back. Finish this batch before starting the next one.
 ### Start from the actual checkout
 
 - Read `AGENTS.md`, the roadmap, client alignment, handover checklist,
-  [People route contract](../routes/people.md), [Sanity plan](../integrations/sanity.md),
+  [People route contract](../../routes/people.md), [Sanity plan](../../integrations/sanity.md),
   workflow/testing docs and the applicable repository rules. Read the
   installed Next.js guide if a route, rendering boundary or framework API
   changes.
