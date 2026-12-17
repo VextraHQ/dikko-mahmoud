@@ -202,8 +202,12 @@ The [Sanity plan](integrations/sanity.md#phases) sets out the phases; these
 items record the proof. Schemas, adapters and editor workflows can be built
 with preview fixtures while the firm prepares final content.
 
-- [ ] Approve the plan and the review-only exception (phase 0), then the Studio
-      mockup revision and editing rules (phase 1).
+- [ ] Approve the plan and the review-only exception (phase 0).
+- [x] Approve the Studio design and editing rules (phase 1). On 17 December
+      2026 Hassan approved the eight-board Studio mockup, revision
+      `1797518975-6f49`. Live approval controls, roles and page refresh are
+      still tested in phases 4–7. See the
+      [17 December entry](implementation-log.md#2026-12-17--phase-1-studio-design-approved).
 - [ ] Agree designated editors/approvers, Studio location, datasets, account
       ownership, service tier and any recurring cost before activation
       (phases 2–3).

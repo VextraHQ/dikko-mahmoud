@@ -167,3 +167,30 @@ Append-only factual history for the current month. Older entries are in
   phase 1; its visual sign-off is open.
 - The plan awaits Hassan's approval. The presentation checkpoint still governs
   Studio setup and service access; no service is connected.
+
+## 2026-12-17 — Phase 1 Studio design approved
+
+- Hassan approved phase 1 of the [Sanity plan](integrations/sanity.md#1-approve-the-studio-design):
+  the Studio design and the editing rules. The approved design is the
+  eight-board [Studio mockup](https://claude.ai/artifact/6hN8WBP5WmR3mEk5268QAi)
+  at revision `1797518975-6f49`, the version Codex reviewed after boards 1–3
+  were updated to match board 3b.
+- Revision evidence: `1797518975-6f49` is the revision ID returned when boards
+  1–3 were updated, and it was still the artifact's live version when this
+  entry was written. The artifact tools give no version-specific link, and the
+  shared URL shows later edits, so the revision ID is the reference.
+- Agreed revision workflow:
+  - The approved article stays live while a revision waits for approval.
+  - Editing an approved article resets the revision to Pending, and Publish
+    stays off until it is approved.
+  - Editing the revision again after approval resets it to Pending and needs a
+    fresh approval.
+  - After approval and Publish, the revised article goes live at the same
+    address.
+- Open: phase 0 (the plan and the review-only exception) is not approved, and
+  the presentation checkpoint still governs Studio setup and service access.
+  Sanity's live approval controls, roles and refresh timing are tested in
+  phases 4–7. The custom Publish action and the approval reset are not
+  standard Sanity behaviour and are built and tested there.
+- Checks: `pnpm format:check` and `git diff --check` passed; the checklist and
+  log links resolve.
