@@ -17,11 +17,10 @@ People and practices use local reference fixtures during this pass.
    attachment states, reference resolution and the separation between draft and
    approved public reads.
 
-The fixture is available in the existing no-index preview. The site
-has no Studio route, configured project or CMS credentials. The live setup
-includes the fixed Home selection document, editor access, published and
-authenticated preview reads, asset access and revalidation. See
-[the integration plan](../docs/integrations/sanity.md).
+The fixture is available in the existing no-index preview. The Studio below
+has no configured project or CMS credentials yet. Editor access, published
+and authenticated preview reads, asset access and revalidation follow in
+phases 4–7 of [the integration plan](../docs/integrations/sanity.md).
 
 # Local People editor model
 
@@ -64,3 +63,56 @@ the site.
 
 Registering these schemas in a Studio, editor roles, and the profile,
 portrait and contact fields belong to the authorised CMS setup.
+
+# Studio
+
+`/studio` runs Sanity Studio inside the site, configured in
+[`sanity.config.ts`](../sanity.config.ts). Until a project ID is set it shows a
+setup screen and loads nothing from Sanity. It can only use the `review`
+dataset ([`env.ts`](env.ts)); any other dataset setting shows the setup screen.
+
+- **Menu** ([`structure.ts`](structure.ts)): Home page, Insights and People
+  (each with Needs firm approval, Approved, Withheld and All lists), Practice
+  areas, Offices and an Editing guide.
+- **Home page** has the fixed ID `homeInsightsSelection`. It is not in the
+  Create menu and has no Duplicate, Unpublish or Delete action.
+- **Firm approval** applies to Insights and People. The rules are in
+  [`approval.ts`](approval.ts):
+  - Choosing Approved or Withheld stores the status, a SHA-256 fingerprint of
+    the content on the approver's screen and the revision the decision created,
+    in one request ([`approval-requests.ts`](approval-requests.ts)). Sanity
+    refuses it if the draft has changed since.
+  - Both need a saved draft. Choosing one on a live record with no draft starts
+    a Pending draft from the version that is live at that moment, and the
+    approver chooses again after checking it.
+  - Publish is on only while the draft has that content and that revision. Any
+    later change, including a restore or an Unpublish, sends the draft back to
+    Pending; the published version stays on the site.
+  - Opening a record never approves it.
+  - A badge beside Publish shows the state.
+- **Document actions** ([`document-actions.ts`](document-actions.ts)):
+  - Publish ([`publish-action.ts`](publish-action.ts)) keeps Sanity's permission,
+    validation and save checks, then names the exact draft and published
+    revisions it checked. If either has changed, Sanity refuses, the published
+    version stays and the editor sees why.
+  - Duplicate starts the copy as Pending with no fingerprint.
+  - An article featured on Home, in the draft or the published selection, can't
+    be published as Withheld, unpublished or deleted until Home stops
+    featuring it.
+  - Restore is open to editors, but the restored draft needs a fresh decision,
+    whether it was Approved or Withheld.
+    This includes Sanity's own Restore button on a deleted record.
+  - Releases, scheduled drafts and scheduled publishing are off. They publish
+    without the Publish button, so they would skip the approval check.
+- **Who approves:** the Firm publication approval field is read-only unless the
+  signed-in user has the `administrator` or `approver` role.
+- **Pickers:** Insight authors and practices, like People's practices and
+  offices, choose existing records only.
+
+These are Studio controls, not permissions. Sanity's API still accepts changes
+from any role that may edit. Phase 4 checks what the chosen plan enforces.
+Phase 5 checks the fingerprint again before the site shows a record.
+
+Run `pnpm exec vitest run tests/studio` for these rules. The request tests use
+the real Sanity client against a local stand-in server, so phase 4 still has to
+prove them on the hosted API.

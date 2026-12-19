@@ -57,7 +57,8 @@ Portable Text.
 
 ## Running locally
 
-For developers working on the project, use Node.js 20.9 or newer and pnpm 10.
+For developers working on the project, use Node.js 22.22.2 or newer in the 22
+series, 24.15 or newer in the 24 series, or 26 and later, with pnpm 10.
 
 ```bash
 pnpm install

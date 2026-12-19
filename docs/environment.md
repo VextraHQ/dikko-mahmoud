@@ -41,6 +41,13 @@ Planned, not connected. Each one is added in the
 | Webhook to the review address   | Sanity project settings (API › Webhooks) | No                  | Phase 7  |
 
 The review dataset comes first; production values are added in phase 9.
+The Studio at `/studio` reads the two `NEXT_PUBLIC_SANITY_*` values in
+`sanity/env.ts`. Without a project ID, or with any dataset other than `review`, it
+shows a setup screen instead. They are read as plain
+`process.env.NEXT_PUBLIC_*` expressions so Next copies them into the Studio's
+browser bundle. The Studio calls `*.api.sanity.io`, which the Report-Only
+security policy in `next.config.ts` logs but does not block; allow those hosts
+before the policy is enforced.
 Values are handed over through a secure channel, never written in this repo.
 
 ## Security headers

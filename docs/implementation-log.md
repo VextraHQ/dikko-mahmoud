@@ -194,3 +194,169 @@ Append-only factual history for the current month. Older entries are in
   standard Sanity behaviour and are built and tested there.
 - Checks: `pnpm format:check` and `git diff --check` passed; the checklist and
   log links resolve.
+
+## 2026-12-17 — Phase 0: review-only Sanity work approved
+
+- Hassan approved phase 0 of the [Sanity plan](integrations/sanity.md#0-approve-the-plan-and-the-exception):
+  the plan and a review-only exception to the presentation checkpoint. The
+  scope is the Studio at `/studio`, its schemas and a private `review` dataset
+  with disposable samples. Public reads, editor preview, the refresh webhook,
+  protected hosting and production data each keep their own approval.
+- Updated `AGENTS.md` and `.claude/rules/workflow.md` together. Resend,
+  Upstash, databases and deployment services stay outside the checkpoint.
+- The Studio pass is built next and goes to Codex for review before phases
+  5–7.
+
+## 2026-12-17 — Studio pass at /studio for review
+
+- Added Sanity Studio at `/studio` (`app/studio/`, `sanity.config.ts`) with
+  `sanity` 6.28.2, `next-sanity` 13.5.2 and `styled-components` 6.7.0. The
+  route is no-index and outside the sitemap. No project is connected: without
+  a project ID the Studio opens on Sanity's "Project not found" screen.
+- Built the approved phase 1 behaviour as code:
+  - Menu by task (`sanity/structure.ts`): Home page, Insights and People with
+    Needs firm approval, Approved, Withheld and All lists, Practice areas,
+    Offices and an Editing guide pane with the approval and withdrawal steps.
+  - Home is a fixed document (`homeInsightsSelection`), hidden from Create,
+    with Duplicate, Unpublish and Delete removed.
+  - Publish on Insights and People stays off until the reviewed version is
+    approved. Approving records a fingerprint of the content fields; a later
+    edit sends the draft back to Pending, while the published version stays
+    live (`sanity/approval.ts`, `sanity/document-actions.ts`,
+    `sanity/components/approval-input.tsx`). A badge shows Pending, Firm
+    approved, Changed after approval or Withheld.
+  - Firm publication approval is read-only in the Studio except for the
+    `administrator` and `approver` roles. The API does not enforce this.
+  - Insight author and practice pickers choose existing records only. The
+    summary warns above 200 characters, the length cards keep.
+- The schemas now use Sanity's own `Rule` types instead of local copies. Added
+  `tests/studio-approval.test.ts` (6 tests).
+- Packages: `sanity` 7 needs React 19.3.1, so 6.28.2 was chosen. pnpm still
+  warns that `@portabletext/editor` 8.3.0 wants React 19.3.1 while the package
+  is 19.2.8. The App Router runs Next's bundled React 19.3 canary, and the
+  Studio loaded in the browser without errors from that mismatch.
+- Checks: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`
+  (227 tests), `pnpm build` and `pnpm knip` passed. Sanity's schema validator
+  reported no errors. `/studio` rendered in the dev server with a no-index
+  robots tag; its only console errors were the expected failed calls to the
+  unconfigured project.
+- Not checked yet: sign-in, roles, the Publish gate, the Pending reset,
+  Unpublish confirmation, strong-reference blocking and crop/alt text in a
+  live Studio. These need the firm's project and `review` dataset (phases 2–4).
+  The plan's help-menu link became the Editing guide pane, because the Studio
+  help menu has no setting for custom links. Codex reviews this pass before
+  phases 5–7.
+
+## 2026-12-19 — Studio review findings fixed
+
+- Fixed the four findings from Codex's review of the Studio pass:
+  - **Approval integrity.** Opening a record no longer approves it. Choosing
+    Approved stores the status and a fingerprint of the content on the
+    approver's screen in one change. A record without a matching fingerprint
+    can't be published, and its draft goes back to Pending. The fingerprint is
+    now SHA-256 (`@noble/hashes`) instead of a short 32-bit hash.
+  - **Duplicates.** A copy starts as Pending with no approval evidence.
+  - **Setup.** Without a project ID, or with a dataset other than `review`,
+    `/studio` shows a setup screen and loads nothing from Sanity. The
+    placeholder project is gone and the dataset is fixed in code.
+  - **Featured articles.** An article featured on Home can't be published as
+    Withheld, unpublished or deleted until it is removed there and Home is
+    published.
+- Closed two related gaps found while fixing these. Releases, scheduled drafts
+  and scheduled publishing are off, because they publish without the Publish
+  button. Only approvers can restore an earlier version, because its approval
+  comes back with it.
+- Dependencies: React and React DOM are 19.3.1, which clears the
+  `@portabletext/editor` peer warning. The Node range is now
+  `^22.22.2 || ^24.15.0 || >=26.0.0` in `package.json` and the README. Sanity
+  itself needs 22.12, but `jsdom` 31, installed with it, needs 22.22.2.
+  `@types/node` moved to 22.
+- Tests: rewrote `tests/studio-approval.test.ts` and added
+  `tests/studio-actions.test.ts`. They cover an edit between approval and
+  publishing, an edit that lands while the approver approves, missing evidence,
+  duplicates, withdrawal and setup.
+- Known limit: Sanity's publish call doesn't name the draft version that was
+  checked, and its API doesn't enforce these Studio rules. The plan now has
+  phase 5 recheck the fingerprint before the site shows a record.
+- Checks: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`
+  (240 tests), `pnpm build`, `pnpm knip` and `git diff --check` passed. In the
+  browser the setup screen rendered at desktop and phone widths, a build with
+  a placeholder project ID reached Sanity's sign-in screen, and the top of Home
+  rendered with React 19.3.1.
+- Not checked: the approval field, actions and roles in a signed-in Studio.
+  These need the firm's project and `review` dataset. Codex re-reviews before
+  phase 5.
+
+## 2026-12-19 — Revision-checked publish and restore
+
+- Fixed the two findings left by Codex's re-review. This replaces the known
+  limit and the approver-only Restore rule in the entry above.
+  - **Editing during publication.** Publish now sends `ifDraftRevisionId` and
+    `ifPublishedRevisionId`, so Sanity refuses if either version changed after
+    it was checked. The live version stays, and a message tells the editor to
+    check the latest version and have it approved again. Sanity's permission,
+    validation and save checks still apply first. Approving is checked against
+    the draft's revision in the same way.
+  - **Restoring an approval.** An approval also stores the revision it created.
+    A restore always makes a new revision, so the restored draft needs a fresh
+    approval. This covers Sanity's own Restore button on a deleted record,
+    which doesn't go through our document actions. Editors can use Restore
+    again.
+- The fingerprint recheck stays in phase 5 as a second safeguard.
+- Sanity's docs now prefer `ifVersionRevisionId`, but the installed client
+  (8.18) only types `ifDraftRevisionId`. Switch when the client supports it.
+- Files: added `sanity/approval-requests.ts`, `sanity/publish-action.ts`,
+  `tests/studio-requests.test.ts` and `tests/fixtures/sanity-server.ts`; changed
+  `sanity/approval.ts`, `sanity/document-actions.ts`, the approval input, both
+  schemas (a hidden `approvedRevision` field) and the Studio tests.
+- Tests: the new request tests run the real Sanity client against a local
+  stand-in server: an edit during publishing, an edit during approval, and
+  restoring an earlier version and a deleted article. Removing either revision
+  check makes them fail.
+- Checks: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (251 tests), `pnpm build`, `pnpm knip`, `git diff --check` and Sanity's schema validation passed. `/studio` still serves the setup screen.
+- Not checked: the hosted Sanity API and a signed-in Studio. Phase 4's proof in
+  the plan now lists both scenarios. Codex re-reviews before phase 5.
+
+## 2026-12-19 — Decisions need a saved draft
+
+- Fixed the two edge cases Codex reproduced after the entry above. The
+  revision-checked Publish and the phase 5 fingerprint recheck are unchanged.
+  - **Approving without a draft.** Approving used to copy the version on the
+    approver's screen into a new draft, which could bring back older content if
+    a newer version had just been published. Approved and Withheld now need a
+    saved draft. Choosing either on a live record with no draft starts a Pending
+    draft instead, copied by Sanity from the version that is live at that moment
+    (`sanity.action.document.edit`). The approver checks it and chooses again.
+  - **Restoring Withheld content.** Withheld now stores the same fingerprint and
+    revision as Approved, so a restored or edited Withheld draft goes back to
+    Pending and can't be published without a fresh decision. A published
+    Withheld record always stays Withheld.
+- The hidden fields are now `decidedFingerprint` and `decidedRevision`, because
+  they cover both decisions. No dataset exists yet, so nothing needs migrating.
+- Files: `sanity/approval.ts`, `sanity/approval-requests.ts`,
+  `sanity/document-actions.ts`, the approval input, the editing guide, both
+  schemas, the three Studio test files and the stand-in server.
+- Tests: an older live version can't be approved over a newer one, a new draft
+  starts from the current live version, and edited, restored or unproven
+  Withheld drafts can't be published.
+- Checks: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`
+  (255 tests), `pnpm build`, `pnpm knip`, `git diff --check` and Sanity's schema
+  validation passed. `/studio` still serves the setup screen.
+- Not checked: the hosted Sanity API and a signed-in Studio (phase 4).
+
+## 2026-12-19 — Local Studio pass accepted
+
+- Codex accepted the local Studio pass after running the 255 tests, formatting,
+  lint, typecheck, build, Knip and Sanity's schema validation independently.
+  This accepts the local code only. Phase 4 stays open until the live walkthrough
+  with the firm's project, the `review` dataset and real editor and approver
+  accounts.
+- Added the guard Codex asked for before the commit: `decideVersion` in
+  `sanity/approval-requests.ts` refuses a published record before sending
+  anything. The Studio already passed it drafts only. A regression test covers
+  Approved and Withheld.
+- Checks: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`
+  (256 tests), `pnpm build`, `pnpm knip`, `git diff --check` and Sanity's schema
+  validation passed.
+- Next: the firm's Sanity account and pilot editor access. Phase 5 waits for the
+  walkthrough and Hassan's approval.

@@ -1,10 +1,12 @@
 # Sanity content plan
 
-**Status: local models implemented; no service connected.** The
-[local walkthrough](../../sanity/README.md) covers the Insights editor model
-(one preview article with a sample download) and the People, Office and
-Practice model behind the directory filters, both checked with test fixtures.
-Studio, datasets, live assets, authenticated preview and page refresh are open.
+**Status: phases 0 and 1 approved; the Studio pass at `/studio` passed local
+review; phase 4 stays open until the live walkthrough; no project
+connected.** The [local walkthrough](../../sanity/README.md)
+covers the Studio, the Insights editor model (one preview article with a
+sample download) and the People, Office and Practice model behind the
+directory filters, all checked with tests. The live project, datasets, assets,
+authenticated preview and page refresh are open.
 
 This file is the one Sanity plan: decisions, phases, Studio design and content
 scope. Other documents link here and keep only their own job:
@@ -17,8 +19,10 @@ scope. Other documents link here and keep only their own job:
 | [`sanity/README.md`](../../sanity/README.md)            | Developer walkthrough of the local models          |
 | Route specs (`routes/insights.md`, `routes/people.md`…) | What each page shows and how it behaves            |
 
-Connecting any service still needs Hassan's review-only exception to the
-presentation checkpoint (phase 0).
+Hassan approved phase 0 on 17 December 2026: review-only Studio and `review`
+dataset work, with the Studio at `/studio`. Each later phase that reads
+content into the site, hosts the Studio or touches production keeps its own
+approval.
 
 ## The one rule
 
@@ -148,14 +152,20 @@ the exact revision that is approved.
   Real office assignments wait for the confirmed roster.
 - **Proof:** with editor and approver accounts, check sign-in, permissions,
   validation, reference labels, address locks, draft/publish, crop and alt
-  text, the optional download and the removal actions from phase 1.
+  text, the optional download and the removal actions from phase 1. Confirm on
+  the hosted API that a decision becomes the draft's revision, that an edit made
+  during approval or publishing is refused and the live version stays, that
+  choosing a status with no draft starts one from the live version, and that
+  restoring an Approved, Withheld or deleted record needs a fresh decision.
 
 ### 5. Published Insights reads
 
 - **Before:** Hassan accepts the Studio pass and authorises the protected
   review site and its read key.
 - **Build:** connect only Insights through the existing repository. Read the
-  published perspective and keep firm approval as the second gate. Layouts,
+  published perspective and keep firm approval as the second gate. Recheck the
+  approval fingerprint (`approvalState` in `sanity/approval.ts`), so a record
+  changed outside the Studio's Publish button never appears. Layouts,
   URLs and routes stay the same. A failed query shows the error state, never
   demo records; an empty result shows the empty state. Local mode keeps the
   sample catalogue.

@@ -202,12 +202,38 @@ The [Sanity plan](integrations/sanity.md#phases) sets out the phases; these
 items record the proof. Schemas, adapters and editor workflows can be built
 with preview fixtures while the firm prepares final content.
 
-- [ ] Approve the plan and the review-only exception (phase 0).
+- [x] Approve the plan and the review-only exception (phase 0). On 17
+      December 2026 Hassan approved review-only Studio and `review` dataset
+      work, with the Studio at `/studio`. `AGENTS.md` and the workflow rules
+      say the same. See the
+      [phase 0 entry](implementation-log.md#2026-12-17--phase-0-review-only-sanity-work-approved).
 - [x] Approve the Studio design and editing rules (phase 1). On 17 December
       2026 Hassan approved the eight-board Studio mockup, revision
       `1797518975-6f49`. Live approval controls, roles and page refresh are
       still tested in phases 4–7. See the
       [17 December entry](implementation-log.md#2026-12-17--phase-1-studio-design-approved).
+- [ ] Studio on the review dataset (phase 4). The Studio code is built at
+      `/studio` and checked locally: approval lists, the fixed Home page, the
+      approval-gated Publish button, the reset to Pending and pickers limited
+      to existing records. See the
+      [Studio pass entry](implementation-log.md#2026-12-17--studio-pass-at-studio-for-review).
+      Codex's review findings are fixed: approval evidence, duplicates, the
+      setup guard and withdrawing featured articles (the
+      [19 December entry](implementation-log.md#2026-12-19--studio-review-findings-fixed)).
+      The re-review's two findings are fixed too: Publish names the exact draft
+      revision, and every restored record needs a fresh approval (the
+      [revision-checked publish entry](implementation-log.md#2026-12-19--revision-checked-publish-and-restore)).
+      So are the two edge cases found after that: a decision needs a saved
+      draft, and Withheld is tied to one revision like Approved (the
+      [saved draft entry](implementation-log.md#2026-12-19--decisions-need-a-saved-draft)).
+      Codex accepted the local Studio pass on 19 December 2026 (the
+      [acceptance entry](implementation-log.md#2026-12-19--local-studio-pass-accepted)).
+      Open, so this stays unticked: sign-in, roles, validation, address locks,
+      crop and alt text, the download and every action above with real editor
+      and approver accounts once the firm's project and `review` dataset exist.
+      Include an edit made while another person approves or publishes, and
+      restoring an earlier Approved version, an earlier Withheld version and a
+      deleted record.
 - [ ] Agree designated editors/approvers, Studio location, datasets, account
       ownership, service tier and any recurring cost before activation
       (phases 2–3).

@@ -1,47 +1,27 @@
+import type { Rule, SlugValue } from "sanity";
 import { seniorityGroups } from "@/content/people";
 import { isEditorSlug, isPermanentKey } from "@/lib/people/editor-data";
+import { approverOnly } from "./approval";
 
-// Plain People, Office and Practice definitions, checked locally before Studio
-// is configured. Only the fields the People directory reads are modelled.
-type ValidationContext = {
-  document?: { _id?: string };
-  getClient(options: { apiVersion: string }): {
-    withConfig(options: { perspective: "published"; useCdn: false }): {
-      fetch<T>(query: string, params: { id: string }): Promise<T>;
-    };
-  };
-};
-
-type Rule<Value = unknown> = {
-  required(): Rule<Value>;
-  max(limit: number): Rule<Value>;
-  unique(): Rule<Value>;
-  custom(
-    validate: (
-      value: Value | undefined,
-      context: ValidationContext,
-    ) => true | string | Promise<true | string>,
-  ): Rule<Value>;
-};
-
-const requiredText = (rule: Rule<string>) =>
-  rule.required().custom((value) => Boolean(value?.trim()) || "Enter a value.");
+const requiredText = (rule: Rule) =>
+  rule
+    .required()
+    .custom<string>((value) => Boolean(value?.trim()) || "Enter a value.");
 const required = (rule: Rule) => rule.required();
 /** Checks the format, then that a draft keeps the published value. */
-const permanentKey =
-  (changedMessage: string) => (rule: Rule<{ current?: string }>) =>
-    rule.required().custom(async (slug, context) => {
-      const current = slug?.current;
-      if (!isEditorSlug(current))
-        return "Use lowercase words separated by hyphens.";
-      const id = context.document?._id?.replace(/^drafts\./, "");
-      if (!id) return true;
-      const published = await context
-        .getClient({ apiVersion: "2025-02-19" })
-        .withConfig({ perspective: "published", useCdn: false })
-        .fetch<string | null>("*[_id == $id][0].slug.current", { id });
-      return isPermanentKey(current, published ?? undefined) || changedMessage;
-    });
+const permanentKey = (changedMessage: string) => (rule: Rule) =>
+  rule.required().custom<SlugValue>(async (slug, context) => {
+    const current = slug?.current;
+    if (!isEditorSlug(current))
+      return "Use lowercase words separated by hyphens.";
+    const id = context.document?._id?.replace(/^drafts\./, "");
+    if (!id) return true;
+    const published = await context
+      .getClient({ apiVersion: "2025-02-19" })
+      .withConfig({ perspective: "published", useCdn: false })
+      .fetch<string | null>("*[_id == $id][0].slug.current", { id });
+    return isPermanentKey(current, published ?? undefined) || changedMessage;
+  });
 
 const publicationStatuses = [
   { title: "Pending", value: "pending" },
@@ -189,7 +169,7 @@ export const personDocument = {
       group: "card",
       description:
         "Shown in place of a portrait until an approved photograph is added.",
-      validation: (rule: Rule<string>) => requiredText(rule).max(4),
+      validation: (rule: Rule) => requiredText(rule).max(4),
     },
     {
       name: "practices",
@@ -229,9 +209,24 @@ export const personDocument = {
       type: "string",
       group: "approval",
       description:
-        "Choose Approved only after the firm confirms this person’s details. Publishing in the Studio does not show a pending or withheld person on the public site. Withheld keeps them out of the directory and its filters.",
+        "Only the approver can change this. Choose Approved only after the firm confirms this person’s details; any later edit sends it back to Pending. Withheld keeps them out of the directory and its filters.",
       options: { list: publicationStatuses, layout: "radio" },
+      readOnly: approverOnly,
       validation: required,
+    },
+    {
+      name: "decidedFingerprint",
+      title: "Decided version",
+      type: "string",
+      hidden: true,
+      readOnly: true,
+    },
+    {
+      name: "decidedRevision",
+      title: "Decision revision",
+      type: "string",
+      hidden: true,
+      readOnly: true,
     },
   ],
 };

@@ -1,33 +1,12 @@
+import type { Rule, SlugValue } from "sanity";
 import { stableInsightSlug } from "@/lib/insights/editor-data";
 import { insightTypes } from "@/types/insights";
+import { approverOnly } from "./approval";
 
-// The plain schema definitions can be checked locally before configuring Studio.
-type ValidationContext = {
-  document?: { _id?: string; publishedAt?: string };
-  getClient(options: { apiVersion: string }): {
-    withConfig(options: { perspective: "published"; useCdn: false }): {
-      fetch<T>(query: string, params: { id: string }): Promise<T>;
-    };
-  };
-};
-
-type Rule<Value = unknown> = {
-  required(): Rule<Value>;
-  min(limit: number): Rule<Value>;
-  max(limit: number): Rule<Value>;
-  unique(): Rule<Value>;
-  assetRequired(): Rule<Value>;
-  uri(options: { scheme: string[] }): Rule<Value>;
-  custom(
-    validate: (
-      value: Value | undefined,
-      context: ValidationContext,
-    ) => true | string | Promise<true | string>,
-  ): Rule<Value>;
-};
-
-const requiredText = (rule: Rule<string>) =>
-  rule.required().custom((value) => Boolean(value?.trim()) || "Enter a value.");
+const requiredText = (rule: Rule) =>
+  rule
+    .required()
+    .custom<string>((value) => Boolean(value?.trim()) || "Enter a value.");
 const required = (rule: Rule) => rule.required();
 const safeUrl = (rule: Rule) =>
   rule.required().uri({ scheme: ["https", "http"] });
@@ -204,8 +183,8 @@ const articleBody = [
   },
 ];
 
-function validateSlug(rule: Rule<{ current?: string }>) {
-  return rule.required().custom(async (slug, context) => {
+function validateSlug(rule: Rule) {
+  return rule.required().custom<SlugValue>(async (slug, context) => {
     const current = slug?.current ?? "";
     if (!stableInsightSlug(current))
       return "Use lowercase words separated by hyphens.";
@@ -261,8 +240,14 @@ export const insightDocument = {
       type: "text",
       rows: 3,
       group: "article",
-      description: "Write a short summary that can stand alone on a card.",
-      validation: requiredText,
+      description:
+        "Write a short summary that can stand alone on a card. Cards show about 200 characters.",
+      validation: (rule: Rule) => [
+        requiredText(rule),
+        rule
+          .max(200)
+          .warning("Cards may cut a summary longer than 200 characters."),
+      ],
     },
     {
       name: "type",
@@ -280,7 +265,13 @@ export const insightDocument = {
       type: "array",
       group: "article",
       description: "Select contributors in byline order.",
-      of: [{ type: "reference", to: [{ type: "person" }] }],
+      of: [
+        {
+          type: "reference",
+          to: [{ type: "person" }],
+          options: { disableNew: true },
+        },
+      ],
       validation: (rule: Rule) => rule.required().min(1).unique(),
     },
     {
@@ -290,7 +281,13 @@ export const insightDocument = {
       group: "article",
       description:
         "The first practice supplies the card label. Firm news can leave this empty.",
-      of: [{ type: "reference", to: [{ type: "practice" }] }],
+      of: [
+        {
+          type: "reference",
+          to: [{ type: "practice" }],
+          options: { disableNew: true },
+        },
+      ],
       validation: (rule: Rule) => rule.unique(),
     },
     {
@@ -367,12 +364,12 @@ export const insightDocument = {
       type: "datetime",
       group: "publication",
       description: "Use this when the article itself has been revised.",
-      validation: (rule: Rule<string>) =>
-        rule.custom(
+      validation: (rule: Rule) =>
+        rule.custom<string>(
           (value, { document }) =>
             !value ||
             !document?.publishedAt ||
-            Date.parse(value) >= Date.parse(document.publishedAt) ||
+            Date.parse(value) >= Date.parse(String(document.publishedAt)) ||
             "The revision must be on or after the publication date.",
         ),
     },
@@ -382,7 +379,7 @@ export const insightDocument = {
       type: "string",
       group: "publication",
       description:
-        "Choose Approved after the firm gives consent for the article and its media.",
+        "Only the approver can change this. Choose Approved after the firm gives consent for the article and its media. Any later edit sends it back to Pending.",
       options: {
         list: [
           { title: "Pending", value: "pending" },
@@ -390,7 +387,22 @@ export const insightDocument = {
           { title: "Withheld", value: "withheld" },
         ],
       },
+      readOnly: approverOnly,
       validation: required,
+    },
+    {
+      name: "decidedFingerprint",
+      title: "Decided version",
+      type: "string",
+      hidden: true,
+      readOnly: true,
+    },
+    {
+      name: "decidedRevision",
+      title: "Decision revision",
+      type: "string",
+      hidden: true,
+      readOnly: true,
     },
   ],
 };

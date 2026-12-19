@@ -34,8 +34,13 @@ identity, imagery and content, so most content is gated.
   testimonials, awards, metrics or imagery.
 - Keep commercial terms out of the repository: fees, prices, payment
   milestones, contract clauses and support or maintenance terms.
-- Don't connect Sanity, Resend, Upstash, databases or deployment services
-  during this checkpoint. Vercel Analytics is the one approved exception
+- Sanity is approved for review-only work (phase 0, 17 December 2026): the
+  Studio at `/studio`, its schemas and a private `review` dataset with
+  disposable samples. Public reads, preview, the refresh webhook, protected
+  hosting and production data each need their own approval
+  (`docs/integrations/sanity.md` → Phases).
+- Don't connect Resend, Upstash, databases or deployment services during this
+  checkpoint. Vercel Analytics is the other approved exception
   (`app/layout.tsx`).
 - Preserve the homepage visual hold and unrelated uncommitted work.
 - The supplied Figma frames and the user's screenshots are the design
