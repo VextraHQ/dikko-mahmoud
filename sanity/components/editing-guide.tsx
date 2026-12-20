@@ -1,5 +1,5 @@
 const steps = [
-  "Write or edit the article or person. New records start as Pending firm approval.",
+  "Write or edit the record. New ones start as Pending firm approval.",
   "Ask the approver to review it. Only the approver can set Firm publication approval.",
   "Once it is Approved, Publish turns on. Publish it to put it on the site.",
   "Editing an approved or withheld record sends it back to Pending. The version already on the site stays there until the new one is approved and published.",
@@ -9,8 +9,9 @@ const steps = [
 
 const rules = [
   "The publication date is the date readers see. Enter it yourself.",
-  "Every image needs alt text and a credit.",
-  "Article and profile addresses can't change once published. Ask for a redirect instead.",
+  "Every image needs alt text. Article images also need a credit.",
+  "Article, profile and practice addresses can't change once published. Ask for a redirect instead.",
+  "A person, practice or office shows up elsewhere only once it is approved. Until then, pages that point to it leave it out.",
   "Authors, practices and offices are chosen from existing records. Ask an administrator to add a missing one.",
 ];
 

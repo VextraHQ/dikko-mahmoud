@@ -1,0 +1,149 @@
+import { hasText } from "@/lib/content";
+import { safeArticleHref } from "@/lib/insights/article";
+import {
+  isPublishable,
+  type PreviewOptions,
+  type PublicationStatus,
+} from "@/lib/publication";
+
+// Rules shared by every editor adapter: which version may render, permanent
+// addresses, references and images. Drafts can be saved half finished, so any
+// field may be missing.
+
+export type Reference = { _ref: string };
+
+type EditorSlug = { current?: string } | null;
+
+export type EditorDocument = {
+  _id: string;
+  publicationStatus?: PublicationStatus;
+};
+
+export type AddressedDocument = EditorDocument & { slug?: EditorSlug };
+
+export type EditorImage = {
+  asset?: { url: string } | null;
+  alt?: string;
+  credit?: string;
+  hotspot?: { x: number; y: number };
+};
+
+/** Lowercase words separated by hyphens, as used in addresses and `?office=`. */
+export function isEditorSlug(value: string | undefined): value is string {
+  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value ?? "");
+}
+
+/** A draft may set an address or key, but never change the published one. */
+export function isPermanentKey(
+  current: string | undefined,
+  published?: string,
+) {
+  return isEditorSlug(current) && (!published || current === published);
+}
+
+/** A draft and its published document share one identity. */
+function documentId(id: string) {
+  return id.replace(/^drafts\./, "");
+}
+
+/**
+ * One version of each document. Public reads use published documents only.
+ * The preview prefers a draft, unless `canReplace` refuses it; then the
+ * published version (if any) stays.
+ */
+function selectVersions<Document extends EditorDocument>(
+  documents: readonly Document[],
+  { allowPreview }: PreviewOptions,
+  canReplace: (draft: Document, published?: Document) => boolean = () => true,
+) {
+  const published = new Map<string, Document>();
+  const drafts = new Map<string, Document>();
+  for (const document of documents) {
+    if (document._id.startsWith("versions.")) continue;
+    const id = documentId(document._id);
+    (document._id === id ? published : drafts).set(id, document);
+  }
+  if (!allowPreview) return published;
+  const versions = new Map(published);
+  for (const [id, draft] of drafts) {
+    if (canReplace(draft, published.get(id))) versions.set(id, draft);
+  }
+  return versions;
+}
+
+/** Records the firm's approval allows, with a valid address nobody else uses. */
+export function addressedRecords<Document extends AddressedDocument>(
+  documents: readonly Document[],
+  options: PreviewOptions,
+) {
+  const versions = selectVersions(documents, options, (draft, published) =>
+    isPermanentKey(draft.slug?.current, published?.slug?.current),
+  );
+  const slugCounts = new Map<string, number>();
+  for (const { slug } of versions.values()) {
+    if (slug?.current)
+      slugCounts.set(slug.current, (slugCounts.get(slug.current) ?? 0) + 1);
+  }
+  return [...versions].flatMap(([id, document]) => {
+    const slug = document.slug?.current;
+    return isPublishable(document.publicationStatus, options) &&
+      isEditorSlug(slug) &&
+      slugCounts.get(slug) === 1
+      ? [{ id, slug, document }]
+      : [];
+  });
+}
+
+/** Document ID to address or key, for references that may render. */
+export function referenceKeys(
+  records: readonly { id: string; slug: string }[],
+) {
+  return new Map(records.map(({ id, slug }) => [id, slug]));
+}
+
+/** Values for references that still resolve, once each; others drop. */
+export function resolveReferences<Value>(
+  references: readonly Reference[] | null | undefined,
+  values: ReadonlyMap<string, Value>,
+) {
+  return [
+    ...new Set(
+      (references ?? []).flatMap(
+        ({ _ref }) => values.get(documentId(_ref)) ?? [],
+      ),
+    ),
+  ];
+}
+
+/** Numbered records first, lowest number first; the rest follow by name. */
+export function byListOrder<Item>(
+  order: (item: Item) => number | null | undefined,
+  name: (item: Item) => string | null | undefined,
+) {
+  return (a: Item, b: Item) =>
+    (order(a) ?? Infinity) - (order(b) ?? Infinity) ||
+    (name(a) ?? "").localeCompare(name(b) ?? "");
+}
+
+/** Trimmed text, or undefined when there is nothing to show. */
+export function cleanText(value?: string | null) {
+  return hasText(value) ? value.trim() : undefined;
+}
+
+export function cleanList(values: readonly string[] | null | undefined) {
+  return (values ?? []).flatMap((value) => cleanText(value) ?? []);
+}
+
+/**
+ * An image with a safe address and alt text, or null so the page keeps its
+ * fallback. The focal point becomes the CSS position.
+ */
+export function projectImage(image: EditorImage | null | undefined) {
+  const src = safeArticleHref(image?.asset?.url);
+  const alt = cleanText(image?.alt);
+  if (!src || !alt) return null;
+  const { x, y } = image?.hotspot ?? {};
+  const position =
+    x !== undefined && y !== undefined ? `${x * 100}% ${y * 100}%` : undefined;
+  return { src, alt, ...(position && { position }) };
+}

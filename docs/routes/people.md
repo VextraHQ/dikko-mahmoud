@@ -301,8 +301,8 @@ popup (cards are plain links, so no-JS visits load the standalone page).
   announces "Link copied". Both are decorative/additive; the heading still
   names the dialog.
 
-Still to supply: LinkedIn URLs and direct lines for each partner, and the Sanity
-`links[]` field when the CMS checkpoint starts.
+Still to supply: LinkedIn URLs and direct lines for each partner. The editor
+model has the `links[]` field and uses the same platform list and checks.
 
 ### Page redesign to the Figma profile frames (Claude, 2 November 2026)
 
@@ -558,10 +558,12 @@ Local only; no Studio, dataset or provider is connected.
   64rem, bottom sheet below) with a hidden field each. With both: search, then
   the two selects side by side from 640px, all three in one row from `lg`. With
   one select the approved layout is unchanged.
-- **Editor model.** `sanity/people-schema.ts` defines `office`, `practice` and
-  `person` (the targets the Insights schema references). The person document
-  groups fields into Directory card, Practices and offices, and Firm approval;
-  references show the office or practice name and cannot create new documents
+- **Editor model.** `sanity/people-schema.ts` defines `office` and `person`, and
+  `sanity/practices-schema.ts` defines `practice`. Since 20 December 2026 the
+  person document also holds the portrait, list order, profile page text and
+  contact links, and all three need firm approval: an unapproved office or
+  practice drops from an approved person. A person without a biography stays in
+  the directory with no profile page. References show the office or practice name and cannot create new documents
   from the field. `lib/people/editor-data.ts` maps the existing practice
   catalogue and office records to reference documents (`practice-<slug>`,
   `office-<id>`) and projects person documents into roster records: firm

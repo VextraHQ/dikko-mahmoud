@@ -9,6 +9,7 @@ const serverOnlyModules = [
   "@/content/profiles",
   "@/lib/people/profiles",
   "@/lib/people/directory-data",
+  "@/lib/people/editor-data",
   "@/lib/experience",
 ];
 

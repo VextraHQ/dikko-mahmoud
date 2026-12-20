@@ -8,6 +8,12 @@ import {
   type PersonEditorDocument,
 } from "@/lib/people/editor-data";
 
+/** Test records stand in for practices and offices the firm has approved. */
+const approved = <Document extends object>(document: Document) => ({
+  ...document,
+  publicationStatus: "approved" as const,
+});
+
 const person = (
   key: string,
   fields: Partial<PersonEditorDocument> = {},
@@ -23,15 +29,15 @@ const person = (
 });
 
 export const peopleEditorFixture: PeopleEditorData = {
-  practices: localPracticeDocuments,
+  practices: localPracticeDocuments.map(approved),
   offices: [
-    ...localOfficeDocuments,
+    ...localOfficeDocuments.map(approved),
     // Exists in the editor but not in the site's office records.
-    {
+    approved({
       _id: "office-test-unlisted",
       title: "Test office",
       slug: { current: "test-office" },
-    },
+    }),
   ],
   people: [
     person("abuja", {

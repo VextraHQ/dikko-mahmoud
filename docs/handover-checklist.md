@@ -258,8 +258,11 @@ with preview fixtures while the firm prepares final content.
       Local `person`, `office` and `practice` directory fields and references
       are done, with a server projection and fixture tests (the [15 December
       implementation](implementation-log.md#2026-12-15--local-people-office-and-practice-references)).
-      Profile bodies, portraits, links, positions, office contact/settings and
-      Studio registration remain.
+      Batch 8.1 adds the profile text, portraits, list order, contact links and
+      practice page fields, with firm approval for practices and offices (the
+      [20 December entry](implementation-log.md#2026-12-20--cms-batch-81-people-offices-and-practices)).
+      It is checked locally with fixtures only; Codex's review, the live Studio
+      and firm confirmation of the fields are open.
 - [ ] (Phases 4–7) In the authorised CMS environment, verify designated editors
       can create, preview, approve through the agreed workflow, publish, feature
       and unpublish an article. Verify authenticated draft preview, server-only

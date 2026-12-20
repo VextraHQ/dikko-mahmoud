@@ -7,8 +7,7 @@ import {
   fixedTypes,
 } from "./sanity/document-actions";
 import { dataset, projectId } from "./sanity/env";
-import { insightsSchemaTypes } from "./sanity/insights-schema";
-import { peopleSchemaTypes } from "./sanity/people-schema";
+import { schemaTypes } from "./sanity/schema";
 import { structure } from "./sanity/structure";
 
 export default defineConfig({
@@ -18,7 +17,7 @@ export default defineConfig({
   projectId: projectId ?? "",
   dataset,
   schema: {
-    types: [...insightsSchemaTypes, ...peopleSchemaTypes],
+    types: schemaTypes,
     templates: (templates) =>
       templates.filter(({ schemaType }) => !fixedTypes.includes(schemaType)),
   },

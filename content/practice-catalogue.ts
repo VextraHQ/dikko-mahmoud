@@ -1,4 +1,5 @@
 import {
+  practiceCategories,
   practiceIndex,
   practiceCopy,
   type PracticeSummary,
@@ -93,12 +94,7 @@ export const practiceCatalogue: Practice[] = practiceIndex.map((practice) => ({
       : undefined,
 }));
 
-export const practiceFilters = [
-  "All areas",
-  "Contentious",
-  "Transactional",
-  "Advisory",
-] as const;
+export const practiceFilters = ["All areas", ...practiceCategories] as const;
 
 export type PracticeFilter = (typeof practiceFilters)[number];
 

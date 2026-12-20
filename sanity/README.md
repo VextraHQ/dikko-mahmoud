@@ -22,25 +22,42 @@ has no configured project or CMS credentials yet. Editor access, published
 and authenticated preview reads, asset access and revalidation follow in
 phases 4–7 of [the integration plan](../docs/integrations/sanity.md).
 
-# Local People editor model
+# Local People, Offices and Practices editor models
 
-[`people-schema.ts`](people-schema.ts) defines the `person`, `office` and
-`practice` documents with only the fields the People directory reads. The
-existing practice catalogue and office records are the reference targets
-(`practice-<slug>`, `office-<id>`), so references keep working when a name
-changes.
+[`people-schema.ts`](people-schema.ts) defines `person` and `office`;
+[`practices-schema.ts`](practices-schema.ts) defines `practice`. Shared field
+helpers (required text, locked addresses, images with alt text, firm approval)
+are in [`fields.ts`](fields.ts). [`schema.ts`](schema.ts) lists every type.
 
-The person form has three groups:
+- **Person:** directory card (name, address, position title, directory group,
+  list order, portrait, initials), practices and offices, profile page (full and
+  short name, postnominals, summary, biography, milestones, focus,
+  qualifications, leadership introduction) and contact links.
+- **Practice:** name and card (name, address, category, summary, list order,
+  image), practice page (introduction, "Your needs" heading, text and cards,
+  services) and people (contact, people shown).
+- **Office:** name and permanent link key. Contact details follow in batch 8.2.
 
-- **Directory card:** name as shown, profile address, position title,
-  directory group and initials. The profile address, like an office or
-  practice key, can't change once published; the field explains why.
-- **Practices and offices:** reference pickers that show the practice or
-  office name. Both may be left blank; a blank office keeps the person in the
-  directory. Choose one only after the firm confirms the assignment.
-- **Firm approval:** Pending, Approved or Withheld. Publishing in the Studio
-  never makes a pending or withheld person public; withheld people add no
-  filter options.
+Addresses and keys can't change once published. Each field's help says where it
+appears, what to enter and what happens when it is blank. A test fails if a new
+field has no label or help.
+
+All three need firm approval. A pending or withheld practice or office drops
+from an approved person's card and filters, and an unapproved person drops from
+practice pages. The person, practice or page itself stays.
+
+| Editors own                          | Stays in code                                                   |
+| ------------------------------------ | --------------------------------------------------------------- |
+| Every field above                    | Directory groups, practice categories, search and filter rules  |
+| List order and the order of pickers  | Which person is the leadership feature (`content/people.ts`)    |
+| Portraits, focal points and alt text | Section headings, labels, button text and layout                |
+|                                      | Named matters on practice pages, until batch 8.3 adds their own |
+
+[`tests/editor-people-practices.test.ts`](../tests/editor-people-practices.test.ts)
+writes today's four people and nine practices as editor documents and gets the
+same records back. It also follows one sample person to the directory card,
+profile page and practice page, and covers blank, draft, approved and withheld
+records.
 
 ## Walk through the fixture
 
@@ -61,9 +78,6 @@ the site.
 4. Open `/people` with `pnpm dev`. With the real roster there is no Office
    control, and `/people?office=abuja` drops the unknown office from the URL.
 
-Registering these schemas in a Studio, editor roles, and the profile,
-portrait and contact fields belong to the authorised CMS setup.
-
 # Studio
 
 `/studio` runs Sanity Studio inside the site, configured in
@@ -71,12 +85,13 @@ portrait and contact fields belong to the authorised CMS setup.
 setup screen and loads nothing from Sanity. It can only use the `review`
 dataset ([`env.ts`](env.ts)); any other dataset setting shows the setup screen.
 
-- **Menu** ([`structure.ts`](structure.ts)): Home page, Insights and People
-  (each with Needs firm approval, Approved, Withheld and All lists), Practice
-  areas, Offices and an Editing guide.
+- **Menu** ([`structure.ts`](structure.ts)): Home page, Insights, People and
+  Practice areas (each with Needs firm approval, Approved, Withheld and All
+  lists), Offices and an Editing guide.
 - **Home page** has the fixed ID `homeInsightsSelection`. It is not in the
   Create menu and has no Duplicate, Unpublish or Delete action.
-- **Firm approval** applies to Insights and People. The rules are in
+- **Firm approval** applies to Insights, People, Practice areas and Offices. The
+  rules are in
   [`approval.ts`](approval.ts):
   - Choosing Approved or Withheld stores the status, a SHA-256 fingerprint of
     the content on the approver's screen and the revision the decision created,

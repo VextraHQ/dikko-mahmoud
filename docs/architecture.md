@@ -52,7 +52,7 @@ standalone `/people/[slug]` page, `directory-data.ts` builds the slim `/people`
 records and filter options on the server (practice and office IDs resolve to
 labels there; unknown IDs drop), `directory.ts` owns the client-safe
 search/group/URL rules, `editor-data.ts` the server-only projection of People
-editor documents and their office/practice references into roster records,
+editor documents into roster and profile records,
 `profile-links.ts` the validated per-person `links[]` model and
 `profile-metadata.ts` the metadata shared by popup and page. Office records and
 their stable IDs stay in `content/contact.ts`.
@@ -121,10 +121,11 @@ remain outside this presentation checkpoint.
 | `app/**/error.tsx`, global     | Error boundaries rendering the shared `ErrorView`                                                                           |
 | `hooks/`                       | Reusable client hooks: browser APIs, observers, media queries, selection state                                              |
 | `lib/`                         | Pure helpers (format, content rules, video), media queries, future service boundaries                                       |
+| `lib/editor/`                  | Editor documents to site records: shared version, address, reference and image rules (`records.ts`), one file per kind      |
 | `tests/`                       | Vitest unit tests for `lib/` and `content/` (see `testing.md`)                                                              |
 | `types/`                       | Shared contracts only when multiple domains need them                                                                       |
 | `public/`, `app/fonts/`        | Local approved assets; variable fonts and their licences                                                                    |
-| `sanity/`                      | Local editor schemas (Insights, People/Office/Practice); no Studio or CMS connection                                        |
+| `sanity/`                      | Studio at `/studio`: schemas, approval rules, menu; no project connected                                                    |
 | `docs/`                        | Durable decisions, status, source references and dated implementation history                                               |
 
 Keep full section entry files named `*-section.tsx`; supporting components keep

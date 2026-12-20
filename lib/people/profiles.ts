@@ -1,5 +1,8 @@
 import { people, type Person } from "@/content/people";
-import { profileManifest } from "@/content/profile-manifest";
+import {
+  profileManifest,
+  type ProfileManifestEntry,
+} from "@/content/profile-manifest";
 import { profileCopy, profiles, type PersonProfile } from "@/content/profiles";
 import { hasText } from "@/lib/content";
 import { directoryPeople, profileStatus } from "@/lib/people/roster";
@@ -37,6 +40,12 @@ export type ResolvedProfile = {
   personalEmail?: string;
 };
 
+type ProfileRecords = {
+  people?: readonly Person[];
+  profiles: readonly PersonProfile[];
+  manifest: readonly ProfileManifestEntry[];
+};
+
 /**
  * The one selection used by both the popup and the standalone page. Returns
  * null for unknown, withheld, unapproved (outside preview) or incomplete
@@ -45,9 +54,9 @@ export type ResolvedProfile = {
 export function resolveProfile(
   slug: string,
   options: PreviewOptions,
-  records = { profiles, manifest: profileManifest },
+  records: ProfileRecords = { people, profiles, manifest: profileManifest },
 ): ResolvedProfile | null {
-  const person = people.find((item) => item.slug === slug);
+  const person = (records.people ?? people).find((item) => item.slug === slug);
   if (!person) return null;
   const status = profileStatus(person.id, records.manifest);
   if (!isPublishable(status, options)) return null;

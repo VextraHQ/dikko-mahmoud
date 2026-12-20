@@ -6,7 +6,7 @@ import type {
   DocumentActionsContext,
   DuplicateActionProps,
 } from "sanity";
-import { decisionEvidence } from "@/sanity/approval";
+import { approvalTypes, decisionEvidence } from "@/sanity/approval";
 
 const home = vi.hoisted(() => ({
   ready: true,
@@ -100,7 +100,7 @@ beforeEach(() => {
 
 describe("Studio document actions", () => {
   it("turns Publish on only for the approved version", () => {
-    for (const schemaType of ["insight", "person"]) {
+    for (const schemaType of approvalTypes) {
       expect(run("publish", content, { schemaType })?.disabled).toBe(true);
       expect(run("publish", approved, { schemaType })?.disabled).toBeFalsy();
       expect(

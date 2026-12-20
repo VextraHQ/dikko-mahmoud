@@ -127,3 +127,16 @@ in the implementation log. A local build does not confirm deployment readiness.
 - SME: the Advisory and Secretarial cards have no buttons; the hero button
   and the closing band stay (G3).
 - Practice card numbering (01–12) stays as designed (P1 held).
+
+## Editor model · 20 December 2026
+
+`sanity/practices-schema.ts` holds the fields of `PracticeSummary` and
+`PracticeDetail`, and `lib/editor/practices.ts` returns the same records the
+pages read today. The page itself still reads `content/`.
+
+- The detail sections appear only when the introduction, "Your needs" heading
+  and "Your needs" text are all filled in. Until then the page shows the summary
+  and the "being prepared" note, as it does now for eight practices.
+- The contact and people are references, so a withheld person drops out.
+- Named matters are not in the practice form yet; they need their own consent
+  (batch 8.3).

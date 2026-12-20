@@ -81,7 +81,7 @@ lib/          Shared logic and helpers
 types/        Content types
 tests/        Automated tests
 public/       Images, logos and other assets
-sanity/       Reserved for content management integration
+sanity/       Sanity Studio: schemas, approval rules and menu
 docs/         Project guides, specifications and delivery notes
 ```
 

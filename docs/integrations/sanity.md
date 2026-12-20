@@ -35,7 +35,8 @@ The Insights repository reads local records and returns the types in
 `types/insights.ts`. The fixture goes through `lib/insights/editor-data.ts`
 to resolve references, keep media details and decide which version may
 render. People follow the same pattern through `lib/people/editor-data.ts`.
-Every other kind of content follows it when it moves.
+Every other kind has one file in `lib/editor/`, which shares the version,
+address, reference and image rules in `lib/editor/records.ts`.
 
 ## Two gates before anything is public
 
@@ -210,7 +211,8 @@ the exact revision that is approved.
 
 1. **People, Offices and Practices.** Connect the existing directory model,
    then add profile text, portraits, positions and practice detail fields in
-   small steps. Office assignments stay empty until confirmed.
+   small steps. Office assignments stay empty until confirmed. _Local models
+   built on 20 December 2026, for review; nothing is connected._
 2. **Settings and page content.** Site settings, office contact details,
    featured People and Practices on Home, Firm and SME copy, FAQs and approved
    legal text. One office record, referenced in order from Settings and Home.
@@ -271,17 +273,17 @@ in `/Users/nabeelhassan/Desktop/iproduce-africa`).
 
 ## What moves and what stays
 
-| Content             | Today                                                | In Sanity                       | Read through                       |
-| ------------------- | ---------------------------------------------------- | ------------------------------- | ---------------------------------- |
-| Insights articles   | `content/insight-articles.ts`, `insight-bodies.ts`   | `insight` document              | `lib/insights/repository.ts`       |
-| People              | `content/people.ts`                                  | `person` document               | `lib/people/roster.ts`             |
-| Profiles            | `content/profiles.ts`                                | Fields on `person`              | `lib/people/profiles.ts`           |
-| Selected matters    | `content/matters.ts`, `matter-manifest.ts`           | `matter` document               | `lib/experience.ts`                |
-| Selected clients    | `content/clients.ts`                                 | `client` document               | New file when it moves             |
-| Practice areas      | `content/practice-index.ts`, `practice-catalogue.ts` | `practice` document             | New `lib/practices/` when it moves |
-| FAQs                | `content/faqs.ts`, `practice-faqs.ts`                | `faq` document, grouped by page | New file when it moves             |
-| Privacy and Terms   | `content/legal.ts`                                   | `legalDocument` document        | New file when it moves             |
-| Offices and contact | `content/contact.ts`                                 | `office` documents + settings   | New file when it moves             |
+| Content             | Today                                                | In Sanity                       | Read through                 |
+| ------------------- | ---------------------------------------------------- | ------------------------------- | ---------------------------- |
+| Insights articles   | `content/insight-articles.ts`, `insight-bodies.ts`   | `insight` document              | `lib/insights/repository.ts` |
+| People              | `content/people.ts`                                  | `person` document               | `lib/people/roster.ts`       |
+| Profiles            | `content/profiles.ts`                                | Fields on `person`              | `lib/people/profiles.ts`     |
+| Selected matters    | `content/matters.ts`, `matter-manifest.ts`           | `matter` document               | `lib/experience.ts`          |
+| Selected clients    | `content/clients.ts`                                 | `client` document               | New file when it moves       |
+| Practice areas      | `content/practice-index.ts`, `practice-catalogue.ts` | `practice` document             | `lib/editor/practices.ts`    |
+| FAQs                | `content/faqs.ts`, `practice-faqs.ts`                | `faq` document, grouped by page | New file when it moves       |
+| Privacy and Terms   | `content/legal.ts`                                   | `legalDocument` document        | New file when it moves       |
+| Offices and contact | `content/contact.ts`                                 | `office` documents + settings   | New file when it moves       |
 
 Also in scope:
 

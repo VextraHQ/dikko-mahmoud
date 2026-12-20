@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { insightsSchemaTypes } from "@/sanity/insights-schema";
-import { peopleSchemaTypes } from "@/sanity/people-schema";
-
-const schemaTypes = [...insightsSchemaTypes, ...peopleSchemaTypes];
+import { schemaTypes } from "@/sanity/schema";
 
 /** Every `to` target of a reference field, anywhere in a schema definition. */
 function referenceTargets(value: unknown): string[] {
@@ -33,5 +30,52 @@ describe("editor schemas registered together", () => {
       ["insight", "office", "person", "practice"].sort(),
     );
     for (const target of targets) expect(documents).toContain(target);
+  });
+});
+
+type Field = {
+  name: string;
+  title?: string;
+  description?: string;
+  hidden?: unknown;
+  fields?: Field[];
+  of?: Field[];
+  marks?: { annotations?: Field[] };
+};
+
+/** Every field an editor fills in, with its path, anywhere in the schemas. */
+function editableFields(node: Field, path = node.name): [string, Field][] {
+  const nested = (node.fields ?? [])
+    .filter((field) => field.hidden !== true)
+    .flatMap((field): [string, Field][] => {
+      const fieldPath = `${path}.${field.name}`;
+      return [[fieldPath, field], ...editableFields(field, fieldPath)];
+    });
+  return [
+    ...nested,
+    ...[...(node.of ?? []), ...(node.marks?.annotations ?? [])].flatMap(
+      (item) => editableFields(item, path),
+    ),
+  ];
+}
+
+describe("editor help", () => {
+  const fields = (schemaTypes as Field[]).flatMap((type) =>
+    editableFields(type),
+  );
+
+  it("gives every field a label and a description", () => {
+    const unexplained = fields
+      .filter(([, field]) => !field.title?.trim() || !field.description?.trim())
+      .map(([path]) => path);
+    expect(unexplained).toEqual([]);
+  });
+
+  it("asks for alt text with every image", () => {
+    const images = [...(schemaTypes as Field[]), ...fields.map(([, f]) => f)]
+      .filter((field) => (field as { type?: string }).type === "image")
+      .map((field) => field.fields?.map(({ name }) => name));
+    expect(images.length).toBeGreaterThan(0);
+    for (const names of images) expect(names).toContain("alt");
   });
 });

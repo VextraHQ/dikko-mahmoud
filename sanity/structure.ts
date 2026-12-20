@@ -61,7 +61,7 @@ export const structure: StructureResolver = (S) =>
       S.divider(),
       approvalSection(S, "insight", "Insights", "All articles"),
       approvalSection(S, "person", "People", "All people"),
-      S.documentTypeListItem("practice").title("Practice areas"),
+      approvalSection(S, "practice", "Practice areas", "All practice areas"),
       S.documentTypeListItem("office").title("Offices"),
       S.divider(),
       S.listItem()

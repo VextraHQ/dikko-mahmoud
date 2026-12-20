@@ -1,44 +1,39 @@
-import type { Rule, SlugValue } from "sanity";
+import type { Rule } from "sanity";
 import { seniorityGroups } from "@/content/people";
-import { isEditorSlug, isPermanentKey } from "@/lib/people/editor-data";
-import { approverOnly } from "./approval";
-
-const requiredText = (rule: Rule) =>
-  rule
-    .required()
-    .custom<string>((value) => Boolean(value?.trim()) || "Enter a value.");
-const required = (rule: Rule) => rule.required();
-/** Checks the format, then that a draft keeps the published value. */
-const permanentKey = (changedMessage: string) => (rule: Rule) =>
-  rule.required().custom<SlugValue>(async (slug, context) => {
-    const current = slug?.current;
-    if (!isEditorSlug(current))
-      return "Use lowercase words separated by hyphens.";
-    const id = context.document?._id?.replace(/^drafts\./, "");
-    if (!id) return true;
-    const published = await context
-      .getClient({ apiVersion: "2025-02-19" })
-      .withConfig({ perspective: "published", useCdn: false })
-      .fetch<string | null>("*[_id == $id][0].slug.current", { id });
-    return isPermanentKey(current, published ?? undefined) || changedMessage;
-  });
-
-const publicationStatuses = [
-  { title: "Pending", value: "pending" },
-  { title: "Approved", value: "approved" },
-  { title: "Withheld", value: "withheld" },
-];
+import {
+  isValidProfileLink,
+  profileLinkPlatforms,
+} from "@/lib/people/profile-links";
+import {
+  approvalFields,
+  approvalGroup,
+  approvalPreview,
+  existingRecord,
+  imageField,
+  keepPublishedAddress,
+  listOrder,
+  paragraphItems,
+  pendingByDefault,
+  permanentKey,
+  required,
+  requiredText,
+  textItems,
+  uniqueItems,
+} from "./fields";
 
 const officeDocument = {
   name: "office",
   title: "Office",
   type: "document",
-  preview: { select: { title: "title", subtitle: "slug.current" } },
+  initialValue: pendingByDefault,
+  preview: approvalPreview("title"),
+  groups: [{ name: "office", title: "Office", default: true }, approvalGroup],
   fields: [
     {
       name: "title",
       title: "Office name",
       type: "string",
+      group: "office",
       description:
         "Shown in the People directory’s Office filter. Use the city as it appears in the footer, for example Abuja. Addresses and phone numbers stay in the site’s contact details for now.",
       validation: requiredText,
@@ -47,6 +42,7 @@ const officeDocument = {
       name: "slug",
       title: "Link key",
       type: "slug",
+      group: "office",
       description:
         "Used in shared directory links such as /people?office=abuja. Generate it from the name; it can't change once published.",
       options: { source: "title", maxLength: 40 },
@@ -54,33 +50,49 @@ const officeDocument = {
         "Keep the published link key. Shared ?office= links use it.",
       ),
     },
+    ...approvalFields(
+      "Choose Approved only after the firm confirms this office’s details. Until then the office stays out of the Office filter, even for people assigned to it.",
+    ),
   ],
 };
 
-const practiceDocument = {
-  name: "practice",
-  title: "Practice area",
-  type: "document",
-  preview: { select: { title: "title" } },
+const profileLink = {
+  name: "profileLink",
+  title: "Contact link",
+  type: "object",
+  preview: { select: { title: "platform", subtitle: "value" } },
   fields: [
     {
-      name: "title",
-      title: "Practice name",
+      name: "platform",
+      title: "Type",
       type: "string",
-      description:
-        "Shown in the People directory’s Practice filter, on person cards and on Insights labels.",
-      validation: requiredText,
+      description: "Decides the icon and how the link opens.",
+      options: { list: [...profileLinkPlatforms], layout: "radio" },
+      validation: required,
     },
     {
-      name: "slug",
-      title: "Page address",
-      type: "slug",
+      name: "value",
+      title: "Address or number",
+      type: "string",
       description:
-        "Used for the practice page and in ?practice= links. It can't change once published; a new address needs an agreed redirect.",
-      options: { source: "title", maxLength: 96 },
-      validation: permanentKey(
-        "Keep the published address. Agree a redirect before changing it.",
-      ),
+        "A full web address starting with https:// for LinkedIn or a website, an email address, or a phone number with its country code.",
+      validation: (rule: Rule) =>
+        rule.required().custom<string>((value, { parent }) => {
+          const { platform } = (parent ?? {}) as { platform?: string };
+          return (
+            !value ||
+            !platform ||
+            isValidProfileLink({ platform, value }) ||
+            "This doesn't match the type above. Check the address or number."
+          );
+        }),
+    },
+    {
+      name: "label",
+      title: "Screen reader label",
+      type: "string",
+      description:
+        "Read aloud in place of the usual wording, such as “Email Bello at…”. Leave blank to use the usual wording.",
     },
   ],
 };
@@ -92,29 +104,12 @@ export const personDocument = {
   groups: [
     { name: "card", title: "Directory card", default: true },
     { name: "assignments", title: "Practices and offices" },
-    { name: "approval", title: "Firm approval" },
+    { name: "profile", title: "Profile page" },
+    { name: "contact", title: "Contact links" },
+    approvalGroup,
   ],
-  initialValue: { publicationStatus: "pending" },
-  preview: {
-    select: { title: "name", subtitle: "role", status: "publicationStatus" },
-    prepare: ({
-      title,
-      subtitle,
-      status,
-    }: {
-      title?: string;
-      subtitle?: string;
-      status?: string;
-    }) => ({
-      title,
-      subtitle: [
-        subtitle,
-        publicationStatuses.find((item) => item.value === status)?.title,
-      ]
-        .filter(Boolean)
-        .join(" · "),
-    }),
-  },
+  initialValue: pendingByDefault,
+  preview: approvalPreview("name", "role"),
   fields: [
     {
       name: "name",
@@ -122,7 +117,7 @@ export const personDocument = {
       type: "string",
       group: "card",
       description:
-        "Shown on the directory card, the profile heading and article bylines. Include only postnominals the firm has confirmed, for example SAN.",
+        "Shown on the directory card and article bylines. Include only postnominals the firm has confirmed, for example SAN.",
       validation: requiredText,
     },
     {
@@ -133,9 +128,7 @@ export const personDocument = {
       description:
         "Generate from the name before publishing. It can't change once published; a new address needs an agreed redirect.",
       options: { source: "name", maxLength: 96 },
-      validation: permanentKey(
-        "Keep the published address. Agree a redirect before changing it.",
-      ),
+      validation: permanentKey(keepPublishedAddress),
     },
     {
       name: "role",
@@ -143,7 +136,7 @@ export const personDocument = {
       type: "string",
       group: "card",
       description:
-        "Shown under the name on cards and searched in the directory, for example Senior Partner.",
+        "Shown under the name on cards and above it on the profile page, and searched in the directory. For example Senior Partner.",
       validation: requiredText,
     },
     {
@@ -163,6 +156,20 @@ export const personDocument = {
       validation: required,
     },
     {
+      ...listOrder(
+        "Places the person within their directory group: 1 comes first. Anyone left blank follows in alphabetical order.",
+      ),
+      group: "card",
+    },
+    {
+      ...imageField(
+        "portrait",
+        "Portrait",
+        "Shown on the directory card and the profile page. Use a photograph the firm has approved and set the focal point on the face, because cards crop it square. Leave blank to show the initials instead.",
+      ),
+      group: "card",
+    },
+    {
       name: "initials",
       title: "Initials",
       type: "string",
@@ -178,14 +185,8 @@ export const personDocument = {
       group: "assignments",
       description:
         "Choose only practices the firm has confirmed for this person. The first one appears on the card. Leave empty if none are confirmed; the person stays in the directory.",
-      of: [
-        {
-          type: "reference",
-          to: [{ type: "practice" }],
-          options: { disableNew: true },
-        },
-      ],
-      validation: (rule: Rule) => rule.unique(),
+      of: [existingRecord("practice")],
+      validation: uniqueItems,
     },
     {
       name: "offices",
@@ -193,46 +194,132 @@ export const personDocument = {
       type: "array",
       group: "assignments",
       description:
-        "Choose an office only after the assignment is confirmed. A blank office keeps the person in the directory. The Office filter appears once an approved person has an office.",
+        "Choose an office only after the assignment is confirmed. A blank office keeps the person in the directory. The Office filter appears once an approved person has an approved office.",
+      of: [existingRecord("office")],
+      validation: uniqueItems,
+    },
+    {
+      name: "fullName",
+      title: "Full name",
+      type: "string",
+      group: "profile",
+      description:
+        "The heading of the profile page, without postnominals. Leave blank to use the name as shown on the card.",
+    },
+    {
+      name: "shortName",
+      title: "Short name",
+      type: "string",
+      group: "profile",
+      description:
+        "Used in buttons such as “Enquire about Bello”. Leave blank to use the full name.",
+    },
+    {
+      name: "postnominals",
+      title: "Postnominals",
+      type: "array",
+      group: "profile",
+      description:
+        "Shown in small capitals under the profile heading, in this order. Add one per line, and only grades the firm has confirmed. Leave empty to show none.",
+      of: textItems,
+      validation: uniqueItems,
+    },
+    {
+      name: "summary",
+      title: "Summary",
+      type: "text",
+      rows: 2,
+      group: "profile",
+      description:
+        "One sentence under the profile heading, also used in search results and shared links. Leave blank to show none; search results then use the first biography paragraph.",
+    },
+    {
+      name: "biography",
+      title: "Biography",
+      type: "array",
+      group: "profile",
+      description:
+        "The main text of the profile page, one paragraph per item. State only what the firm has confirmed. Leave empty and the person stays in the directory without a profile page.",
+      of: paragraphItems,
+    },
+    {
+      name: "milestones",
+      title: "Career milestones",
+      type: "array",
+      group: "profile",
+      description:
+        "A short timeline beside the profile heading. The Firm’s journey section reuses a milestone when the years match. Leave empty to show the areas of focus there instead.",
       of: [
         {
-          type: "reference",
-          to: [{ type: "office" }],
-          options: { disableNew: true },
+          name: "milestone",
+          title: "Milestone",
+          type: "object",
+          preview: { select: { title: "year", subtitle: "description" } },
+          fields: [
+            {
+              name: "year",
+              title: "Year",
+              type: "string",
+              description: "Four digits, for example 2016.",
+              validation: (rule: Rule) =>
+                rule
+                  .required()
+                  .regex(/^\d{4}$/)
+                  .error("Enter a four-digit year."),
+            },
+            {
+              name: "description",
+              title: "What happened",
+              type: "string",
+              description: "One short line, without a full stop.",
+              validation: requiredText,
+            },
+          ],
         },
       ],
-      validation: (rule: Rule) => rule.unique(),
     },
     {
-      name: "publicationStatus",
-      title: "Firm publication approval",
-      type: "string",
-      group: "approval",
+      name: "focus",
+      title: "Areas of focus",
+      type: "array",
+      group: "profile",
       description:
-        "Only the approver can change this. Choose Approved only after the firm confirms this person’s details; any later edit sends it back to Pending. Withheld keeps them out of the directory and its filters.",
-      options: { list: publicationStatuses, layout: "radio" },
-      readOnly: approverOnly,
-      validation: required,
+        "Short phrases listed on the profile page, one per item. Leave empty to hide the list.",
+      of: textItems,
+      validation: uniqueItems,
     },
     {
-      name: "decidedFingerprint",
-      title: "Decided version",
-      type: "string",
-      hidden: true,
-      readOnly: true,
+      name: "qualifications",
+      title: "Qualifications and memberships",
+      type: "array",
+      group: "profile",
+      description:
+        "Listed on the profile page, one per item, for example “Member · Nigerian Bar Association”. Leave empty to hide the section.",
+      of: textItems,
+      validation: uniqueItems,
     },
     {
-      name: "decidedRevision",
-      title: "Decision revision",
-      type: "string",
-      hidden: true,
-      readOnly: true,
+      name: "introduction",
+      title: "Leadership introduction",
+      type: "text",
+      rows: 3,
+      group: "profile",
+      description:
+        "Shown only when this person is the leadership feature at the top of the People page. Leave blank for everyone else; a leader without one appears as an ordinary card.",
     },
+    {
+      name: "links",
+      title: "Contact links",
+      type: "array",
+      group: "contact",
+      description:
+        "Professional links this person has agreed to make public, shown beside the enquiry button on the profile page. Leave empty and visitors are offered the firm’s enquiry form. Firm-wide social accounts belong in Site settings.",
+      of: [profileLink],
+    },
+    ...approvalFields(
+      "Choose Approved only after the firm confirms this person’s details, portrait and contact links. Withheld keeps them out of the directory, its filters and their profile page.",
+    ),
   ],
 };
 
-export const peopleSchemaTypes = [
-  officeDocument,
-  practiceDocument,
-  personDocument,
-];
+export const peopleSchemaTypes = [officeDocument, personDocument];

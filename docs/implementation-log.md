@@ -360,3 +360,36 @@ Append-only factual history for the current month. Older entries are in
   validation passed.
 - Next: the firm's Sanity account and pilot editor access. Phase 5 waits for the
   walkthrough and Hassan's approval.
+
+## 2026-12-20 — CMS batch 8.1: People, Offices and Practices
+
+- Started `feat/cms-models` from the accepted Studio commit (`9f6ae5d`).
+  Fixture-only: no Sanity project, and the site still reads `content/`.
+- **People** gained the portrait, list order, profile page text, milestones,
+  leadership introduction and contact links. **Practices** gained the category,
+  summary, image, list order, practice page text, services, contact and people.
+- **Practices and offices now need firm approval**, following the plan's
+  two-gate rule. An unapproved one drops from person cards and filters; the
+  person stays. The local reference documents are Pending, because the firm has
+  not confirmed them.
+- A person's ID is now their permanent address, as in `content/people.ts`, so
+  practice pages can point to them.
+- Every Studio field has a label and help text, including the Insights fields
+  that had none. A test fails when a new field lacks either.
+- "Positions" is read as the position title plus a list order for people and
+  practices. Codex or Hassan to say if it meant something else.
+- Decisions to review: new adapters sit in `lib/editor/` rather than one folder
+  per kind (the plan named `lib/practices/`), because a domain folder needs three
+  files. Named matters on practice pages wait for batch 8.3.
+- Files: added `sanity/fields.ts`, `sanity/schema.ts`,
+  `sanity/practices-schema.ts`, `lib/editor/records.ts`,
+  `lib/editor/practices.ts`, `tests/editor-people-practices.test.ts` and
+  `tests/fixtures/local-records.ts`; changed the People and Insights schemas, the
+  People adapter, `resolveProfile` (accepts a roster for tests), the Studio menu,
+  approval types and editing guide.
+- Checks: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`
+  (273 tests), `pnpm build`, `pnpm knip`, `git diff --check` and Sanity's schema
+  validation passed. Draft biographies are not in the browser bundles.
+- Not checked: the forms in a signed-in Studio, real image crops and the hosted
+  API (phase 4). The adapter keeps the focal point; Sanity's crop is applied
+  when real image addresses are built in phase 5.

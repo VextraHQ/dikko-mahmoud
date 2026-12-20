@@ -2,7 +2,7 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 import type { PublicationStatus } from "@/lib/publication";
 
-export const approvalTypes = ["insight", "person"];
+export const approvalTypes = ["insight", "person", "practice", "office"];
 
 /** Studio roles that may set Firm publication approval. */
 const approverRoles = ["administrator", "approver"];

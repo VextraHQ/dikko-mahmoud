@@ -2,12 +2,8 @@ import type { Rule, SlugValue } from "sanity";
 import { stableInsightSlug } from "@/lib/insights/editor-data";
 import { insightTypes } from "@/types/insights";
 import { approverOnly } from "./approval";
+import { existingRecord, required, requiredText } from "./fields";
 
-const requiredText = (rule: Rule) =>
-  rule
-    .required()
-    .custom<string>((value) => Boolean(value?.trim()) || "Enter a value.");
-const required = (rule: Rule) => rule.required();
 const safeUrl = (rule: Rule) =>
   rule.required().uri({ scheme: ["https", "http"] });
 
@@ -34,7 +30,13 @@ const editorsImage = {
         "Enter the photographer or source to credit beside the image.",
       validation: requiredText,
     },
-    { name: "sourceUrl", title: "Source URL", type: "url" },
+    {
+      name: "sourceUrl",
+      title: "Source URL",
+      type: "url",
+      description:
+        "The page the image came from, starting with https://. Leave blank for the firm’s own photographs.",
+    },
   ],
 };
 
@@ -47,17 +49,41 @@ const researchReference = {
       name: "id",
       title: "Citation key",
       type: "string",
+      description:
+        "A short name that links a citation in the text to this source, for example companies-act. Use a different one for each source.",
       validation: requiredText,
     },
-    { name: "title", title: "Title", type: "string", validation: requiredText },
+    {
+      name: "title",
+      title: "Title",
+      type: "string",
+      description:
+        "The name of the law, judgment or publication, as shown in the source list.",
+      validation: requiredText,
+    },
     {
       name: "publisher",
       title: "Publisher",
       type: "string",
+      description: "Who published it. Shown with the title.",
       validation: requiredText,
     },
-    { name: "href", title: "Source link", type: "url", validation: safeUrl },
-    { name: "note", title: "Note", type: "text", rows: 2 },
+    {
+      name: "href",
+      title: "Source link",
+      type: "url",
+      description:
+        "Where readers can check the source, starting with https://.",
+      validation: safeUrl,
+    },
+    {
+      name: "note",
+      title: "Note",
+      type: "text",
+      rows: 2,
+      description:
+        "An optional line under the source, such as the section relied on. Leave blank to show none.",
+    },
   ],
 };
 
@@ -86,7 +112,13 @@ const articleBody = [
           title: "Link",
           type: "object",
           fields: [
-            { name: "href", title: "URL", type: "url", validation: safeUrl },
+            {
+              name: "href",
+              title: "URL",
+              type: "url",
+              description: "A full web address starting with https://.",
+              validation: safeUrl,
+            },
           ],
         },
         {
@@ -115,12 +147,14 @@ const articleBody = [
         name: "title",
         title: "Heading",
         type: "string",
+        description: "Shown at the top of the highlighted box.",
         validation: requiredText,
       },
       {
         name: "items",
         title: "Takeaways",
         type: "array",
+        description: "One short point per item. Add at least one.",
         of: [{ type: "string" }],
         validation: (rule: Rule) => rule.required().min(1),
       },
@@ -135,12 +169,14 @@ const articleBody = [
         name: "caption",
         title: "Caption",
         type: "string",
+        description: "Says what the table compares. Shown with the table.",
         validation: requiredText,
       },
       {
         name: "headers",
         title: "Column headings",
         type: "array",
+        description: "One heading per column, from left to right.",
         of: [{ type: "string" }],
         validation: (rule: Rule) => rule.required().min(1),
       },
@@ -148,6 +184,7 @@ const articleBody = [
         name: "rows",
         title: "Rows",
         type: "array",
+        description: "Give each row one cell for every column heading.",
         of: [
           {
             name: "tableRow",
@@ -157,6 +194,7 @@ const articleBody = [
                 name: "cells",
                 title: "Cells",
                 type: "array",
+                description: "In the same order as the column headings.",
                 of: [{ type: "string" }],
                 validation: (rule: Rule) => rule.required().min(1),
               },
@@ -176,9 +214,15 @@ const articleBody = [
         name: "image",
         title: "Image",
         type: "insightImage",
+        description: "Shown at this point in the article.",
         validation: required,
       },
-      { name: "caption", title: "Caption", type: "string" },
+      {
+        name: "caption",
+        title: "Caption",
+        type: "string",
+        description: "Shown under the image. Leave blank to show none.",
+      },
     ],
   },
 ];
@@ -254,6 +298,8 @@ export const insightDocument = {
       title: "Article type",
       type: "string",
       group: "article",
+      description:
+        "Shown as a label on the article and used by the Type filter on the Insights page.",
       options: {
         list: insightTypes.map(({ value, label }) => ({ title: label, value })),
       },
@@ -265,13 +311,7 @@ export const insightDocument = {
       type: "array",
       group: "article",
       description: "Select contributors in byline order.",
-      of: [
-        {
-          type: "reference",
-          to: [{ type: "person" }],
-          options: { disableNew: true },
-        },
-      ],
+      of: [existingRecord("person")],
       validation: (rule: Rule) => rule.required().min(1).unique(),
     },
     {
@@ -281,13 +321,7 @@ export const insightDocument = {
       group: "article",
       description:
         "The first practice supplies the card label. Firm news can leave this empty.",
-      of: [
-        {
-          type: "reference",
-          to: [{ type: "practice" }],
-          options: { disableNew: true },
-        },
-      ],
+      of: [existingRecord("practice")],
       validation: (rule: Rule) => rule.unique(),
     },
     {
@@ -295,6 +329,8 @@ export const insightDocument = {
       title: "Search keywords",
       type: "array",
       group: "article",
+      description:
+        "Extra words that help visitors find this article in the Insights search. They aren't shown on the page. Leave empty if the title and summary say enough.",
       of: [{ type: "string" }],
     },
     {
@@ -312,6 +348,8 @@ export const insightDocument = {
       title: "Sources",
       type: "array",
       group: "article",
+      description:
+        "Listed at the end of the article. Cite one in the text with its citation key. Leave empty to hide the list.",
       of: [{ type: "insightReference" }],
     },
     {

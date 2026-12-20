@@ -394,15 +394,13 @@ describe("office references from the editor model", () => {
   it("describes office and practice references for editors", () => {
     const field = (name: string) =>
       personDocument.fields.find((item) => item.name === name);
-    expect(field("offices")?.of).toEqual([
-      expect.objectContaining({ type: "reference", to: [{ type: "office" }] }),
-    ]);
-    expect(field("practices")?.of).toEqual([
-      expect.objectContaining({
-        type: "reference",
-        to: [{ type: "practice" }],
-      }),
-    ]);
+    for (const [name, type] of [
+      ["offices", "office"],
+      ["practices", "practice"],
+    ])
+      expect(field(name)).toMatchObject({
+        of: [{ type: "reference", to: [{ type }] }],
+      });
     expect(field("offices")?.description).toContain(
       "A blank office keeps the person in the directory.",
     );
@@ -451,6 +449,7 @@ describe("editor drafts and permanent keys", () => {
         _id: "drafts.office-abuja",
         title: "Abuja",
         slug: { current: "abuja" },
+        publicationStatus: "approved" as const,
       },
     ];
     const practices = [
@@ -458,6 +457,7 @@ describe("editor drafts and permanent keys", () => {
         _id: "drafts.practice-energy-oil-gas",
         title: "Energy, Oil & Gas",
         slug: { current: "energy-oil-gas" },
+        publicationStatus: "approved" as const,
       },
     ];
     const people = [abuja];

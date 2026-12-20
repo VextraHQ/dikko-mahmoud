@@ -1,5 +1,11 @@
 // Public catalogue: safe for navigation, Home and future form client bundles.
-type PracticeCategory = "Contentious" | "Transactional" | "Advisory";
+export const practiceCategories = [
+  "Contentious",
+  "Transactional",
+  "Advisory",
+] as const;
+
+type PracticeCategory = (typeof practiceCategories)[number];
 
 export type PracticeSummary = {
   slug: string;
