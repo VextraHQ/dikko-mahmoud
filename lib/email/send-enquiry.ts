@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { z } from "zod";
 import { receiptEmail } from "@/content/enquiry-emails";
 import { enquirySubject } from "@/lib/email/enquiry-details";
 import { guardEnquiry, type GuardServices } from "@/lib/email/guard";
@@ -16,10 +17,11 @@ export type OutgoingEmail = EmailBody & {
 export type EnquiryServices = GuardServices & {
   /**
    * Resolves once the provider accepts the email and rejects if it does not.
-   * The provider sends at most one email per key.
+   * The provider sends at most one email per key, including when two
+   * attempts with the same key arrive at once.
    */
   deliver: (email: OutgoingEmail, key: string) => Promise<void>;
-  /** When this enquiry first arrived: `now`, or the time kept from a retry. */
+  /** When this submission first arrived: `now`, or the time kept from a retry. */
   firstReceivedAt: (id: string, now: Date) => Promise<Date>;
 };
 
@@ -32,28 +34,44 @@ export type EnquiryOutcome =
   | { status: "received"; id: string; receipt: "sent" | "failed" }
   | { status: "invalid" }
   | { status: "refused"; reason: "spam" | "rate-limited" | "guard-failed" }
-  | { status: "not-delivered"; id: string };
+  | { status: "not-delivered"; id: string }
+  | { status: "uncertain"; id: string };
 
 export const deliveryTimeoutMs = 8_000;
 
-/** The same enquiry always gets the same ID, so a retry is recognised. */
-export function enquiryId(enquiry: Enquiry) {
-  const { reason, practice, topic, name, email, phone, organisation, message } =
-    enquiry;
-  return createHash("sha256")
-    .update(
-      JSON.stringify([
-        reason,
-        practice,
-        topic,
-        name,
-        email.toLowerCase(),
-        phone,
-        organisation,
-        message,
-      ]),
-    )
-    .digest("hex");
+/** The form makes one with `crypto.randomUUID()` for each submission. */
+const submissionIdSchema = z.uuid();
+
+/**
+ * The key for one submission's emails. The form keeps its submission ID for
+ * every retry, so a retry or a second click shares the key and the firm gets
+ * one email. "Send another enquiry" starts a new ID, so a deliberate repeat is
+ * sent even when the words are the same. Details changed after a failed
+ * attempt are a different email, so they get their own key.
+ */
+export function enquiryKey(submissionId: string, enquiry: Enquiry) {
+  const version = createHash("sha256")
+    .update(JSON.stringify(enquiry))
+    .digest("hex")
+    .slice(0, 16);
+  return `${submissionId}-${version}`;
+}
+
+class Rejected extends Error {}
+
+/** A provider refusal is certain; silence is not, as the email may still go. */
+async function attempt(work: Promise<void>) {
+  try {
+    await withTimeout(
+      work.catch((error: unknown) => {
+        throw new Rejected(String(error));
+      }),
+      deliveryTimeoutMs,
+    );
+    return "sent";
+  } catch (error) {
+    return error instanceof Rejected ? "rejected" : "uncertain";
+  }
 }
 
 /**
@@ -63,25 +81,28 @@ export function enquiryId(enquiry: Enquiry) {
  */
 export async function sendEnquiry({
   input,
+  submissionId,
   address,
   firmEmail,
   services,
   templates,
 }: {
   input: unknown;
+  submissionId: unknown;
   address: string;
   firmEmail: string;
   services: EnquiryServices;
   templates: EnquiryTemplates;
 }): Promise<EnquiryOutcome> {
   const parsed = enquirySchema.safeParse(input);
-  if (!parsed.success) return { status: "invalid" };
+  const submission = submissionIdSchema.safeParse(submissionId);
+  if (!parsed.success || !submission.success) return { status: "invalid" };
   const enquiry = parsed.data;
 
   const guard = await guardEnquiry({ enquiry, address }, services);
   if (guard !== "allowed") return { status: "refused", reason: guard };
 
-  const id = enquiryId(enquiry);
+  const id = enquiryKey(submission.data, enquiry);
 
   async function notifyFirm() {
     const receivedAt = await services.firstReceivedAt(id, new Date());
@@ -105,16 +126,14 @@ export async function sendEnquiry({
     );
   }
 
-  try {
-    await withTimeout(notifyFirm(), deliveryTimeoutMs);
-  } catch {
-    return { status: "not-delivered", id };
-  }
+  const notified = await attempt(notifyFirm());
+  if (notified === "rejected") return { status: "not-delivered", id };
+  if (notified === "uncertain") return { status: "uncertain", id };
 
-  try {
-    await withTimeout(sendReceipt(), deliveryTimeoutMs);
-    return { status: "received", id, receipt: "sent" };
-  } catch {
-    return { status: "received", id, receipt: "failed" };
-  }
+  const receipt = await attempt(sendReceipt());
+  return {
+    status: "received",
+    id,
+    receipt: receipt === "sent" ? "sent" : "failed",
+  };
 }

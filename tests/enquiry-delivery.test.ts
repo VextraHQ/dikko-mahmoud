@@ -3,7 +3,7 @@ import { submitEnquiry } from "@/app/(site)/contact/actions";
 import { visitorAddress } from "@/lib/email/guard";
 import {
   deliveryTimeoutMs,
-  enquiryId,
+  enquiryKey,
   sendEnquiry,
   type EnquiryServices,
   type OutgoingEmail,
@@ -21,6 +21,9 @@ vi.mock("next/headers", () => ({
 
 const firmEmail = "firm@example.com";
 
+const submission = "00000000-0000-4000-8000-000000000001";
+const another = "00000000-0000-4000-8000-000000000002";
+
 const templates = {
   notification: async (_: unknown, receivedAt: Date) => ({
     html: receivedAt.toISOString(),
@@ -35,8 +38,18 @@ function setup(overrides: Partial<EnquiryServices> = {}) {
     ...simulatedServices({ onAccept: (email) => sent.push(email) }),
     ...overrides,
   };
-  const send = (input: unknown = fullEnquiry, address = "192.0.2.1") =>
-    sendEnquiry({ input, address, firmEmail, services, templates });
+  const send = (
+    input: unknown = fullEnquiry,
+    { id = submission, address = "192.0.2.1" } = {},
+  ) =>
+    sendEnquiry({
+      input,
+      submissionId: id,
+      address,
+      firmEmail,
+      services,
+      templates,
+    });
   const toFirm = () => sent.filter((email) => email.to === firmEmail);
   return { send, sent, toFirm };
 }
@@ -81,6 +94,23 @@ describe("enquiries that must send nothing", () => {
     expect(sent).toEqual([]);
   });
 
+  it.each([
+    ["no submission ID", undefined],
+    ["a submission ID that is not a UUID", "retry-1"],
+  ])("rejects %s", async (_, id) => {
+    const { sent } = setup();
+    const result = await sendEnquiry({
+      input: fullEnquiry,
+      submissionId: id,
+      address: "192.0.2.1",
+      firmEmail,
+      services: simulatedServices(),
+      templates,
+    });
+    expect(result).toEqual({ status: "invalid" });
+    expect(sent).toEqual([]);
+  });
+
   it("refuses a failed spam check", async () => {
     const { send, sent } = setup();
     await expect(send(from(simulatedProblems.spam))).resolves.toEqual({
@@ -96,21 +126,23 @@ describe("enquiries that must send nothing", () => {
       ...fullEnquiry,
       message: `Sample enquiry number ${n} with enough detail.`,
     });
+    const id = (n: number) =>
+      `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
     for (let n = 0; n < rateLimit.max; n++) {
-      await expect(send(message(n))).resolves.toMatchObject({
+      await expect(send(message(n), { id: id(n) })).resolves.toMatchObject({
         status: "received",
       });
     }
     const before = sent.length;
     const refused = { status: "refused", reason: "rate-limited" };
-    await expect(send(message(99))).resolves.toEqual(refused);
+    await expect(send(message(99), { id: id(99) })).resolves.toEqual(refused);
     expect(sent).toHaveLength(before);
 
-    await expect(send(message(99), "192.0.2.2")).resolves.toMatchObject({
-      status: "received",
-    });
+    await expect(
+      send(message(99), { id: id(99), address: "192.0.2.2" }),
+    ).resolves.toMatchObject({ status: "received" });
     vi.advanceTimersByTime(rateLimit.windowMs);
-    await expect(send(message(100))).resolves.toMatchObject({
+    await expect(send(message(100), { id: id(100) })).resolves.toMatchObject({
       status: "received",
     });
   });
@@ -130,8 +162,8 @@ describe("enquiries that must send nothing", () => {
   });
 });
 
-describe("repeated enquiries", () => {
-  it("sends the firm one email when the same enquiry arrives twice", async () => {
+describe("repeated submissions", () => {
+  it("sends the firm one email when a submission is retried", async () => {
     const { send, sent, toFirm } = setup();
     await send();
     await expect(send()).resolves.toMatchObject({ status: "received" });
@@ -139,10 +171,11 @@ describe("repeated enquiries", () => {
     expect(sent).toHaveLength(2);
   });
 
-  it("sends the firm one email when both arrive at once", async () => {
+  it("sends the firm one email when two attempts arrive at once", async () => {
     const { send, sent, toFirm } = setup();
-    const results = await Promise.all([send(), send()]);
+    const results = await Promise.all([send(), send(), send()]);
     expect(results.map((result) => result.status)).toEqual([
+      "received",
       "received",
       "received",
     ]);
@@ -150,19 +183,30 @@ describe("repeated enquiries", () => {
     expect(sent).toHaveLength(2);
   });
 
-  it("treats changed details as a new enquiry", async () => {
+  it("sends a deliberate new submission, even with the same words", async () => {
+    const { send, sent, toFirm } = setup();
+    await send(fullEnquiry, { id: submission });
+    await send(fullEnquiry, { id: another });
+    expect(toFirm()).toHaveLength(2);
+    expect(sent).toHaveLength(4);
+  });
+
+  it("sends details changed after a failed attempt as a new email", async () => {
     const { send, toFirm } = setup();
     await send();
     await send({ ...fullEnquiry, message: `${fullEnquiry.message} And more.` });
     expect(toFirm()).toHaveLength(2);
   });
 
-  it("recognises the same enquiry by its content", () => {
-    expect(enquiryId({ ...fullEnquiry, email: "SENDER@example.com" })).toBe(
-      enquiryId(fullEnquiry),
+  it("keys emails by submission, not by content alone", () => {
+    expect(enquiryKey(submission, fullEnquiry)).toBe(
+      enquiryKey(submission, { ...fullEnquiry }),
     );
-    expect(enquiryId({ ...fullEnquiry, phone: "" })).not.toBe(
-      enquiryId(fullEnquiry),
+    expect(enquiryKey(another, fullEnquiry)).not.toBe(
+      enquiryKey(submission, fullEnquiry),
+    );
+    expect(enquiryKey(submission, fullEnquiry)).toMatch(
+      new RegExp(`^${submission}-[0-9a-f]{16}$`),
     );
   });
 });
@@ -191,12 +235,12 @@ describe("delivery problems", () => {
     expect(keys).toHaveLength(2);
   });
 
-  it("does not send the firm a second email after a timeout", async () => {
+  it("reports a timeout as uncertain, and a retry sends nothing twice", async () => {
     const { send, sent, toFirm } = setup();
     const slow = from(simulatedProblems.slow);
     const first = send(slow);
     await vi.advanceTimersByTimeAsync(deliveryTimeoutMs);
-    await expect(first).resolves.toMatchObject({ status: "not-delivered" });
+    await expect(first).resolves.toMatchObject({ status: "uncertain" });
     expect(toFirm()).toHaveLength(1);
 
     await expect(send(slow)).resolves.toMatchObject({
@@ -263,14 +307,22 @@ describe("the Contact action", () => {
   });
 
   it("answers invalid for malformed input instead of failing", async () => {
-    await expect(submitEnquiry(null)).resolves.toEqual({ status: "invalid" });
+    await expect(submitEnquiry(null, submission)).resolves.toEqual({
+      status: "invalid",
+    });
     await expect(
-      submitEnquiry({ ...fullEnquiry, reason: "other", topic: null }),
+      submitEnquiry(
+        { ...fullEnquiry, reason: "other", topic: null },
+        submission,
+      ),
     ).resolves.toEqual({ status: "invalid" });
+    await expect(submitEnquiry(fullEnquiry, null)).resolves.toEqual({
+      status: "invalid",
+    });
   });
 
   it("receives a valid enquiry as a preview", async () => {
-    await expect(submitEnquiry(fullEnquiry)).resolves.toEqual({
+    await expect(submitEnquiry(fullEnquiry, submission)).resolves.toEqual({
       status: "received",
       preview: true,
     });
@@ -280,13 +332,13 @@ describe("the Contact action", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     await expect(
-      submitEnquiry(from(simulatedProblems.rejected)),
+      submitEnquiry(from(simulatedProblems.rejected), submission),
     ).resolves.toEqual({ status: "failed" });
-    await expect(submitEnquiry(from(simulatedProblems.spam))).resolves.toEqual({
-      status: "failed",
-    });
     await expect(
-      submitEnquiry(from(simulatedProblems.receiptRejected)),
+      submitEnquiry(from(simulatedProblems.spam), submission),
+    ).resolves.toEqual({ status: "failed" });
+    await expect(
+      submitEnquiry(from(simulatedProblems.receiptRejected), another),
     ).resolves.toEqual({ status: "received", preview: true });
     const logged = JSON.stringify([...error.mock.calls, ...warn.mock.calls]);
     expect(logged).toContain("not delivered");

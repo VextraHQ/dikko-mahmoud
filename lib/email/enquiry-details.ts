@@ -3,7 +3,7 @@ import { notificationEmail as copy } from "@/content/enquiry-emails";
 import { practiceTitle } from "@/content/practice-index";
 import type { Enquiry } from "@/lib/enquiry";
 
-export type EnquiryDetail = { label: string; value: string; href?: string };
+type EnquiryDetail = { label: string; value: string; href?: string };
 
 /** Subject lines are a single line, so line breaks and repeated spaces go. */
 function oneLine(text: string) {

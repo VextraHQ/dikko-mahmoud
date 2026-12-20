@@ -24,9 +24,13 @@ const templates: EnquiryTemplates = {
  * simulated, so nothing is sent. Real providers replace `simulatedServices`.
  * Plan: docs/integrations/email.md.
  */
-export async function submitEnquiry(input: unknown): Promise<EnquiryResult> {
+export async function submitEnquiry(
+  input: unknown,
+  submissionId: unknown,
+): Promise<EnquiryResult> {
   const outcome = await sendEnquiry({
     input,
+    submissionId,
     address: visitorAddress(await headers()),
     firmEmail: contact.email,
     services,
@@ -41,6 +45,12 @@ export async function submitEnquiry(input: unknown): Promise<EnquiryResult> {
   if (outcome.status === "not-delivered") {
     console.error(`Enquiry ${outcome.id.slice(0, 12)} not delivered`);
     return { status: "failed" };
+  }
+  if (outcome.status === "uncertain") {
+    console.error(
+      `Enquiry ${outcome.id.slice(0, 12)}: no answer from provider`,
+    );
+    return { status: "uncertain" };
   }
   if (outcome.receipt === "failed") {
     console.warn(`Enquiry ${outcome.id.slice(0, 12)}: receipt not sent`);

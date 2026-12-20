@@ -174,3 +174,58 @@ Append-only factual history for the current month. Older entries are in
 - Not verified: real delivery, real mail apps, live spam or rate-limit
   services, and client approval of the wording. Open: Codex's review, Hassan's
   approval of the previews, and the decisions in `docs/integrations/email.md`.
+
+## 2026-12-21 — Enquiry email design and submission IDs
+
+Codex's review of the enquiry branch, passes A and B. Local work only; nothing
+was sent and no provider is connected.
+
+- **Email design (A):** both emails share a new letterhead
+  (`components/email/email-shell.tsx`): navy masthead with the white logo and
+  a "Website enquiry" label, Georgia serif heading with a short navy rule,
+  hairline dividers and a signature naming the firm in text. The notification
+  has a fixed "New enquiry" heading with the arrival time and reply note
+  beneath, then the reason (with area of law or topic), the sender (with
+  organisation), the message in a navy-ruled block, and the email and phone
+  rows last (`enquiryOverview` in `lib/email/enquiry-details.ts`). The receipt
+  follows the Contact confirmation: green "Enquiry received" line with a tick,
+  serif heading, and the existing acknowledgement, confidentiality and
+  relationship wording, unchanged. The masthead colour is also a background
+  image so apps that darken emails keep the logo readable.
+- **Submission IDs (B):** the form creates a `crypto.randomUUID()` per
+  submission (`hooks/use-enquiry-form.ts`), keeps it for retries and double
+  clicks, and replaces it after a confirmation or "Send another enquiry". The
+  Server Action refuses a missing or malformed ID. Email keys are the ID plus a
+  short fingerprint of the details (`enquiryKey`), replacing the permanent
+  content hash. The simulated provider shares one send between simultaneous
+  attempts with the same key.
+- **Uncertain delivery (B):** a provider refusal still returns `failed`
+  ("We couldn't send your enquiry"). No answer within 8 seconds, or a lost
+  connection, now returns `uncertain` ("We couldn't confirm your enquiry was
+  sent", saying that trying again will not send a second copy). Both keep the
+  entries. New wording in `content/contact-page.ts` is a draft for the firm.
+- Files: `components/email/*`, `content/enquiry-emails.ts`,
+  `content/contact-page.ts`, `lib/email/enquiry-details.ts`,
+  `lib/email/send-enquiry.ts`, `lib/email/simulated-services.ts`,
+  `lib/enquiry.ts`, `hooks/use-enquiry-form.ts`,
+  `components/contact/enquiry-form.tsx`, `enquiry-arrival.tsx`,
+  `app/(site)/contact/actions.ts`, tests, `docs/integrations/email.md`,
+  `docs/routes/contact.md`, `docs/handover-checklist.md`.
+- **Local verification:** `pnpm format:check`, `pnpm lint`, `pnpm typecheck`,
+  `pnpm test` (256 tests), `pnpm knip`, `pnpm build` and `git diff --check`
+  passed. New tests cover a retried submission, three simultaneous attempts,
+  an identical deliberate new submission, changed details after a failure,
+  malformed submission IDs, uncertain timeouts and the notification's reading
+  order. Both emails were rendered before and after at desktop, 390 and 320px,
+  with the longest allowed text, required fields only, images off, simulated
+  dark mode (full colour inversion, masthead left alone) and plain text. In the
+  browser at `localhost:3002/contact`: a slow provider showed "couldn't
+  confirm", the retry reused the same ID and was received, an identical new
+  submission got a new ID, and a refusal showed "couldn't send" with every
+  entry kept. knip flagged `submissionIdSchema` and `EnquiryDetail` as unused
+  exports after the refactor; both are now module-private.
+- **Not verified:** real mail apps (Gmail, Outlook, Apple Mail) and their real
+  dark modes, live Resend idempotency, Turnstile, Upstash and delivery.
+- **Remaining gates:** Codex's re-review, Hassan's approval of both emails and
+  the new failure wording, the firm's approval of all wording, and the live
+  provider stage.

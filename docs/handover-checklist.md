@@ -259,17 +259,23 @@ test has passed yet.
       with all enquiry reasons, long messages, absent optional fields, narrow
       widths and images disabled. Keep the sample receipt minimal. Built and
       checked locally at 320, 390 and 620px (the
-      [20 December entry](implementation-log.md#2026-12-20--enquiry-emails-and-simulated-delivery)).
-      Open: Codex's review and Hassan's approval of both previews.
+      [20 December entry](implementation-log.md#2026-12-20--enquiry-emails-and-simulated-delivery)),
+      then given an editorial letterhead and rechecked at desktop, 390 and
+      320px, with long text, images off, simulated dark mode and plain text
+      ([21 December](implementation-log.md#2026-12-21--enquiry-email-design-and-submission-ids)).
+      Open: Codex's re-review and Hassan's approval of both previews.
 - [x] Test submission outcomes locally with fake delivery and guard responses for
       invalid/honeypot/blocked submissions, provider rejection and timeout,
       duplicate retries and receipt failure after firm notification acceptance.
       Blocked submissions send nothing. Failed submissions keep the form
       entries. A visitor retry cannot send a second accepted firm notification.
-      Verified with simulated services only; see the same log entry.
+      Verified with simulated services only; see the same log entry. Since 21
+      December the key is a per-submission ID: retries and simultaneous
+      attempts share it, a deliberate new submission gets a new one, and an
+      unanswered provider is reported as uncertain.
 - [ ] Configure the approved live Resend sender and verify its DNS
-      authentication. Wire production Turnstile, rate limits and stable submission
-      IDs/retry deduplication into the Server Action. Verify real guard failures
+      authentication. Wire production Turnstile and rate limits into the Server
+      Action, and pass the submission keys to Resend as idempotency keys. Verify real guard failures
       and repeated submissions, including the deployed content policy. Check the
       approved templates in mobile email clients, dark mode and with images disabled.
 - [ ] Verify the firm gets an actual inbox notification, reply-to reaches the

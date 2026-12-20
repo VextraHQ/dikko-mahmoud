@@ -110,6 +110,10 @@ export const enquiryForm = {
   sending: "Sending…",
   failedHeading: "We couldn’t send your enquiry.",
   failedText: "Your details are still here. Try again, or email",
+  // Draft: the provider took too long, so the enquiry may have arrived.
+  uncertainHeading: "We couldn’t confirm your enquiry was sent.",
+  uncertainText:
+    "It may have reached us. Your details are still here, and trying again will not send a second copy. You can also email",
   retry: "Try again",
   // Shown instead of the form after a preview submission.
   received: {

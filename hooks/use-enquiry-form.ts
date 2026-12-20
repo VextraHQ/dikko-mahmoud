@@ -39,7 +39,7 @@ export function useEnquiryForm({
   submit,
 }: {
   practice: string;
-  submit: (values: Enquiry) => Promise<EnquiryResult>;
+  submit: (values: Enquiry, submissionId: string) => Promise<EnquiryResult>;
 }) {
   const form = useForm<EnquiryValues, unknown, Enquiry>({
     resolver: zodResolver(enquirySchema),
@@ -47,7 +47,10 @@ export function useEnquiryForm({
     mode: "onTouched",
     shouldFocusError: false,
   });
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<"failed" | "uncertain" | null>(null);
+  // One ID per submission, ready before the first click so a double click
+  // shares it. Kept for every retry, replaced once received or started again.
+  const [submissionId, setSubmissionId] = useState(() => crypto.randomUUID());
   const [sent, setSent] = useState<Enquiry | null>(null);
   const confirmationRef = useRef<HTMLDivElement>(null);
 
@@ -59,14 +62,16 @@ export function useEnquiryForm({
 
   const onSubmit = form.handleSubmit(
     async (values) => {
-      setFailed(false);
+      setFailed(null);
       try {
-        const result = await submit(values);
-        if (result.status !== "received") throw new Error(result.status);
+        const result = await submit(values, submissionId);
+        if (result.status === "uncertain") return setFailed("uncertain");
+        if (result.status !== "received") return setFailed("failed");
+        setSubmissionId(crypto.randomUUID());
         setSent(values);
         toast.success(copy.received.toast);
       } catch {
-        setFailed(true);
+        setFailed("uncertain");
       }
     },
     (errors) => {
@@ -88,7 +93,8 @@ export function useEnquiryForm({
   function startAgain() {
     form.reset(emptyEnquiry());
     setSent(null);
-    setFailed(false);
+    setFailed(null);
+    setSubmissionId(crypto.randomUUID());
   }
 
   return {

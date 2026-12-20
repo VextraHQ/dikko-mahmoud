@@ -113,15 +113,20 @@ the preselection follows once the page has loaded.
   rows like the fields, "What happens next" without promising a response time,
   and a "Send another enquiry" button. A toast backs it up; the result never lives only in the toast.
 - **Failed:** an inline alert keeps every entry and offers "Try again" or the
-  firm's email.
+  firm's email. When the provider refused, it says "We couldn't send your
+  enquiry." When the answer never came, it says "We couldn't confirm your
+  enquiry was sent", because it may have arrived; trying again reuses the
+  submission ID, so it cannot send a second copy.
 
 ### Preview submission
 
 A Server Action validates the enquiry with the same Zod schema the form uses,
 runs the simulated delivery workflow and returns
 `{ status: "received", preview: true }`. A hidden honeypot field rejects simple
-bots. Refused and undelivered enquiries return `failed`, which shows the
-failure state above.
+bots. Each call also carries the form's submission ID (see
+[integrations/email.md](../integrations/email.md) → Retries and duplicates).
+Refused and undelivered enquiries return `failed`; an unanswered provider
+returns `uncertain`. Both show the failure state above.
 
 ## Code map
 

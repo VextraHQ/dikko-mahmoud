@@ -15,19 +15,21 @@ services into `sendEnquiry` (`lib/email/send-enquiry.ts`), which:
 2. Runs the spam check, then the rate limit (5 enquiries per address in 10
    minutes). A check that breaks or takes over 5 seconds counts as a refusal.
 3. Sends the firm its notification, with reply-to set to the sender. This
-   decides the outcome: no answer within 8 seconds is a failure.
+   decides the outcome. A refusal is a failure; no answer within 8 seconds is
+   "uncertain", because the email may still have gone.
 4. Sends the visitor a receipt. If that fails, the visitor still sees success,
    because the firm has the enquiry; the failure is logged.
 
-| What happened                     | Visitor sees                        | Firm gets        |
-| --------------------------------- | ----------------------------------- | ---------------- |
-| Normal enquiry                    | Confirmation                        | One notification |
-| Invalid fields or honeypot        | Field errors or the failure message | Nothing          |
-| Spam, flood or a broken check     | Failure message, entries kept       | Nothing          |
-| Provider rejects the notification | Failure message, entries kept       | Nothing          |
-| Provider too slow, then a retry   | Failure message, then confirmation  | One notification |
-| Same enquiry sent twice           | Confirmation each time              | One notification |
-| Only the receipt fails            | Confirmation                        | One notification |
+| What happened                     | Visitor sees                          | Firm gets         |
+| --------------------------------- | ------------------------------------- | ----------------- |
+| Normal enquiry                    | Confirmation                          | One notification  |
+| Invalid fields or honeypot        | Field errors or the failure message   | Nothing           |
+| Spam, flood or a broken check     | Failure message, entries kept         | Nothing           |
+| Provider rejects the notification | Failure message, entries kept         | Nothing           |
+| Provider too slow, then a retry   | "Couldn't confirm", then confirmation | One notification  |
+| Same submission sent twice        | Confirmation each time                | One notification  |
+| A new submission, same words      | Confirmation each time                | Two notifications |
+| Only the receipt fails            | Confirmation                          | One notification  |
 
 The server logs the outcome with the start of the enquiry ID and never the
 visitor's details. In development only, Next also prints the submitted values
@@ -35,11 +37,29 @@ in the terminal.
 
 ### Retries and duplicates
 
-The enquiry ID is a hash of what the visitor entered, so the same enquiry keeps
-its ID across retries, reloads and tabs, and the form needs no extra field.
-Changed details make a new enquiry. Each email carries a key made from that ID
-(`notification-…`, `receipt-…`), and the provider sends at most one email per
-key. The first arrival time is kept, so a retry is the same email.
+Each submission has its own ID. The form makes one with `crypto.randomUUID()`
+when the visitor first presses Send, keeps it for every retry and second click,
+and makes a new one after a confirmation or "Send another enquiry". The Server
+Action refuses a missing or malformed ID.
+
+Each email carries a key made from that ID and a short fingerprint of the
+details (`enquiryKey` in `lib/email/send-enquiry.ts`), and the provider sends
+at most one email per key, including when two attempts arrive at once. So:
+
+- a retry, a double click or a slow first attempt reaches the firm once;
+- a deliberate new submission is sent, even with identical words;
+- details changed after a failed attempt are a different email. If the first
+  attempt was only uncertain, the firm may then get both versions.
+
+The first arrival time is kept per key, so a retry is the same email.
+
+### Uncertain delivery
+
+A refusal from the provider means nothing was sent: the form says "We
+couldn't send your enquiry." Silence for 8 seconds, or a lost connection, means
+it may have been sent: the form says "We couldn't confirm your enquiry was
+sent", explains that trying again will not send a second copy, and offers the
+firm's email. Both keep every entry.
 
 ## The two emails
 
@@ -99,12 +119,12 @@ only, "Something else", the longest allowed text and images off. **Don't press
 
 On the Contact form, these sender addresses trigger a problem in the simulation:
 
-| Address                  | What it simulates                                  |
-| ------------------------ | -------------------------------------------------- |
-| `rejected@example.com`   | The provider refuses the firm's notification       |
-| `slow@example.com`       | No answer for 8 seconds; "Try again" then succeeds |
-| `no-receipt@example.com` | The firm is notified but the receipt fails         |
-| `spam@example.com`       | The spam check refuses the sender                  |
+| Address                  | What it simulates                                                                              |
+| ------------------------ | ---------------------------------------------------------------------------------------------- |
+| `rejected@example.com`   | The provider refuses the firm's notification                                                   |
+| `slow@example.com`       | No answer for 8 seconds ("couldn't confirm"); "Try again" then succeeds without a second email |
+| `no-receipt@example.com` | The firm is notified but the receipt fails                                                     |
+| `spam@example.com`       | The spam check refuses the sender                                                              |
 
 The sixth enquiry within 10 minutes shows the rate limit. Restarting the server
 clears it.
@@ -115,8 +135,9 @@ Replace `simulatedServices()` with real services of the same shape
 (`EnquiryServices`). Each has something to check with the provider:
 
 - **Resend:** pass the key as its idempotency key and confirm how long keys
-  last, what a second request returns while the first is running, and what
-  happens if a template changes between a failure and its retry.
+  last (Resend documents 24 hours) and what a second request returns while the
+  first is running. That answer must count as "uncertain", never as a
+  refusal, or the form would say nothing was sent when it was.
 - **Turnstile:** the form needs its widget, and the token joins the spam check.
   A token works once, so a retry needs a new one.
 - **Upstash:** holds the rate limit and the first arrival time, shared by every

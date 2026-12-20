@@ -17,8 +17,25 @@ export function simulatedServices({
   onAccept,
 }: { onAccept?: (email: OutgoingEmail) => void } = {}): EnquiryServices {
   const accepted = new Set<string>();
+  const sending = new Map<string, Promise<void>>();
   const arrivals = new Map<string, Date>();
   const visits = new Map<string, number[]>();
+
+  async function send(email: OutgoingEmail, key: string) {
+    await Promise.resolve();
+    if (email.replyTo === simulatedProblems.rejected) {
+      throw new Error("Simulated rejection");
+    }
+    if (email.to === simulatedProblems.receiptRejected) {
+      throw new Error("Simulated receipt rejection");
+    }
+    accepted.add(key);
+    onAccept?.(email);
+    // The worst case: the provider takes the email but never answers.
+    if (email.replyTo === simulatedProblems.slow) {
+      await new Promise(() => {});
+    }
+  }
 
   return {
     async passesSpamCheck({ enquiry }) {
@@ -43,17 +60,14 @@ export function simulatedServices({
 
     async deliver(email, key) {
       if (accepted.has(key)) return;
-      if (email.replyTo === simulatedProblems.rejected) {
-        throw new Error("Simulated rejection");
-      }
-      if (email.to === simulatedProblems.receiptRejected) {
-        throw new Error("Simulated receipt rejection");
-      }
-      accepted.add(key);
-      onAccept?.(email);
-      // The worst case: the provider takes the email but never answers.
-      if (email.replyTo === simulatedProblems.slow) {
-        await new Promise(() => {});
+      // Attempts that arrive together share one send, like a provider's
+      // idempotency key.
+      const pending = sending.get(key) ?? send(email, key);
+      sending.set(key, pending);
+      try {
+        await pending;
+      } finally {
+        sending.delete(key);
       }
     },
   };

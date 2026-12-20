@@ -118,4 +118,5 @@ export function practiceFromQuery(value: string | string[] | undefined) {
 export type EnquiryResult =
   | { status: "received"; preview: true }
   | { status: "invalid" }
-  | { status: "failed" };
+  | { status: "failed" }
+  | { status: "uncertain" };

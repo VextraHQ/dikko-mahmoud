@@ -16,7 +16,10 @@ import { practiceFromQuery, type EnquiryResult } from "@/lib/enquiry";
 export function EnquiryArrival({
   submitAction,
 }: {
-  submitAction: (values: unknown) => Promise<EnquiryResult>;
+  submitAction: (
+    values: unknown,
+    submissionId: string,
+  ) => Promise<EnquiryResult>;
 }) {
   const practice = practiceFromQuery(
     useSearchParams().get("practice") ?? undefined,
