@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { submitEnquiry } from "@/app/(site)/contact/actions";
 import { emptyEnquiry, enquirySchema, practiceFromQuery } from "@/lib/enquiry";
 
 const valid = {
@@ -93,22 +92,6 @@ describe("practice arrivals", () => {
     expect(emptyEnquiry("litigation-dispute-resolution")).toMatchObject({
       reason: "legal",
       practice: "litigation-dispute-resolution",
-    });
-  });
-});
-
-describe("preview enquiry action", () => {
-  it("answers invalid for malformed input instead of failing", async () => {
-    await expect(submitEnquiry(null)).resolves.toEqual({ status: "invalid" });
-    await expect(
-      submitEnquiry({ ...valid, reason: "other", topic: null }),
-    ).resolves.toEqual({ status: "invalid" });
-  });
-
-  it("receives a valid enquiry as a preview", async () => {
-    await expect(submitEnquiry(valid)).resolves.toEqual({
-      status: "received",
-      preview: true,
     });
   });
 });

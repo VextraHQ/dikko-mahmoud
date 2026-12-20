@@ -30,7 +30,7 @@ small so a developer or agent can resume work without relying on chat history.
 | `testing.md`                 | Vitest setup, what is and isn't tested, test conventions                             |
 | `environment.md`             | Variables, security headers, publication switch, backup/recovery and launch          |
 | `integrations/sanity.md`     | Plan: which content moves to Sanity, fields, order of work (not built)               |
-| `integrations/email.md`      | Plan: enquiry email delivery, templates, spam checks (not built)                     |
+| `integrations/email.md`      | Enquiry email: workflow, templates and previews (simulated; not live)                |
 | `routes/home.md`             | Home: Figma references, section map, content gaps                                    |
 | `routes/the-firm.md`         | The Firm: implementation, interactions, source gaps and acceptance                   |
 | `routes/practice-areas.md`   | Practice hub, menu and detail pages; sources and remaining content                   |

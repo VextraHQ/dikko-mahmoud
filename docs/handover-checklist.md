@@ -97,7 +97,8 @@ ownership and final client acceptance are not verified by this checklist.
 - [x] Security headers, report-only content policy, code organisation and initial
       image/build improvements are implemented. This is not final security or speed QA.
 - [x] Sanity, enquiry-email and environment/recovery plans are documented.
-      Sanity contains only a placeholder README, and Contact uses its preview action.
+      Sanity contains only a placeholder README, and Contact runs a simulated
+      delivery workflow.
 - [x] Agent instructions require checking relevant delivery items before work
       and updating verified progress afterwards. Evidence and limits are in the
       [13 November log entry](archive/implementation-log-2026-11.md#2026-11-13--agent-checklist-workflow);
@@ -248,19 +249,24 @@ for the editing workflow.
 ## 6. Enquiry delivery and email
 
 Follow [integrations/email.md](integrations/email.md). The form currently sends
-nothing; no genuine email-delivery test has passed yet.
+nothing: its workflow runs with simulated services. No genuine email-delivery
+test has passed yet.
 
 - [ ] Agree recipient routing, firm-owned sending domain, DNS operator,
       receipt wording and whether any persistent enquiry storage is needed.
 - [ ] Render the firm notification and visitor receipt locally in
       HTML and plain text from one branded React Email shell. Review both previews
       with all enquiry reasons, long messages, absent optional fields, narrow
-      widths and images disabled. Keep the sample receipt minimal.
-- [ ] Test submission outcomes locally with fake delivery and guard responses for
+      widths and images disabled. Keep the sample receipt minimal. Built and
+      checked locally at 320, 390 and 620px (the
+      [20 December entry](implementation-log.md#2026-12-20--enquiry-emails-and-simulated-delivery)).
+      Open: Codex's review and Hassan's approval of both previews.
+- [x] Test submission outcomes locally with fake delivery and guard responses for
       invalid/honeypot/blocked submissions, provider rejection and timeout,
       duplicate retries and receipt failure after firm notification acceptance.
       Blocked submissions send nothing. Failed submissions keep the form
       entries. A visitor retry cannot send a second accepted firm notification.
+      Verified with simulated services only; see the same log entry.
 - [ ] Configure the approved live Resend sender and verify its DNS
       authentication. Wire production Turnstile, rate limits and stable submission
       IDs/retry deduplication into the Server Action. Verify real guard failures

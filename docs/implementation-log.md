@@ -143,3 +143,34 @@ Append-only factual history for the current month. Older entries are in
   are in the adapter, schema and tests, which the live page does not use. The
   schemas were not compiled with Sanity here; Codex reports an offline
   Sanity 6.3 compile of both.
+
+## 2026-12-20 — Enquiry emails and simulated delivery
+
+- Built the local enquiry workflow on `feat/enquiry-local`, branched from
+  `main`. One branded shell holds the firm notification and the visitor
+  receipt; HTML and plain text come from the same templates.
+  `pnpm email:dev` opens seven previews. iProduce's structure was followed;
+  its `@react-email/components` package is no longer supported, so this uses
+  `react-email` 6 with `@react-email/ui` for the preview server.
+- The Contact action now runs spam check, rate limit, notification, then
+  receipt, through in-memory stand-ins for Resend, Turnstile and Upstash. The
+  form, its design, its three results and the "Preview only" confirmation are
+  unchanged. Design notes and the live-provider checks are in
+  `docs/integrations/email.md`.
+- The receipt is minimal: it repeats nothing the visitor typed and promises no
+  reply or next step. All email wording is a draft for the firm.
+- Files: `content/enquiry-emails.ts`, `components/email/`, `lib/email/`,
+  `lib/with-timeout.ts`, the Contact action, `tests/enquiry-emails.test.ts`,
+  `tests/enquiry-delivery.test.ts` and `tests/fixtures/enquiries.ts`. The email
+  modules that run on the server joined ESLint's server-only list.
+- Checks: `pnpm format:check`, `lint`, `typecheck`, `test` (253 tests), `build`,
+  `knip` and `git diff --check` passed. Knip first listed `formatReceivedAt`, a
+  new function nothing else used; it is no longer exported.
+- Browser, local only: previews at 320, 390 and 620px with no sideways
+  overflow, long text, missing optional fields, images off and simulated dark
+  mode. On the Contact form: empty fields, rejection and retry, an 8-second
+  timeout then a successful retry, a failed receipt, spam refusal and the
+  rate limit, with entries kept after every failure.
+- Not verified: real delivery, real mail apps, live spam or rate-limit
+  services, and client approval of the wording. Open: Codex's review, Hassan's
+  approval of the previews, and the decisions in `docs/integrations/email.md`.

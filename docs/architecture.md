@@ -400,8 +400,9 @@ controls/Field remain server-compatible; Radix and React Hook Form own narrow
 client boundaries. Zod and `@hookform/resolvers` were added for the Contact
 enquiry form: `lib/enquiry.ts` owns the one schema used by the client form
 (`hooks/use-enquiry-form.ts`) and the preview Server Action
-(`app/(site)/contact/actions.ts`), which validates and sends nothing. See
-`docs/routes/contact.md`.
+(`app/(site)/contact/actions.ts`). The action runs the delivery workflow in
+`lib/email/` with simulated services and sends nothing; its templates are React
+Email components in `components/email/`. See `docs/integrations/email.md`.
 `@portabletext/react` and `@portabletext/types` own rich article rendering and
 typed portable blocks; there is no active Sanity SDK or schema deployment.
 Portrait cards use Next Image.

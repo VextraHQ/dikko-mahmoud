@@ -1,62 +1,111 @@
-# Enquiry email plan
+# Enquiry email
 
-**Status: planned. Nothing is sent today.** The Contact form validates an
-enquiry and shows a confirmation marked "Preview only: nothing was sent".
-Delivery waits for visual approval of the Contact page (`docs/routes/contact.md`).
+**Status: built locally with simulated services. Nothing is sent.** The
+templates, guards, retries and failure handling run for real when someone
+submits the Contact form; the email provider, spam check and rate-limit store
+are in-memory stand-ins. Live delivery still needs the decisions and accounts
+below, and its own approval.
 
-## What gets built
+## What happens to an enquiry
 
-One change point: `submitEnquiry` in `app/(site)/contact/actions.ts`. The form,
-its fields and its checks (`lib/enquiry.ts`) do not change.
+`submitEnquiry` (`app/(site)/contact/actions.ts`) wires the templates and
+services into `sendEnquiry` (`lib/email/send-enquiry.ts`), which:
 
-When someone sends an enquiry, the server:
+1. Checks the fields and the hidden honeypot with the form's own schema.
+2. Runs the spam check, then the rate limit (5 enquiries per address in 10
+   minutes). A check that breaks or takes over 5 seconds counts as a refusal.
+3. Sends the firm its notification, with reply-to set to the sender. This
+   decides the outcome: no answer within 8 seconds is a failure.
+4. Sends the visitor a receipt. If that fails, the visitor still sees success,
+   because the firm has the enquiry; the failure is logged.
 
-1. Checks it with the same rules as the form (`enquirySchema`). Already built.
-2. Checks it is a person: the hidden honeypot field (already built), then
-   Cloudflare Turnstile.
-3. Checks the sender is not flooding the form (rate limit by IP address).
-4. Sends two emails through Resend:
-   - **To the firm:** the enquiry, with reply-to set to the sender.
-   - **To the sender:** a receipt saying the enquiry arrived.
-5. Treats delivery of the firm notification as the submission outcome.
-   A visitor-receipt failure is tracked separately and must not ask the visitor
-   to resend an enquiry already accepted by the provider for the firm.
-6. Uses a stable submission ID and deduplication/idempotency design for retries.
-   Define timeout and partial-failure behaviour before delivery is implemented.
+| What happened                     | Visitor sees                        | Firm gets        |
+| --------------------------------- | ----------------------------------- | ---------------- |
+| Normal enquiry                    | Confirmation                        | One notification |
+| Invalid fields or honeypot        | Field errors or the failure message | Nothing          |
+| Spam, flood or a broken check     | Failure message, entries kept       | Nothing          |
+| Provider rejects the notification | Failure message, entries kept       | Nothing          |
+| Provider too slow, then a retry   | Failure message, then confirmation  | One notification |
+| Same enquiry sent twice           | Confirmation each time              | One notification |
+| Only the receipt fails            | Confirmation                        | One notification |
+
+The server logs the outcome with the start of the enquiry ID and never the
+visitor's details. In development only, Next also prints the submitted values
+in the terminal.
+
+### Retries and duplicates
+
+The enquiry ID is a hash of what the visitor entered, so the same enquiry keeps
+its ID across retries, reloads and tabs, and the form needs no extra field.
+Changed details make a new enquiry. Each email carries a key made from that ID
+(`notification-…`, `receipt-…`), and the provider sends at most one email per
+key. The first arrival time is kept, so a retry is the same email.
 
 ## The two emails
 
-Both are React Email templates, so they are written like components and can be
-previewed in the browser before anything is sent.
+| Email        | To         | Subject                                              | Contains                                                                  |
+| ------------ | ---------- | ---------------------------------------------------- | ------------------------------------------------------------------------- |
+| Notification | The firm   | Reason, then the area of law or topic, then the name | Every field the sender filled in, and when it arrived (Nigerian time)     |
+| Receipt      | The sender | "We received your enquiry"                           | Acknowledgement, the confidentiality reminder and the relationship notice |
 
-| Email        | To         | Subject                                              | Contains                                                                                  |
-| ------------ | ---------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Notification | The firm   | Reason, then the area of law or topic, then the name | Every field the sender filled in, and when it arrived                                     |
-| Receipt      | The sender | "We received your enquiry"                           | Acknowledgement, approved next steps and relationship notice; message repetition to agree |
+- The receipt repeats nothing the visitor typed, not even their name. A
+  mistyped address never receives someone's enquiry, and nobody can use the
+  form to send their own words to a stranger.
+- The receipt promises no reply, review or next step. All of its wording is a
+  draft for the firm to approve.
+- Emails load no web fonts or trackers, only the logo. With images off, the
+  firm's name shows in its place.
 
-- "Something else" enquiries use the sender's topic as the subject.
-- The receipt repeats the form's notice: sending an enquiry does not create a
-  lawyer–client relationship. The firm approves this wording.
-- Neither email promises a reply time until the firm confirms one.
+## Where the code lives
 
-## Where the code goes
+| Piece                   | Location                                                                              |
+| ----------------------- | ------------------------------------------------------------------------------------- |
+| Wording                 | `content/enquiry-emails.ts`                                                           |
+| Shell and templates     | `components/email/email-shell.tsx`, `enquiry-notification.tsx`, `enquiry-receipt.tsx` |
+| Previews                | `components/email/previews/` (samples from `tests/fixtures/enquiries.ts`)             |
+| Subject and field list  | `lib/email/enquiry-details.ts`                                                        |
+| HTML and plain text     | `lib/email/render.ts`                                                                 |
+| Guards                  | `lib/email/guard.ts`                                                                  |
+| Order, retries, timeout | `lib/email/send-enquiry.ts`                                                           |
+| Simulated providers     | `lib/email/simulated-services.ts`                                                     |
 
-| Piece               | Location                                                                              |
-| ------------------- | ------------------------------------------------------------------------------------- |
-| Shell and templates | `components/email/email-shell.tsx`, `enquiry-notification.tsx`, `enquiry-receipt.tsx` |
-| Preview             | `components/email/previews/`, development-only React Email preview server             |
-| Rendering           | `lib/email/render.ts` (HTML and plain text, server only)                              |
-| Sending             | `lib/email/send-enquiry.ts` (server only)                                             |
-| Spam and rate limit | `lib/email/guard.ts` (server only)                                                    |
+This follows iProduce's split, with templates in `components/` because `lib/`
+holds only `.ts`. iProduce's `@react-email/components` package is no longer
+supported, so the components come from `react-email` 6.
 
-This follows iProduce's split (shell, templates, previews, render, send) but
-not its folders: iProduce keeps `.tsx` templates under `lib/email/`, and this
-repository keeps `lib/` to `.ts` only (`.claude/rules/structure.md`). Templates
-are markup, so they live in `components/email/`. Point the preview server at
-`components/email/previews` and confirm its flags against the installed React
-Email version during implementation.
+## Reviewing locally
 
-## Decisions to make before starting
+`pnpm email:dev` opens both emails at `http://localhost:3030`, with phone,
+dark-mode and plain-text views. Samples cover a full enquiry, required fields
+only, "Something else", the longest allowed text and images off. **Don't press
+"Send" or use the Resend tab there**: they contact an outside service.
+
+On the Contact form, these sender addresses trigger a problem in the simulation:
+
+| Address                  | What it simulates                                  |
+| ------------------------ | -------------------------------------------------- |
+| `rejected@example.com`   | The provider refuses the firm's notification       |
+| `slow@example.com`       | No answer for 8 seconds; "Try again" then succeeds |
+| `no-receipt@example.com` | The firm is notified but the receipt fails         |
+| `spam@example.com`       | The spam check refuses the sender                  |
+
+The sixth enquiry within 10 minutes shows the rate limit. Restarting the server
+clears it.
+
+## Going live
+
+Replace `simulatedServices()` with real services of the same shape
+(`EnquiryServices`). Each has something to check with the provider:
+
+- **Resend:** pass the key as its idempotency key and confirm how long keys
+  last, what a second request returns while the first is running, and what
+  happens if a template changes between a failure and its retry.
+- **Turnstile:** the form needs its widget, and the token joins the spam check.
+  A token works once, so a retry needs a new one.
+- **Upstash:** holds the rate limit and the first arrival time, shared by every
+  server. Confirm the limit suits visitors who share a mobile-network address.
+
+## Decisions to make before live delivery
 
 1. Which address receives enquiries, and whether each reason goes to a
    different address.
@@ -82,28 +131,6 @@ content policy in `next.config.ts`.
 - A bot filling the hidden field, or a flood from one address, sends nothing.
 - Tests cover the action's three results: received, invalid, failed.
 - The "Preview only" badge and toast wording are removed.
-
-## Email experience to agree before implementation
-
-Inspected the iProduce reference under `lib/email/`: `contact.ts`,
-`render.ts`, `components/email-shell.tsx`, `templates/contact-notification.tsx`
-and `previews/contact-notification.tsx`.
-
-- Separate templates for the firm's notification and the visitor's receipt.
-  The firm sees a readable field summary and can reply to the sender. The
-  visitor sees acknowledgement and approved next-step wording.
-- A shared branded shell with Dikko & Mahmoud colours, logo and suitable font
-  fallbacks. Adapt the reference structure rather than its copy or branding.
-- Render HTML and plain text from the same template source. Use local sample
-  fixtures and a separate preview for each audience.
-- Review long names, long messages, absent optional fields, all enquiry reasons,
-  mobile email widths, images disabled and light/dark email-client behaviour.
-- Agree how much submitted information belongs in the visitor receipt. Start
-  the design review with a minimal acknowledgement; settle any full-message
-  repetition with the firm before implementing it.
-- iProduce's contact sender treats the visitor receipt as best-effort after the
-  firm notification succeeds. Preserve that distinction and add a deliberate
-  retry/deduplication design for this project.
 
 ## Account ownership
 
