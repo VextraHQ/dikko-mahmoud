@@ -694,3 +694,6 @@ No Home copy, image or layout moved, because Home is on visual hold.
 
 Built locally with fixtures; the page still reads `content/`. Field ownership is in
 [`sanity/README.md`](../../sanity/README.md#local-home-site-settings-and-page-models).
+
+Matters and clients on Home have their own records, with approval per client. See
+[`sanity/README.md`](../../sanity/README.md#local-matters-and-clients-models).

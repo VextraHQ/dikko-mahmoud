@@ -6,9 +6,13 @@ import {
   cleanList,
   cleanText,
   projectImage,
+  publishableRecords,
   resolveReferences,
+  whenComplete,
+  type EditorDocument,
   type EditorImage,
   type Reference,
+  type TextItem,
 } from "@/lib/editor/records";
 import type { ReferenceEditorDocument } from "@/lib/people/editor-data";
 import type { PreviewOptions } from "@/lib/publication";
@@ -30,16 +34,54 @@ export type PracticeEditorDocument = ReferenceEditorDocument & {
   people?: readonly Reference[];
 };
 
+export type PracticeExampleEditorDocument = EditorDocument &
+  TextItem<"organisation" | "category" | "matter" | "role"> & {
+    practice?: Reference | null;
+    services?: readonly string[];
+    order?: number;
+  };
+
 export const practiceDetailFields = [
   "introduction",
   "needsHeading",
   "needsDescription",
 ] as const;
 
+/** One practice's matter examples. Each needs its own client's consent. */
+function projectExamples(
+  documents: readonly PracticeExampleEditorDocument[],
+  practiceId: string,
+  options: PreviewOptions,
+): PracticeDetail["experience"] {
+  const examples = publishableRecords(documents, options)
+    .filter(({ document }) => document.practice?._ref === practiceId)
+    .sort(
+      byListOrder(
+        ({ document }) => document.order,
+        ({ document }) => document.organisation,
+      ),
+    )
+    .flatMap(({ id, document }) => {
+      const example = whenComplete({
+        organisation: cleanText(document.organisation),
+        category: cleanText(document.category),
+        matter: cleanText(document.matter),
+        role: cleanText(document.role),
+        services: cleanList(document.services),
+      });
+      const { publicationStatus } = document;
+      return example && publicationStatus
+        ? [{ id, publicationStatus, ...example }]
+        : [];
+    });
+  return examples.length ? examples : undefined;
+}
+
 /** The detail sections, or undefined until their three opening texts exist. */
 function projectDetail(
   document: PracticeEditorDocument,
   personIds: ReadonlyMap<string, string>,
+  experience: PracticeDetail["experience"],
 ): PracticeDetail | undefined {
   const [introduction, needsHeading, needsDescription] =
     practiceDetailFields.map((field) => cleanText(document[field]));
@@ -60,17 +102,20 @@ function projectDetail(
       personIds,
     ).at(0),
     peopleIds: resolveReferences(document.people, personIds),
+    experience,
   };
 }
 
 /**
  * The practice catalogue in list order. `personIds` comes from
  * `listedPersonIds`, so a withheld person never shows on a practice page.
+ * Examples carry their own approval, whatever the practice's is.
  */
 export function projectPracticeEditorData(
   practices: readonly PracticeEditorDocument[],
   personIds: ReadonlyMap<string, string>,
   options: PreviewOptions,
+  examples: readonly PracticeExampleEditorDocument[] = [],
 ): Practice[] {
   return addressedRecords(practices, options)
     .sort(
@@ -79,7 +124,7 @@ export function projectPracticeEditorData(
         ({ document }) => document.title,
       ),
     )
-    .flatMap(({ slug, document }) => {
+    .flatMap(({ id, slug, document }) => {
       const title = cleanText(document.title);
       const summary = cleanText(document.summary);
       const category = practiceCategories.find(
@@ -93,7 +138,11 @@ export function projectPracticeEditorData(
           category,
           summary,
           image: projectImage(document.image) ?? undefined,
-          detail: projectDetail(document, personIds),
+          detail: projectDetail(
+            document,
+            personIds,
+            projectExamples(examples, id, options),
+          ),
         },
       ];
     });

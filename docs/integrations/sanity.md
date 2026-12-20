@@ -218,7 +218,8 @@ the exact revision that is approved.
    legal text. One office record, referenced in order from Settings and Home.
    _Local models built on 20 December 2026, for review; nothing is connected._
 3. **Consent-gated records.** Matters and clients keep their visibility rules
-   and item-by-item consent. Careers and Awards stay on hold.
+   and item-by-item consent. Careers and Awards stay on hold. _Local models built
+   on 20 December 2026, for review; nothing is connected._
 
 - **Proof per batch:** one editor walkthrough, one record traced to every page
   that shows it, and tests for empty, draft, approved and withheld cases. Note
@@ -273,17 +274,17 @@ in `/Users/nabeelhassan/Desktop/iproduce-africa`).
 
 ## What moves and what stays
 
-| Content             | Today                                                | In Sanity                       | Read through                 |
-| ------------------- | ---------------------------------------------------- | ------------------------------- | ---------------------------- |
-| Insights articles   | `content/insight-articles.ts`, `insight-bodies.ts`   | `insight` document              | `lib/insights/repository.ts` |
-| People              | `content/people.ts`                                  | `person` document               | `lib/people/roster.ts`       |
-| Profiles            | `content/profiles.ts`                                | Fields on `person`              | `lib/people/profiles.ts`     |
-| Selected matters    | `content/matters.ts`, `matter-manifest.ts`           | `matter` document               | `lib/experience.ts`          |
-| Selected clients    | `content/clients.ts`                                 | `client` document               | New file when it moves       |
-| Practice areas      | `content/practice-index.ts`, `practice-catalogue.ts` | `practice` document             | `lib/editor/practices.ts`    |
-| FAQs                | `content/faqs.ts`, `practice-faqs.ts`                | `faq` document, grouped by page | `lib/editor/faqs.ts`         |
-| Privacy and Terms   | `content/legal.ts`                                   | `legalDocument` document        | `lib/editor/pages.ts`        |
-| Offices and contact | `content/contact.ts`                                 | `office` documents + settings   | `lib/editor/settings.ts`     |
+| Content             | Today                                                | In Sanity                       | Read through                                 |
+| ------------------- | ---------------------------------------------------- | ------------------------------- | -------------------------------------------- |
+| Insights articles   | `content/insight-articles.ts`, `insight-bodies.ts`   | `insight` document              | `lib/insights/repository.ts`                 |
+| People              | `content/people.ts`                                  | `person` document               | `lib/people/roster.ts`                       |
+| Profiles            | `content/profiles.ts`                                | Fields on `person`              | `lib/people/profiles.ts`                     |
+| Selected matters    | `content/matters.ts`, `matter-manifest.ts`           | `matter` document               | `lib/editor/matters.ts`, `lib/experience.ts` |
+| Selected clients    | `content/clients.ts`                                 | `client` document               | `lib/editor/matters.ts`                      |
+| Practice areas      | `content/practice-index.ts`, `practice-catalogue.ts` | `practice` document             | `lib/editor/practices.ts`                    |
+| FAQs                | `content/faqs.ts`, `practice-faqs.ts`                | `faq` document, grouped by page | `lib/editor/faqs.ts`                         |
+| Privacy and Terms   | `content/legal.ts`                                   | `legalDocument` document        | `lib/editor/pages.ts`                        |
+| Offices and contact | `content/contact.ts`                                 | `office` documents + settings   | `lib/editor/settings.ts`                     |
 
 Also in scope:
 
@@ -321,14 +322,16 @@ only Site settings orders them. The site still reads `content/contact.ts`.
 
 Start from the TypeScript types; they are the contract.
 
-| Document        | Fields (from today's types)                                                                            |
-| --------------- | ------------------------------------------------------------------------------------------------------ |
-| `insight`       | `InsightSource` in `types/insights.ts`, plus the body blocks and references                            |
-| `person`        | `Person` (`content/people.ts`) and `PersonProfile` (`content/profiles.ts`), including `links[]`        |
-| `matter`        | `SelectedMatter` (`content/matters.ts`)                                                                |
-| `practice`      | `PracticeSummary` (`content/practice-index.ts`) and `PracticeDetail` (`content/practice-catalogue.ts`) |
-| `faq`           | `Faq` (`content/faqs.ts`) plus the page it belongs to                                                  |
-| `legalDocument` | `LegalDocument` (`content/legal.ts`)                                                                   |
+| Document          | Fields (from today's types)                                                                            |
+| ----------------- | ------------------------------------------------------------------------------------------------------ |
+| `insight`         | `InsightSource` in `types/insights.ts`, plus the body blocks and references                            |
+| `person`          | `Person` (`content/people.ts`) and `PersonProfile` (`content/profiles.ts`), including `links[]`        |
+| `matter`          | `SelectedMatter` (`content/matters.ts`) and `ExperienceRecord` (`content/experience.ts`)               |
+| `practiceExample` | `PracticeDetail["experience"]` (`content/practice-catalogue.ts`)                                       |
+| `client`          | `selectedClients.slots` (`content/clients.ts`)                                                         |
+| `practice`        | `PracticeSummary` (`content/practice-index.ts`) and `PracticeDetail` (`content/practice-catalogue.ts`) |
+| `faq`             | `Faq` (`content/faqs.ts`) plus the page it belongs to                                                  |
+| `legalDocument`   | `LegalDocument` (`content/legal.ts`)                                                                   |
 
 - Images carry alt text, credit, crop and focal point. `InsightImage` already
   has these fields.

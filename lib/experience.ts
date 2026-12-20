@@ -27,10 +27,11 @@ export function resolveExperience(
   options: PreviewOptions,
   records = experienceRecords,
   manifest = matterManifest,
+  matters = matterRecords,
 ) {
   const status = matterStatus(id, manifest);
   if (!isPublishable(status, options)) return null;
-  const matter = matterRecords.find((entry) => entry.id === id);
+  const matter = matters.find((entry) => entry.id === id);
   const record = records.find((entry) => entry.matterId === id);
   if (!matter || !hasText(matter.organisation) || !isCompleteExperience(record))
     return null;

@@ -127,14 +127,14 @@ describe("today's records through the editor model", () => {
     }
   });
 
-  it("returns the same practices, leaving matters for their own consent", () => {
+  it("returns the same practices, leaving examples for their own consent", () => {
     const projected = catalogue(localPractices, localPeople);
-    const withoutMatters = practiceCatalogue.map(({ detail, ...record }) => ({
+    const withoutExamples = practiceCatalogue.map(({ detail, ...record }) => ({
       ...record,
       image: undefined,
       detail: detail && { ...detail, experience: undefined },
     }));
-    expect(projected).toEqual(withoutMatters);
+    expect(projected).toEqual(withoutExamples);
   });
 
   it("publishes none of them before the firm approves", () => {

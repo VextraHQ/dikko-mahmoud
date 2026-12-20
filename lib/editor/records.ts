@@ -12,6 +12,9 @@ import {
 
 export type Reference = { _ref: string };
 
+/** A group of texts an editor may leave unfinished. */
+export type TextItem<Key extends string> = { [key in Key]?: string | null };
+
 type EditorSlug = { current?: string } | null;
 
 export type EditorDocument = {
@@ -155,6 +158,29 @@ export function cleanText(value?: string | null) {
 
 export function cleanList(values: readonly string[] | null | undefined) {
   return (values ?? []).flatMap((value) => cleanText(value) ?? []);
+}
+
+/** The fields when all have content, or null so a section is never half shown. */
+export function whenComplete<Fields extends object>(fields: Fields) {
+  const isComplete = Object.values(fields).every((value) =>
+    Array.isArray(value) ? value.length > 0 : Boolean(value),
+  );
+  return isComplete
+    ? (fields as { [Key in keyof Fields]: NonNullable<Fields[Key]> })
+    : null;
+}
+
+/** List items whose every listed text is filled in. */
+export function completeItems<Key extends string>(
+  items: readonly TextItem<Key>[] | undefined,
+  keys: readonly Key[],
+) {
+  return (items ?? []).flatMap((item) => {
+    const texts = keys.map((key) => [key, cleanText(item[key])] as const);
+    return texts.every(([, text]) => text)
+      ? [Object.fromEntries(texts) as Record<Key, string>]
+      : [];
+  });
 }
 
 /**

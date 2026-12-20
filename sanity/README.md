@@ -46,12 +46,12 @@ All three need firm approval. A pending or withheld practice or office drops
 from an approved person's card and filters, and an unapproved person drops from
 practice pages. The person, practice or page itself stays.
 
-| Editors own                          | Stays in code                                                   |
-| ------------------------------------ | --------------------------------------------------------------- |
-| Every field above                    | Directory groups, practice categories, search and filter rules  |
-| List order and the order of pickers  | Which person is the leadership feature (`content/people.ts`)    |
-| Portraits, focal points and alt text | Section headings, labels, button text and layout                |
-|                                      | Named matters on practice pages, until batch 8.3 adds their own |
+| Editors own                          | Stays in code                                                                          |
+| ------------------------------------ | -------------------------------------------------------------------------------------- |
+| Every field above                    | Directory groups, practice categories, search and filter rules                         |
+| List order and the order of pickers  | Which person is the leadership feature (`content/people.ts`)                           |
+| Portraits, focal points and alt text | Section headings, labels, button text and layout                                       |
+|                                      | Examples on practice pages have [their own records](#local-matters-and-clients-models) |
 
 [`tests/editor-people-practices.test.ts`](../tests/editor-people-practices.test.ts)
 writes today's four people and nine practices as editor documents and gets the
@@ -113,6 +113,32 @@ content back, then checks blank, draft, approved and withheld records.
 [`tests/studio-menu.test.ts`](../tests/studio-menu.test.ts) builds the real Studio
 menu with Sanity's own code and no network.
 
+# Local Matters and Clients models
+
+[`matters-schema.ts`](matters-schema.ts) defines three records. Each has its own
+firm approval, so one client's consent never covers another's.
+
+| Record                | Where it shows                                   | Editors own                                                                                   |
+| --------------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| Selected matter       | Home, the Selected matters page and its own page | Organisation, address, order, related practices, Home card, matter page, optional claim value |
+| Practice page example | The "experience" cards on one practice page      | Practice, organisation, category, matter, role, services, order                               |
+| Selected client       | The client row on Home                           | Name, optional logo, order                                                                    |
+
+- A matter appears on Home, on its page and in links, or nowhere. If any required
+  text is missing, all three leave it out, so no link leads to a missing page.
+- Home still shows approved matters and clients only, even in the preview. Pending
+  matters keep their review pages, as today.
+- A claim amount needs its label and its "not an award" note, or it is hidden.
+- Approving a practice doesn't approve its examples.
+- A logo has no alt text field; the page reads out the client's name.
+- Headings, labels, the review note and the menu rules stay in code. Careers and
+  Awards have no forms: both are on hold.
+
+The adapters are `lib/editor/matters.ts` and, for practice page examples,
+`lib/editor/practices.ts`. [`tests/editor-matters.test.ts`](../tests/editor-matters.test.ts)
+returns today's four matters and two examples unchanged, still pending, then
+checks approved, withheld, draft and incomplete records with sample names.
+
 # Studio
 
 `/studio` runs Sanity Studio inside the site, configured in
@@ -122,7 +148,7 @@ dataset ([`env.ts`](env.ts)); any other dataset setting shows the setup screen.
 
 - **Menu** ([`structure.ts`](structure.ts)): Home page, Insights, People and
   Practice areas (each with Needs firm approval, Approved, Withheld and All
-  lists), Offices, The Firm, SME retainer, FAQs, Privacy and Terms, Site settings
+  lists), Offices, Matters and clients, The Firm, SME retainer, FAQs, Privacy and Terms, Site settings
   and an Editing guide.
 - **Firm approval** applies to every record except Home. The rules are in
   [`approval.ts`](approval.ts):

@@ -6,30 +6,15 @@ import {
   approvalPreview,
   existingRecord,
   imageField,
+  line,
   listOrder,
   paragraphItems,
   pendingByDefault,
   required,
-  requiredText,
+  section,
+  text,
   textItems,
 } from "./fields";
-
-const text = (name: string, title: string, description: string, rows = 3) => ({
-  name,
-  title,
-  type: "text",
-  rows,
-  description,
-  validation: requiredText,
-});
-
-const line = (name: string, title: string, description: string) => ({
-  name,
-  title,
-  type: "string",
-  description,
-  validation: requiredText,
-});
 
 const headingLines = {
   name: "heading",
@@ -40,22 +25,6 @@ const headingLines = {
   of: textItems,
   validation: (rule: Rule) => rule.required().min(1).max(2),
 };
-
-/** A page section as one block of fields in its own tab. */
-const section = (
-  name: string,
-  title: string,
-  description: string,
-  fields: object[],
-) => ({
-  name,
-  title,
-  type: "object",
-  group: name,
-  description,
-  fields,
-  validation: required,
-});
 
 const milestone = {
   name: "journeyMilestone",

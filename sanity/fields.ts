@@ -43,6 +43,45 @@ export const paragraphItems = [
   { type: "text", rows: 5, validation: requiredText },
 ];
 
+/** Required text: a paragraph, or a single line. */
+export const text = (
+  name: string,
+  title: string,
+  description: string,
+  rows = 3,
+) => ({
+  name,
+  title,
+  type: "text",
+  rows,
+  description,
+  validation: requiredText,
+});
+
+export const line = (name: string, title: string, description: string) => ({
+  name,
+  title,
+  type: "string",
+  description,
+  validation: requiredText,
+});
+
+/** A page section as one block of fields in its own tab. */
+export const section = (
+  name: string,
+  title: string,
+  description: string,
+  fields: object[],
+) => ({
+  name,
+  title,
+  type: "object",
+  group: name,
+  description,
+  fields,
+  validation: required,
+});
+
 export const listOrder = (description: string) => ({
   name: "order",
   title: "List order",

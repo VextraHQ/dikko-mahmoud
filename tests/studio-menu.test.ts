@@ -60,6 +60,7 @@ describe("Studio menu, built by Sanity without a project", () => {
       "People",
       "Practice areas",
       "Offices",
+      "Matters and clients",
       "The Firm",
       "SME retainer",
       "FAQs",
@@ -73,7 +74,16 @@ describe("Studio menu, built by Sanity without a project", () => {
     const options = studio.document
       .resolveNewDocumentOptions({ type: "global" })
       .map(({ templateId }) => templateId);
-    expect(options).toEqual(["insight", "person", "practice", "office", "faq"]);
+    expect(options).toEqual([
+      "insight",
+      "person",
+      "practice",
+      "matter",
+      "practiceExample",
+      "client",
+      "office",
+      "faq",
+    ]);
   });
 
   it("gives every fixed page one permanent ID", () => {

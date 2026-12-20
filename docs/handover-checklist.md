@@ -264,7 +264,10 @@ with preview fixtures while the firm prepares final content.
       Batch 8.2 adds office contact details, Site settings, featured people and
       practices on Home, FAQs by page, and The Firm, SME, Privacy and Terms (the
       [batch 8.2 entry](implementation-log.md#2026-12-20--cms-batch-82-home-settings-and-pages)).
-      Both are checked locally with fixtures only; Codex's review, the live
+      Batch 8.3 adds matters, practice page examples and clients, each with its own
+      consent (the
+      [batch 8.3 entry](implementation-log.md#2026-12-20--cms-batch-83-matters-and-clients)).
+      All three are checked locally with fixtures only; Codex's review, the live
       Studio and firm confirmation of the fields are open.
 - [ ] (Phases 4–7) In the authorised CMS environment, verify designated editors
       can create, preview, approve through the agreed workflow, publish, feature

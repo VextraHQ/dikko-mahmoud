@@ -71,9 +71,12 @@ describe("editor help", () => {
     expect(unexplained).toEqual([]);
   });
 
-  it("asks for alt text with every image", () => {
+  it("asks for alt text with every image, or uses the client's name", () => {
+    const named = fields.find(([path]) => path === "client.logo")?.[1];
+    expect(named).toBeDefined();
     const images = [...(schemaTypes as Field[]), ...fields.map(([, f]) => f)]
       .filter((field) => (field as { type?: string }).type === "image")
+      .filter((field) => field !== named)
       .map((field) => field.fields?.map(({ name }) => name));
     expect(images.length).toBeGreaterThan(0);
     for (const names of images) expect(names).toContain("alt");

@@ -14,6 +14,7 @@ const rules = [
   "A person, practice or office shows up elsewhere only once it is approved. Until then, pages that point to it leave it out.",
   "Home only picks and orders records, so publishing it is enough. The records it shows still need their own approval.",
   "An office is entered once. Change its address or phone there and every page follows.",
+  "A matter or client needs that client’s own consent to be named. Approving a practice or the Home page never approves the matters on it.",
   "Authors, practices and offices are chosen from existing records. Ask an administrator to add a missing one.",
 ];
 

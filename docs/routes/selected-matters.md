@@ -64,3 +64,12 @@ Register listing/details with the shared route/metadata system and sitemap.
 - The listing has no "Selected matters" label above "A closer look at our
   work."; the hero already carries it. Matter pages have no category label;
   the trail names it (G2). The route stays hidden from the menus.
+
+## Editor model · 20 December 2026
+
+One `matter` record holds the Home card and the matter's page. Publication rules
+are unchanged: named pending matters keep their review pages, Home shows approved
+matters only, and the route stays hidden from the menus.
+
+Built locally with fixtures; the pages still read `content/`. Field ownership is in
+[`sanity/README.md`](../../sanity/README.md#local-matters-and-clients-models).

@@ -4,12 +4,15 @@ import { smeRetainer } from "@/content/sme";
 import {
   cleanList,
   cleanText,
+  completeItems,
   fixedRecord,
   projectImage,
   resolveReferences,
+  whenComplete,
   type EditorDocument,
   type EditorImage,
   type Reference,
+  type TextItem,
 } from "@/lib/editor/records";
 import type { PreviewOptions } from "@/lib/publication";
 
@@ -25,11 +28,10 @@ export const legalDocumentId = (key: LegalDocument["key"]) => `legal-${key}`;
 
 type Text = string | null;
 type Lines = readonly string[] | null;
-type Item<Key extends string> = { [key in Key]?: Text };
 type Section<Key extends string = never> = {
   heading?: Lines;
   description?: Text;
-} & Item<Key>;
+} & TextItem<Key>;
 
 export type FirmPageEditorDocument = EditorDocument & {
   hero?: Section & { image?: EditorImage | null };
@@ -37,15 +39,15 @@ export type FirmPageEditorDocument = EditorDocument & {
   journey?: {
     heading?: Text;
     description?: Text;
-    milestones?: readonly (Item<
+    milestones?: readonly (TextItem<
       "_key" | "year" | "title" | "description" | "captionTitle" | "captionText"
     > & { person?: Reference | null; image?: EditorImage | null })[];
   };
   values?: Section & {
-    items?: readonly Item<"title" | "description">[];
+    items?: readonly TextItem<"title" | "description">[];
   };
   process?: Section<"introduction"> & {
-    steps?: readonly Item<"label" | "title" | "description">[];
+    steps?: readonly TextItem<"label" | "title" | "description">[];
   };
   presence?: Section & { image?: EditorImage | null };
 };
@@ -63,34 +65,11 @@ export type SmePageEditorDocument = EditorDocument & {
 export type LegalEditorDocument = EditorDocument & {
   description?: Text;
   updatedAt?: Text;
-  sections?: readonly (Item<"_key" | "title"> & {
+  sections?: readonly (TextItem<"_key" | "title"> & {
     paragraphs?: Lines;
     bullets?: Lines;
   })[];
 };
-
-/** The fields when all have content, or null so a section is never half shown. */
-function whenComplete<Fields extends object>(fields: Fields) {
-  const isComplete = Object.values(fields).every((value) =>
-    Array.isArray(value) ? value.length > 0 : Boolean(value),
-  );
-  return isComplete
-    ? (fields as { [Key in keyof Fields]: NonNullable<Fields[Key]> })
-    : null;
-}
-
-/** List items whose every listed text is filled in. */
-function completeItems<Key extends string>(
-  items: readonly Item<Key>[] | undefined,
-  keys: readonly Key[],
-) {
-  return (items ?? []).flatMap((item) => {
-    const texts = keys.map((key) => [key, cleanText(item[key])] as const);
-    return texts.every(([, text]) => text)
-      ? [Object.fromEntries(texts) as Record<Key, string>]
-      : [];
-  });
-}
 
 /**
  * A milestone without its own story borrows the chosen person's career

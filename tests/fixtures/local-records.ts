@@ -2,6 +2,7 @@
 // model holds everything the pages use today. They stay Pending, as they are
 // on the site.
 import { contact } from "@/content/contact";
+import { experienceRecords } from "@/content/experience";
 import { contactFaqs, faqs, firmFaqs, type Faq } from "@/content/faqs";
 import {
   coreValues,
@@ -14,6 +15,7 @@ import {
 } from "@/content/firm";
 import { footer } from "@/content/footer";
 import { insightsFaqs } from "@/content/insight-copy";
+import { matterRecords } from "@/content/matters";
 import { people } from "@/content/people";
 import { practiceCatalogue } from "@/content/practice-catalogue";
 import { practiceHubFaq } from "@/content/practice-faqs";
@@ -26,7 +28,11 @@ import {
   type FirmPageEditorDocument,
   type SmePageEditorDocument,
 } from "@/lib/editor/pages";
-import type { PracticeEditorDocument } from "@/lib/editor/practices";
+import type { MatterEditorDocument } from "@/lib/editor/matters";
+import type {
+  PracticeEditorDocument,
+  PracticeExampleEditorDocument,
+} from "@/lib/editor/practices";
 import {
   siteSettingsId,
   type OfficeEditorDocument,
@@ -80,6 +86,33 @@ export const localPractices: PracticeEditorDocument[] = practiceCatalogue.map(
     )[0],
     people: references("person", detail?.peopleIds),
   }),
+);
+
+export const localPracticeExamples: PracticeExampleEditorDocument[] =
+  practiceCatalogue.flatMap(({ slug, detail }) =>
+    (detail?.experience ?? []).map(({ id, ...example }, index) => ({
+      ...example,
+      ...pending,
+      _id: id,
+      order: index + 1,
+      practice: references("practice", [slug])[0],
+    })),
+  );
+
+export const localMatters: MatterEditorDocument[] = matterRecords.map(
+  ({ id, organisation, ...card }, index) => {
+    const page = experienceRecords.find((item) => item.matterId === id);
+    return {
+      ...pending,
+      _id: `matter-${id}`,
+      organisation,
+      slug: { current: id },
+      order: index + 1,
+      card,
+      page,
+      practices: references("practice", page?.practiceSlugs),
+    };
+  },
 );
 
 export const localOffices: OfficeEditorDocument[] = contact.offices.map(

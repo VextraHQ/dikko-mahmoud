@@ -422,3 +422,26 @@ Append-only factual history for the current month. Older entries are in
   made-up project named "test"; no project content was sent, and the test now
   uses an address that can't leave the computer.
 - Not checked: the forms in a signed-in Studio and the hosted API (phase 4).
+
+## 2026-12-20 — CMS batch 8.3: Matters and clients
+
+- **Selected matters:** one record holds the Home card and the matter's page. It
+  appears on Home, on its page and in links, or nowhere.
+- **Practice page examples** are separate records. Approving a practice never
+  approves the clients named on it.
+- **Selected clients:** a name, an optional logo and an order.
+- Publication rules are unchanged: today's four matters, two examples and client
+  slots are all still pending. No client name was approved or added.
+- `resolveExperience` accepts matters from the editor model. Form and "only when
+  complete" helpers from batch 8.2 moved into `sanity/fields.ts` and
+  `lib/editor/records.ts`, so both batches share them.
+- Careers and Awards stay on hold, with no forms.
+- Files: added `sanity/matters-schema.ts`, `lib/editor/matters.ts` and
+  `tests/editor-matters.test.ts`; changed `lib/experience.ts`,
+  `lib/editor/practices.ts`, `lib/editor/pages.ts`, `lib/editor/records.ts`, the
+  Studio menu, approval types, editing guide, fixtures and tests.
+- Checks: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`
+  (309 tests), `pnpm build`, `pnpm knip`, `git diff --check` and Sanity's schema
+  validation passed.
+- Not checked: the forms in a signed-in Studio and the hosted API (phase 4).
+  Client consent and the firm's confirmation of the fields are open.

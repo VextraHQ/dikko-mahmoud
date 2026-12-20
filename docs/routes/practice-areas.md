@@ -140,3 +140,9 @@ pages read today. The page itself still reads `content/`.
 - The contact and people are references, so a withheld person drops out.
 - Named matters are not in the practice form yet; they need their own consent
   (batch 8.3).
+
+## Editor model for examples · 20 December 2026
+
+The two stored experience records have their own `practiceExample` form and their
+own approval. They stay hidden on the page until the clients consent. Details are
+in [`sanity/README.md`](../../sanity/README.md#local-matters-and-clients-models).
