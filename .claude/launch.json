@@ -6,6 +6,12 @@
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["dev"],
       "port": 3000
+    },
+    {
+      "name": "emails",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["email:dev"],
+      "port": 3030
     }
   ]
 }

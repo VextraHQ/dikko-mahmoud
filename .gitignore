@@ -45,3 +45,6 @@ yarn-error.log*
 
 # Git worktrees created by Claude Code sessions
 /.claude/worktrees/
+
+# Link to the logos, created by `pnpm email:dev`
+/components/email/previews/static

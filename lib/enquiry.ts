@@ -93,6 +93,8 @@ export const enquirySchema = z
 
 export type EnquiryValues = z.input<typeof enquirySchema>;
 
+export type Enquiry = z.output<typeof enquirySchema>;
+
 export function emptyEnquiry(practice = ""): EnquiryValues {
   return {
     reason: (practice ? "legal" : "") as EnquiryReasonId,

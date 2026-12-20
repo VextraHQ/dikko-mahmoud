@@ -70,6 +70,9 @@ export const organisationRecommendedFor: readonly EnquiryReasonId[] = [
   "media",
 ];
 
+export const relationshipNotice =
+  "Sending an enquiry does not create a lawyer–client relationship.";
+
 export const enquiryForm = {
   heading: "Need legal expertise? Let’s talk.",
   intro: "Tell us what brings you here and how to reach you.",
@@ -101,8 +104,7 @@ export const enquiryForm = {
   },
   messageHint:
     "Please keep confidential information, documents and detailed evidence for a later conversation.",
-  notice:
-    "By sending, you acknowledge our privacy policy. Sending an enquiry does not create a lawyer–client relationship.",
+  notice: `By sending, you acknowledge our privacy policy. ${relationshipNotice}`,
   privacyLink: "privacy policy",
   send: "Send enquiry",
   sending: "Sending…",

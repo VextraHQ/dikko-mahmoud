@@ -8,12 +8,10 @@ import { enquiryForm as copy } from "@/content/contact-page";
 import {
   emptyEnquiry,
   enquirySchema,
+  type Enquiry,
   type EnquiryResult,
   type EnquiryValues,
 } from "@/lib/enquiry";
-import type { z } from "zod";
-
-type SentEnquiry = z.output<typeof enquirySchema>;
 
 // The fields top to bottom, so a failed send focuses the first problem on
 // screen (React Hook Form would use the order fields appeared, and the area
@@ -41,16 +39,16 @@ export function useEnquiryForm({
   submit,
 }: {
   practice: string;
-  submit: (values: SentEnquiry) => Promise<EnquiryResult>;
+  submit: (values: Enquiry) => Promise<EnquiryResult>;
 }) {
-  const form = useForm<EnquiryValues, unknown, SentEnquiry>({
+  const form = useForm<EnquiryValues, unknown, Enquiry>({
     resolver: zodResolver(enquirySchema),
     defaultValues: emptyEnquiry(practice),
     mode: "onTouched",
     shouldFocusError: false,
   });
   const [failed, setFailed] = useState(false);
-  const [sent, setSent] = useState<SentEnquiry | null>(null);
+  const [sent, setSent] = useState<Enquiry | null>(null);
   const confirmationRef = useRef<HTMLDivElement>(null);
 
   // Move focus to the confirmation so screen readers announce the outcome
