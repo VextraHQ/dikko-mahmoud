@@ -445,26 +445,8 @@ export const insightDocument = {
   ],
 };
 
-export const homeInsightsSelection = {
-  name: "homeInsightsSelection",
-  title: "Home Insights",
-  type: "document",
-  fields: [
-    {
-      name: "articles",
-      title: "Featured articles",
-      type: "array",
-      description:
-        "Drag to order. The first eligible article is the lead card.",
-      of: [{ type: "reference", to: [{ type: "insight" }] }],
-      validation: (rule: Rule) => rule.max(4).unique(),
-    },
-  ],
-};
-
 export const insightsSchemaTypes = [
   editorsImage,
   researchReference,
   insightDocument,
-  homeInsightsSelection,
 ];

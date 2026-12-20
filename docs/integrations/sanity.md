@@ -216,6 +216,7 @@ the exact revision that is approved.
 2. **Settings and page content.** Site settings, office contact details,
    featured People and Practices on Home, Firm and SME copy, FAQs and approved
    legal text. One office record, referenced in order from Settings and Home.
+   _Local models built on 20 December 2026, for review; nothing is connected._
 3. **Consent-gated records.** Matters and clients keep their visibility rules
    and item-by-item consent. Careers and Awards stay on hold.
 
@@ -245,9 +246,8 @@ tools, panes, field groups, the publish bar) but not its exact look. Its seven
 screens: approval lists, the Insight editor, the live preview, the person
 editor, the fixed Home page, Site settings with roles, and an office.
 
-The Home schema covers featured Insights today. Featured People and Practices,
-office contact details and Site settings belong to batch 8.2; the mockup shows
-them so their place is agreed early.
+The Home schema covers featured Insights, people and practices. Office contact
+details and Site settings have their own forms (batch 8.2).
 
 Rules for every screen:
 
@@ -281,9 +281,9 @@ in `/Users/nabeelhassan/Desktop/iproduce-africa`).
 | Selected matters    | `content/matters.ts`, `matter-manifest.ts`           | `matter` document               | `lib/experience.ts`          |
 | Selected clients    | `content/clients.ts`                                 | `client` document               | New file when it moves       |
 | Practice areas      | `content/practice-index.ts`, `practice-catalogue.ts` | `practice` document             | `lib/editor/practices.ts`    |
-| FAQs                | `content/faqs.ts`, `practice-faqs.ts`                | `faq` document, grouped by page | New file when it moves       |
-| Privacy and Terms   | `content/legal.ts`                                   | `legalDocument` document        | New file when it moves       |
-| Offices and contact | `content/contact.ts`                                 | `office` documents + settings   | New file when it moves       |
+| FAQs                | `content/faqs.ts`, `practice-faqs.ts`                | `faq` document, grouped by page | `lib/editor/faqs.ts`         |
+| Privacy and Terms   | `content/legal.ts`                                   | `legalDocument` document        | `lib/editor/pages.ts`        |
+| Offices and contact | `content/contact.ts`                                 | `office` documents + settings   | `lib/editor/settings.ts`     |
 
 Also in scope:
 
@@ -311,11 +311,11 @@ Stays in code, on purpose:
 An office is a small document with a name and a permanent link key that matches
 `contact.offices[].id` (`abuja`, `kano`, `lagos`). People reference offices by
 document ID (`office-<key>`); the directory turns the key into the city label.
-Addresses, phone numbers, hours and map pins stay in `content/contact.ts` until
-batch 8.2. Then either the `office` document gains those fields and Site
-settings holds an ordered list of office references, or settings keys contact
-values by the same reference. Either way an office exists once, and renaming it
-never breaks people's references or `?office=` links.
+Since batch 8.2 the `office` document also holds the address, phone, note and map
+position, and Site settings holds the hours, the general email and an ordered
+list of office references. An office exists once, and renaming it never breaks
+people's references or `?office=` links. Home's own sections list no offices, so
+only Site settings orders them. The site still reads `content/contact.ts`.
 
 ### Fields
 

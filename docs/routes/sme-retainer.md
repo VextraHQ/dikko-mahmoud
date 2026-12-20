@@ -35,3 +35,12 @@ and its two tracks, Advisory and Secretarial. It is linked from Practice areas.
 
 - The firm supplies and approves each track's description and services.
 - Decide whether each track gets its own enquiry reason on Contact.
+
+## Editor model · 20 December 2026
+
+`smePage` holds the headings, the introduction, and a description and services for
+each track. A blank track keeps its "awaiting confirmation" note. The help text
+tells editors not to enter fees, prices or contract terms.
+
+Built locally with fixtures; the page still reads `content/`. Field ownership is in
+[`sanity/README.md`](../../sanity/README.md#local-home-site-settings-and-page-models).

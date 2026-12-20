@@ -1,10 +1,37 @@
 // The site's own records written as editor documents, to prove the editor
 // model holds everything the pages use today. They stay Pending, as they are
 // on the site.
+import { contact } from "@/content/contact";
+import { contactFaqs, faqs, firmFaqs, type Faq } from "@/content/faqs";
+import {
+  coreValues,
+  firmHero,
+  firmJourney,
+  firmPresence,
+  firmStory,
+  journeyIntro,
+  workingWithUs,
+} from "@/content/firm";
+import { footer } from "@/content/footer";
+import { insightsFaqs } from "@/content/insight-copy";
 import { people } from "@/content/people";
 import { practiceCatalogue } from "@/content/practice-catalogue";
+import { practiceHubFaq } from "@/content/practice-faqs";
 import { profiles } from "@/content/profiles";
+import { smeRetainer } from "@/content/sme";
+import type { FaqEditorDocument, FaqPage } from "@/lib/editor/faqs";
+import {
+  firmPageId,
+  smePageId,
+  type FirmPageEditorDocument,
+  type SmePageEditorDocument,
+} from "@/lib/editor/pages";
 import type { PracticeEditorDocument } from "@/lib/editor/practices";
+import {
+  siteSettingsId,
+  type OfficeEditorDocument,
+  type SiteSettingsEditorDocument,
+} from "@/lib/editor/settings";
 import type { PersonEditorDocument } from "@/lib/people/editor-data";
 
 const pending = { publicationStatus: "pending" as const };
@@ -54,3 +81,82 @@ export const localPractices: PracticeEditorDocument[] = practiceCatalogue.map(
     people: references("person", detail?.peopleIds),
   }),
 );
+
+export const localOffices: OfficeEditorDocument[] = contact.offices.map(
+  ({ id, city, address, note, phone }) => ({
+    ...pending,
+    _id: `office-${id}`,
+    title: city,
+    slug: { current: id },
+    address,
+    note,
+    phone: phone ?? undefined,
+  }),
+);
+
+export const localSettings: SiteSettingsEditorDocument = {
+  ...pending,
+  _id: siteSettingsId,
+  email: contact.email,
+  hours: contact.hours,
+  officeSummary: contact.officeSummary,
+  offices: references(
+    "office",
+    contact.offices.map(({ id }) => id),
+  ),
+  footerDescription: footer.description,
+};
+
+export const localPageFaqs: Record<FaqPage, readonly Faq[]> = {
+  home: faqs,
+  firm: firmFaqs,
+  "practice-areas": practiceHubFaq.items,
+  insights: insightsFaqs,
+  contact: contactFaqs,
+};
+
+export const localFaqs: FaqEditorDocument[] = Object.entries(
+  localPageFaqs,
+).flatMap(([page, items]) =>
+  items.map(({ id, question, answer }, index) => ({
+    ...pending,
+    _id: `faq-${page}-${id}`,
+    page,
+    question,
+    answer,
+    order: index + 1,
+  })),
+);
+
+export const localFirmPage: FirmPageEditorDocument = {
+  ...pending,
+  _id: firmPageId,
+  hero: firmHero,
+  story: firmStory,
+  journey: {
+    ...journeyIntro,
+    milestones: firmJourney.map(
+      ({ id, year, title, description, personId }) => ({
+        _key: id,
+        year,
+        title,
+        description,
+        person: references("person", personId ? [personId] : [])[0],
+      }),
+    ),
+  },
+  values: coreValues,
+  process: workingWithUs,
+  presence: {
+    heading: firmPresence.heading,
+    description: firmPresence.description,
+  },
+};
+
+export const localSmePage: SmePageEditorDocument = {
+  ...pending,
+  _id: smePageId,
+  title: smeRetainer.title,
+  description: smeRetainer.description,
+  tracksHeading: smeRetainer.tracksHeading,
+};

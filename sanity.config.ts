@@ -1,12 +1,10 @@
 import { defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
 import { ApprovalFormInput } from "./sanity/components/approval-input";
-import {
-  documentActions,
-  documentBadges,
-  fixedTypes,
-} from "./sanity/document-actions";
+import { documentActions, documentBadges } from "./sanity/document-actions";
 import { dataset, projectId } from "./sanity/env";
+import { faqTemplates, isFaqTemplate } from "./sanity/faq-templates";
+import { fixedDocuments } from "./sanity/fixed-documents";
 import { schemaTypes } from "./sanity/schema";
 import { structure } from "./sanity/structure";
 
@@ -18,14 +16,16 @@ export default defineConfig({
   dataset,
   schema: {
     types: schemaTypes,
-    templates: (templates) =>
-      templates.filter(({ schemaType }) => !fixedTypes.includes(schemaType)),
+    templates: (templates) => [...templates, ...faqTemplates],
   },
   document: {
     actions: documentActions,
     badges: documentBadges,
-    newDocumentOptions: (options) =>
-      options.filter(({ templateId }) => !fixedTypes.includes(templateId)),
+    singletons: fixedDocuments,
+    newDocumentOptions: (options, { creationContext }) =>
+      creationContext.type === "global"
+        ? options.filter(({ templateId }) => !isFaqTemplate(templateId))
+        : options,
   },
   releases: { enabled: false },
   scheduledDrafts: { enabled: false },

@@ -158,3 +158,11 @@ server-side duplicate protection.
 - Generic and practice arrivals, invalid arrival values, each reason's label
   changes, optional fields left blank, preview confirmation and send again.
 - Format, lint, typecheck, tests and a production build.
+
+## Editor model · 20 December 2026
+
+Offices, the general email and opening hours come from `office` and `siteSettings`.
+The email there is only the public address; it doesn't set where enquiries go.
+
+Built locally with fixtures; the page still reads `content/`. Field ownership is in
+[`sanity/README.md`](../../sanity/README.md#local-home-site-settings-and-page-models).

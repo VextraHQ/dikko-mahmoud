@@ -21,41 +21,6 @@ import {
   uniqueItems,
 } from "./fields";
 
-const officeDocument = {
-  name: "office",
-  title: "Office",
-  type: "document",
-  initialValue: pendingByDefault,
-  preview: approvalPreview("title"),
-  groups: [{ name: "office", title: "Office", default: true }, approvalGroup],
-  fields: [
-    {
-      name: "title",
-      title: "Office name",
-      type: "string",
-      group: "office",
-      description:
-        "Shown in the People directory’s Office filter. Use the city as it appears in the footer, for example Abuja. Addresses and phone numbers stay in the site’s contact details for now.",
-      validation: requiredText,
-    },
-    {
-      name: "slug",
-      title: "Link key",
-      type: "slug",
-      group: "office",
-      description:
-        "Used in shared directory links such as /people?office=abuja. Generate it from the name; it can't change once published.",
-      options: { source: "title", maxLength: 40 },
-      validation: permanentKey(
-        "Keep the published link key. Shared ?office= links use it.",
-      ),
-    },
-    ...approvalFields(
-      "Choose Approved only after the firm confirms this office’s details. Until then the office stays out of the Office filter, even for people assigned to it.",
-    ),
-  ],
-};
-
 const profileLink = {
   name: "profileLink",
   title: "Contact link",
@@ -321,5 +286,3 @@ export const personDocument = {
     ),
   ],
 };
-
-export const peopleSchemaTypes = [officeDocument, personDocument];

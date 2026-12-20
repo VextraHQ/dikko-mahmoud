@@ -51,7 +51,7 @@ function documentId(id: string) {
  * The preview prefers a draft, unless `canReplace` refuses it; then the
  * published version (if any) stays.
  */
-function selectVersions<Document extends EditorDocument>(
+export function selectVersions<Document extends EditorDocument>(
   documents: readonly Document[],
   { allowPreview }: PreviewOptions,
   canReplace: (draft: Document, published?: Document) => boolean = () => true,
@@ -69,6 +69,29 @@ function selectVersions<Document extends EditorDocument>(
     if (canReplace(draft, published.get(id))) versions.set(id, draft);
   }
   return versions;
+}
+
+/** Records the firm's approval allows, for kinds without an address. */
+export function publishableRecords<Document extends EditorDocument>(
+  documents: readonly Document[],
+  options: PreviewOptions,
+) {
+  return [...selectVersions(documents, options)].flatMap(([id, document]) =>
+    isPublishable(document.publicationStatus, options)
+      ? [{ id, document }]
+      : [],
+  );
+}
+
+/** The one document with this fixed ID, once the firm's approval allows it. */
+export function fixedRecord<Document extends EditorDocument>(
+  documents: readonly Document[],
+  id: string,
+  options: PreviewOptions,
+) {
+  return publishableRecords(documents, options).find(
+    (record) => record.id === id,
+  )?.document;
 }
 
 /** Records the firm's approval allows, with a valid address nobody else uses. */

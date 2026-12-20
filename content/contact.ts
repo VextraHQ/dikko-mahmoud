@@ -7,7 +7,7 @@ import type { OfficePin } from "@/lib/maps";
 // Contact page work. Until then Directions route to the address. Never guess
 // coordinates.
 // `id`: permanent key for People office references and `?office=` links.
-type Office = {
+export type Office = {
   id: string;
   city: string;
   address: string;

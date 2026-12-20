@@ -23,10 +23,8 @@ import {
   selectInsightPage,
 } from "@/lib/insights/repository";
 import { routes } from "@/lib/routes";
-import {
-  homeInsightsSelection,
-  insightDocument,
-} from "@/sanity/insights-schema";
+import { insightDocument } from "@/sanity/insights-schema";
+import { homePage } from "@/sanity/settings-schema";
 
 const fixture = insightEditorFixture.documents[0];
 const slug = insightFixtureSlug;
@@ -81,9 +79,10 @@ describe("Insights editor fixture", () => {
       type: "file",
       fields: [{ name: "title" }],
     });
-    expect(homeInsightsSelection.fields[0].of).toEqual([
-      { type: "reference", to: [{ type: "insight" }] },
-    ]);
+    expect(homePage.fields[0]).toMatchObject({
+      name: "articles",
+      of: [{ type: "reference", to: [{ type: "insight" }] }],
+    });
   });
 
   it("shows the same local edit on Home, the archive, the detail and practice reads", () => {

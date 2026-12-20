@@ -393,3 +393,32 @@ Append-only factual history for the current month. Older entries are in
 - Not checked: the forms in a signed-in Studio, real image crops and the hosted
   API (phase 4). The adapter keeps the focal point; Sanity's crop is applied
   when real image addresses are built in phase 5.
+
+## 2026-12-20 — CMS batch 8.2: Home, settings and pages
+
+- **Offices** hold the address, phone, note and map position. **Site settings**
+  holds the general email, hours, office order, footer text and social profiles.
+- **Home page** picks and orders people and practices beside the featured
+  articles. Its record is renamed from `homeInsightsSelection` to `homePage`
+  while no dataset exists.
+- **The Firm, SME retainer, Privacy and Terms** have fixed records based on the
+  existing page content. **FAQs** are listed by page.
+- Fixed records now use Sanity's own singleton setting instead of our filters.
+- The rule that stops a featured article being withdrawn now covers people and
+  practices too.
+- Decisions to review: Home has no approval of its own, because it only orders
+  records that each need one; Home has no office list, because no Home section
+  shows one; FAQ headings, the Home hero and story, and the Firm people section
+  stay in code.
+- Files: added `sanity/settings-schema.ts`, `sanity/pages-schema.ts`,
+  `sanity/fixed-documents.ts`, `sanity/faq-templates.ts`,
+  `lib/editor/settings.ts`, `lib/editor/pages.ts`, `lib/editor/faqs.ts`,
+  `tests/editor-pages.test.ts` and `tests/studio-menu.test.ts`; changed the Studio
+  menu, actions, approval types, editing guide, schemas and fixtures.
+- Checks: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`
+  (297 tests), `pnpm build`, `pnpm knip`, `git diff --check` and Sanity's schema
+  validation passed. The menu test builds the real Studio menu offline. While
+  writing it, one trial run made an anonymous lookup to Sanity's public API for a
+  made-up project named "test"; no project content was sent, and the test now
+  uses an address that can't leave the computer.
+- Not checked: the forms in a signed-in Studio and the hosted API (phase 4).

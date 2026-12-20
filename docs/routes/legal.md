@@ -40,3 +40,13 @@ updated date, links to the other legal document, and the document's sections.
 
 - Approved text and an approved date for both documents.
 - Set each document's `publicationStatus` to `approved`.
+
+## Editor model · 20 December 2026
+
+`legalDocument` has two fixed records, Privacy Policy and Terms of Use. Editors
+enter the approved wording, its date and a short description. Until the record is
+Approved and published the page keeps its "awaiting firm approval" state, in the
+preview too.
+
+Built locally with fixtures; the page still reads `content/`. Field ownership is in
+[`sanity/README.md`](../../sanity/README.md#local-home-site-settings-and-page-models).

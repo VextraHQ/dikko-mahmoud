@@ -36,7 +36,7 @@ are in [`fields.ts`](fields.ts). [`schema.ts`](schema.ts) lists every type.
 - **Practice:** name and card (name, address, category, summary, list order,
   image), practice page (introduction, "Your needs" heading, text and cards,
   services) and people (contact, people shown).
-- **Office:** name and permanent link key. Contact details follow in batch 8.2.
+- **Office:** see the next section.
 
 Addresses and keys can't change once published. Each field's help says where it
 appears, what to enter and what happens when it is blank. A test fails if a new
@@ -78,6 +78,41 @@ the site.
 4. Open `/people` with `pnpm dev`. With the real roster there is no Office
    control, and `/people?office=abuja` drops the unknown office from the URL.
 
+# Local Home, Site settings and page models
+
+[`settings-schema.ts`](settings-schema.ts) defines `office`, `siteSettings` and
+`homePage`; [`pages-schema.ts`](pages-schema.ts) defines `firmPage`, `smePage`,
+`legalDocument` and `faq`. Their adapters are `settings.ts`, `pages.ts` and
+`faqs.ts` in `lib/editor/`.
+
+| Record            | Editors own                                                                           | Stays in code                                                                     |
+| ----------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Office            | Name, link key, note, address, phone, map position                                    | The dialling number, worked out from the phone number                             |
+| Site settings     | General email, hours, offices in one line, office order, footer text, social profiles | Footer links, navigation, where enquiries are delivered                           |
+| Home page         | Order of featured articles, people (up to four) and practices                         | Hero, firm story, figures and all headings: Home is on visual hold                |
+| The Firm          | Top of page, story, journey, values, working with us, our presence                    | Small labels, the people section and advisory groups, which await the firm's list |
+| SME retainer      | Headings, introduction, and a description and services for the two tracks             | The track names, the "awaiting confirmation" notes and the enquiry button         |
+| Privacy and Terms | Short description, date and sections                                                  | Title and address; the page shows no text until it is approved                    |
+| FAQ               | Page, question, answer, order and an optional image                                   | Each page's FAQ heading; practice pages have no FAQ copy yet                      |
+
+- An office exists once. Site settings picks and orders offices; people point to
+  the same records. Home's own sections list no offices, so it has no office field.
+- Home has no approval of its own. It holds only choices and an order, and each
+  chosen record's approval decides whether it shows.
+- A blank optional image keeps the current picture. A Firm section missing any of
+  its text comes back as null rather than half filled.
+- Home, Site settings, The Firm, SME retainer, Privacy Policy and Terms of Use are
+  Sanity "singletons" ([`fixed-documents.ts`](fixed-documents.ts)): one fixed ID
+  each, outside the Create menu, with no Duplicate, Unpublish or Delete.
+- FAQs are listed by page. A FAQ started from a page's list already has that page
+  filled in ([`faq-templates.ts`](faq-templates.ts)).
+
+[`tests/editor-pages.test.ts`](../tests/editor-pages.test.ts) writes today's
+contact details, FAQs, Firm and SME copy as editor documents and gets the same
+content back, then checks blank, draft, approved and withheld records.
+[`tests/studio-menu.test.ts`](../tests/studio-menu.test.ts) builds the real Studio
+menu with Sanity's own code and no network.
+
 # Studio
 
 `/studio` runs Sanity Studio inside the site, configured in
@@ -87,11 +122,9 @@ dataset ([`env.ts`](env.ts)); any other dataset setting shows the setup screen.
 
 - **Menu** ([`structure.ts`](structure.ts)): Home page, Insights, People and
   Practice areas (each with Needs firm approval, Approved, Withheld and All
-  lists), Offices and an Editing guide.
-- **Home page** has the fixed ID `homeInsightsSelection`. It is not in the
-  Create menu and has no Duplicate, Unpublish or Delete action.
-- **Firm approval** applies to Insights, People, Practice areas and Offices. The
-  rules are in
+  lists), Offices, The Firm, SME retainer, FAQs, Privacy and Terms, Site settings
+  and an Editing guide.
+- **Firm approval** applies to every record except Home. The rules are in
   [`approval.ts`](approval.ts):
   - Choosing Approved or Withheld stores the status, a SHA-256 fingerprint of
     the content on the approver's screen and the revision the decision created,
@@ -111,7 +144,7 @@ dataset ([`env.ts`](env.ts)); any other dataset setting shows the setup screen.
     revisions it checked. If either has changed, Sanity refuses, the published
     version stays and the editor sees why.
   - Duplicate starts the copy as Pending with no fingerprint.
-  - An article featured on Home, in the draft or the published selection, can't
+  - An article, person or practice featured on Home, in the draft or the published selection, can't
     be published as Withheld, unpublished or deleted until Home stops
     featuring it.
   - Restore is open to editors, but the restored draft needs a fresh decision,

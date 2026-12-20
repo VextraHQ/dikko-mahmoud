@@ -12,6 +12,8 @@ const rules = [
   "Every image needs alt text. Article images also need a credit.",
   "Article, profile and practice addresses can't change once published. Ask for a redirect instead.",
   "A person, practice or office shows up elsewhere only once it is approved. Until then, pages that point to it leave it out.",
+  "Home only picks and orders records, so publishing it is enough. The records it shows still need their own approval.",
+  "An office is entered once. Change its address or phone there and every page follows.",
   "Authors, practices and offices are chosen from existing records. Ask an administrator to add a missing one.",
 ];
 

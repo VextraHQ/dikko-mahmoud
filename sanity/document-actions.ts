@@ -7,6 +7,7 @@ import {
   type DocumentBadgesResolver,
   type DuplicateDocumentActionComponent,
 } from "sanity";
+import { homePageId } from "@/lib/editor/settings";
 import {
   approvalLabels,
   approvalState,
@@ -15,14 +16,11 @@ import {
   withdrawalBlock,
   withoutApproval,
 } from "./approval";
+import { fixedTypes } from "./fixed-documents";
 import { guardedPublish } from "./publish-action";
 
-export const homeDocument = {
-  type: "homeInsightsSelection",
-  id: "homeInsightsSelection",
-};
-
-export const fixedTypes = [homeDocument.type];
+/** Types the Home page can feature. */
+const featuredTypes = ["insight", "person", "practice"];
 
 const fixedDocumentRemovals = ["duplicate", "unpublish", "delete"];
 
@@ -42,7 +40,7 @@ function blockAction(
 }
 
 function useWithdrawalBlock({ id }: DocumentActionProps) {
-  const home = useEditState(homeDocument.id, homeDocument.type);
+  const home = useEditState(homePageId, "homePage");
   return withdrawalBlock(id, home.ready ? [home.draft, home.published] : null);
 }
 
@@ -50,7 +48,7 @@ function usePublishBlock({ draft }: DocumentActionProps) {
   return publishBlock(draft);
 }
 
-function useInsightPublishBlock(props: DocumentActionProps) {
+function useFeaturedPublishBlock(props: DocumentActionProps) {
   const withdrawal = useWithdrawalBlock(props);
   const block = publishBlock(props.draft);
   if (block) return block;
@@ -67,23 +65,26 @@ function pendingDuplicate(original: DuplicateDocumentActionComponent) {
 
 export const documentActions: DocumentActionsResolver = (actions, context) => {
   const { schemaType } = context;
-  if (fixedTypes.includes(schemaType))
-    return actions.filter(
-      ({ action }) => !action || !fixedDocumentRemovals.includes(action),
-    );
-  if (!approvalTypes.includes(schemaType)) return actions;
+  const allowed = fixedTypes.includes(schemaType)
+    ? actions.filter(
+        ({ action }) => !action || !fixedDocumentRemovals.includes(action),
+      )
+    : actions;
+  if (!approvalTypes.includes(schemaType)) return allowed;
 
-  const isInsight = schemaType === "insight";
-  return actions.map((original) => {
+  const canBeFeatured = featuredTypes.includes(schemaType);
+  return allowed.map((original) => {
     switch (original.action) {
       case "publish":
         return guardedPublish(
           original,
-          isInsight ? useInsightPublishBlock : usePublishBlock,
+          canBeFeatured ? useFeaturedPublishBlock : usePublishBlock,
         );
       case "unpublish":
       case "delete":
-        return isInsight ? blockAction(original, useWithdrawalBlock) : original;
+        return canBeFeatured
+          ? blockAction(original, useWithdrawalBlock)
+          : original;
       case "duplicate":
         return pendingDuplicate(original);
       default:

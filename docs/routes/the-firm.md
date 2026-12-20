@@ -429,3 +429,13 @@ portable production assets; the exact Figma links are recorded above.
   (G2).
 - Core values and Working with us have no buttons; the header and the
   closing band carry the enquiry ask (G3).
+
+## Editor model · 20 December 2026
+
+`firmPage` holds six sections: top of page, story, journey, values, working with us
+and presence. Milestones point to a person, so a portrait, name and career
+milestone are reused rather than retyped. The people section and advisory groups
+stay in code until the firm confirms them.
+
+Built locally with fixtures; the page still reads `content/`. Field ownership is in
+[`sanity/README.md`](../../sanity/README.md#local-home-site-settings-and-page-models).

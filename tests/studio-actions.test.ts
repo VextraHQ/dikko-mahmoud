@@ -7,6 +7,7 @@ import type {
   DuplicateActionProps,
 } from "sanity";
 import { approvalTypes, decisionEvidence } from "@/sanity/approval";
+import { fixedTypes } from "@/sanity/fixed-documents";
 
 const home = vi.hoisted(() => ({
   ready: true,
@@ -124,6 +125,19 @@ describe("Studio document actions", () => {
       expect(run(action, withheld)?.disabled).toBeFalsy();
   });
 
+  it("holds featured people and practices to the same rule", () => {
+    for (const [schemaType, field] of [
+      ["person", "people"],
+      ["practice", "practices"],
+    ]) {
+      home.published = { [field]: [{ _ref: "insight-test" }] };
+      expect(run("unpublish", withheld, { schemaType })?.disabled).toBe(true);
+    }
+    expect(
+      run("unpublish", withheld, { schemaType: "office" })?.disabled,
+    ).toBeFalsy();
+  });
+
   it("waits for the Home page before allowing a withdrawal", () => {
     home.ready = false;
     expect(run("publish", withheld)?.disabled).toBe(true);
@@ -146,10 +160,12 @@ describe("Studio document actions", () => {
     }
   });
 
-  it("removes Home's Duplicate, Unpublish and Delete", () => {
-    expect(
-      resolve("homeInsightsSelection").map(({ action }) => action),
-    ).toEqual(["publish", "restore"]);
+  it("removes Duplicate, Unpublish and Delete from every fixed page", () => {
+    for (const type of fixedTypes)
+      expect(resolve(type).map(({ action }) => action)).toEqual([
+        "publish",
+        "restore",
+      ]);
   });
 });
 

@@ -686,3 +686,11 @@ page, CMS, service or submission behaviour is added to the homepage.
   page keeps its filled pill.
   People cards have no arrow circle (PE1). Phones show the preview notice as
   a thin line above the header (G5). Home's own sections are unchanged.
+
+## Editor model · 20 December 2026
+
+`homePage` picks and orders featured articles, people (up to four) and practices.
+No Home copy, image or layout moved, because Home is on visual hold.
+
+Built locally with fixtures; the page still reads `content/`. Field ownership is in
+[`sanity/README.md`](../../sanity/README.md#local-home-site-settings-and-page-models).

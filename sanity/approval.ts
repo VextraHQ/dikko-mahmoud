@@ -2,7 +2,17 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 import type { PublicationStatus } from "@/lib/publication";
 
-export const approvalTypes = ["insight", "person", "practice", "office"];
+export const approvalTypes = [
+  "insight",
+  "person",
+  "practice",
+  "office",
+  "faq",
+  "siteSettings",
+  "firmPage",
+  "smePage",
+  "legalDocument",
+];
 
 /** Studio roles that may set Firm publication approval. */
 const approverRoles = ["administrator", "approver"];
@@ -128,18 +138,22 @@ export function publishBlock(document?: ApprovalDocument | null) {
   return null;
 }
 
+const homeFeatures = ["articles", "people", "practices"];
+
 type HomeSelection = { [field: string]: unknown } | null;
 
-/** Why an article can't be withdrawn yet. Null versions: still loading. */
+/** Why a record can't be withdrawn yet. Null versions: still loading. */
 export function withdrawalBlock(
-  articleId: string,
+  recordId: string,
   homeVersions: HomeSelection[] | null,
 ) {
   if (!homeVersions) return "Checking whether the Home page features this.";
-  const isFeatured = homeVersions.some((home) => {
-    const articles = home?.articles as { _ref?: string }[] | undefined;
-    return articles?.some((article) => article._ref === articleId);
-  });
+  const isFeatured = homeVersions.some((home) =>
+    homeFeatures.some((field) => {
+      const features = home?.[field] as { _ref?: string }[] | undefined;
+      return features?.some((feature) => feature._ref === recordId);
+    }),
+  );
   return isFeatured
     ? "Featured on the Home page. Remove it there and publish the Home page first."
     : null;

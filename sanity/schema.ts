@@ -1,9 +1,13 @@
 import { insightsSchemaTypes } from "./insights-schema";
-import { peopleSchemaTypes } from "./people-schema";
+import { pagesSchemaTypes } from "./pages-schema";
+import { personDocument } from "./people-schema";
 import { practiceDocument } from "./practices-schema";
+import { settingsSchemaTypes } from "./settings-schema";
 
 export const schemaTypes = [
   ...insightsSchemaTypes,
-  ...peopleSchemaTypes,
+  personDocument,
   practiceDocument,
+  ...settingsSchemaTypes,
+  ...pagesSchemaTypes,
 ];
