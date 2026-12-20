@@ -43,18 +43,35 @@ key. The first arrival time is kept, so a retry is the same email.
 
 ## The two emails
 
-| Email        | To         | Subject                                              | Contains                                                                  |
-| ------------ | ---------- | ---------------------------------------------------- | ------------------------------------------------------------------------- |
-| Notification | The firm   | Reason, then the area of law or topic, then the name | Every field the sender filled in, and when it arrived (Nigerian time)     |
-| Receipt      | The sender | "We received your enquiry"                           | Acknowledgement, the confidentiality reminder and the relationship notice |
+| Email        | To         | Subject                                              | Contains                                                                          |
+| ------------ | ---------- | ---------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Notification | The firm   | Reason, then the area of law or topic, then the name | "New enquiry", then the reason, the sender, the message and their contact details |
+| Receipt      | The sender | "We received your enquiry"                           | Acknowledgement, the confidentiality reminder and the relationship notice         |
 
 - The receipt repeats nothing the visitor typed, not even their name. A
   mistyped address never receives someone's enquiry, and nobody can use the
   form to send their own words to a stranger.
 - The receipt promises no reply, review or next step. All of its wording is a
   draft for the firm to approve.
+- Both share one letterhead (`email-shell.tsx`): a navy masthead with the
+  white logo, a Georgia serif heading with a short navy rule, hairline
+  dividers and a signature naming the firm in text. Body text is Arial. The
+  site's Newsreader and Manrope are web fonts, which many mail apps block.
+- The notification's heading is always "New enquiry", with the arrival time
+  (Nigerian time) and the reply note beneath it. Then come what it is about
+  (with the area of law or topic), who sent it (with their organisation), the
+  message, and last the email and phone rows.
+- The receipt follows the Contact page's confirmation: a green "Enquiry
+  received" line with a tick, a serif heading, then the existing
+  acknowledgement, confidentiality and relationship wording, unchanged.
 - Emails load no web fonts or trackers, only the logo. With images off, the
-  firm's name shows in its place.
+  logo's alt text, the signature (and, in the receipt, the first sentence)
+  still name the firm.
+- Dark mode: the emails declare themselves light, so Apple Mail and iOS Mail
+  show them as designed. Apps that darken every email (Gmail's apps, Outlook)
+  leave the masthead alone because its colour is also a background image, so
+  the white logo stays readable. This was checked with a simulation, not in
+  those apps.
 
 ## Where the code lives
 

@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { EnquiryNotification } from "@/components/email/enquiry-notification";
 import { EnquiryReceipt } from "@/components/email/enquiry-receipt";
 import { enquiryReasons } from "@/content/contact-page";
-import { receiptEmail } from "@/content/enquiry-emails";
-import { enquiryDetails, enquirySubject } from "@/lib/email/enquiry-details";
+import { notificationEmail, receiptEmail } from "@/content/enquiry-emails";
+import { enquiryOverview, enquirySubject } from "@/lib/email/enquiry-details";
 import { renderEmail } from "@/lib/email/render";
 import { enquirySchema, type Enquiry } from "@/lib/enquiry";
 import {
@@ -23,8 +23,8 @@ const notification = (enquiry: Enquiry) =>
     }),
   );
 
-const labels = (enquiry: Enquiry) =>
-  enquiryDetails(enquiry, sampleReceivedAt).map((detail) => detail.label);
+const overview = (enquiry: Enquiry) =>
+  enquiryOverview(enquiry, sampleReceivedAt);
 
 describe("enquiry subject", () => {
   it("gives the reason, then the area of law or topic, then the name", () => {
@@ -46,41 +46,35 @@ describe("enquiry subject", () => {
   });
 });
 
-describe("enquiry details", () => {
-  it("lists every field the sender filled in", () => {
-    expect(labels(fullEnquiry)).toEqual([
-      "About",
-      "Area of law",
-      "Name",
-      "Email",
-      "Phone",
-      "Organisation",
-      "Received",
-    ]);
+describe("enquiry overview", () => {
+  it("says what it is about, then who sent it, then how to reach them", () => {
+    expect(overview(fullEnquiry)).toEqual({
+      about: "A legal matter",
+      detail: "Area of law: Energy, Oil & Gas",
+      name: "Test Sender",
+      organisation: "Sample Organisation",
+      contact: [
+        {
+          label: "Email",
+          value: "sender@example.com",
+          href: "mailto:sender@example.com",
+        },
+        { label: "Phone", value: "+234 000 000 0000" },
+      ],
+      received: "20 December 2026 at 10:30 (Nigerian time)",
+    });
   });
 
   it("leaves out blank fields but says when no area of law was chosen", () => {
-    expect(labels(shortEnquiry)).toEqual([
-      "About",
-      "Area of law",
-      "Name",
-      "Email",
-      "Received",
-    ]);
-    expect(enquiryDetails(shortEnquiry, sampleReceivedAt)[1].value).toBe(
-      "Left to the team",
-    );
+    const short = overview(shortEnquiry);
+    expect(short.detail).toBe("Area of law: Left to the team");
+    expect(short.organisation).toBe("");
+    expect(short.contact.map((item) => item.label)).toEqual(["Email"]);
   });
 
   it("shows a topic instead of an area of law for other questions", () => {
-    expect(labels(topicEnquiry)).toContain("Topic");
-    expect(labels(topicEnquiry)).not.toContain("Area of law");
-  });
-
-  it("gives the arrival time in Nigeria", () => {
-    expect(enquiryDetails(shortEnquiry, sampleReceivedAt).at(-1)?.value).toBe(
-      "20 December 2026 at 10:30 (Nigerian time)",
-    );
+    expect(overview(topicEnquiry).detail).toBe("Topic: A document request");
+    expect(overview({ ...topicEnquiry, reason: "media" }).detail).toBe("");
   });
 });
 
@@ -94,6 +88,15 @@ describe("firm notification", () => {
     ]) {
       expect(enquirySchema.safeParse(enquiry).success).toBe(true);
     }
+  });
+
+  it("has a fixed heading and puts the message before contact details", async () => {
+    const { text } = await notification(fullEnquiry);
+    expect(text).toContain(notificationEmail.heading.toUpperCase());
+    const order = ["A legal matter", "Test Sender", "It has a second", "+234"];
+    const positions = order.map((value) => text.indexOf(value));
+    expect(positions.every((position) => position >= 0)).toBe(true);
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
   });
 
   it("carries the same details in HTML and plain text", async () => {
@@ -148,8 +151,9 @@ describe("visitor receipt", () => {
     }
   });
 
-  it("names the firm when images are off", async () => {
-    const { html } = await renderEmail(createElement(EnquiryReceipt));
+  it("names the firm in text, so it is clear with images off", async () => {
+    const { html, text } = await renderEmail(createElement(EnquiryReceipt));
     expect(html).toContain('alt="Dikko &amp; Mahmoud"');
+    expect(text).toContain("Dikko & Mahmoud\n\nSolicitors and Advocates");
   });
 });

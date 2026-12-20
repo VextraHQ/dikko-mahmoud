@@ -29,27 +29,28 @@ function formatReceivedAt(receivedAt: Date) {
   return `${text} (Nigerian time)`;
 }
 
-/** Every field the sender filled in, in form order. Blank ones are left out. */
-export function enquiryDetails(
-  enquiry: Enquiry,
-  receivedAt: Date,
-): EnquiryDetail[] {
+/**
+ * The notification in reading order: what the enquiry is about, who sent it,
+ * then how to reach them. Blank optional fields are left out.
+ */
+export function enquiryOverview(enquiry: Enquiry, receivedAt: Date) {
   const { reason, practice, topic, name, email, phone, organisation } = enquiry;
-  const details: EnquiryDetail[] = [
-    { label: copy.about, value: reasonCopy(reason).label },
-    {
-      label: copy.practice,
-      value:
-        reason === "legal"
-          ? (practiceTitle(practice) ?? copy.practiceNone)
-          : "",
-    },
-    { label: copy.topic, value: topic },
-    { label: copy.name, value: name },
+  const detail =
+    reason === "legal"
+      ? `${copy.practice}: ${practiceTitle(practice) ?? copy.practiceNone}`
+      : reason === "other"
+        ? `${copy.topic}: ${topic}`
+        : "";
+  const contact: EnquiryDetail[] = [
     { label: copy.email, value: email, href: `mailto:${email}` },
     { label: copy.phone, value: phone },
-    { label: copy.organisation, value: organisation },
-    { label: copy.received, value: formatReceivedAt(receivedAt) },
   ];
-  return details.filter((detail) => detail.value);
+  return {
+    about: reasonCopy(reason).label,
+    detail,
+    name,
+    organisation,
+    contact: contact.filter((item) => item.value),
+    received: formatReceivedAt(receivedAt),
+  };
 }

@@ -6,31 +6,32 @@ import { firmBrand } from "@/content/firm";
 // approves it. Spec: docs/integrations/email.md.
 
 export const emailBrand = {
-  logoAlt: firmBrand.name,
+  name: firmBrand.name,
   descriptor: firmBrand.descriptor,
   address: contact.email,
 };
 
 export const notificationEmail = {
-  eyebrow: "Website enquiry",
-  heading: (name: string) => `New enquiry from ${name}`,
+  label: "Website enquiry",
+  heading: "New enquiry",
+  preview: (name: string) => `New enquiry from ${name}`,
+  received: (time: string) => `Received ${time}`,
   replyNote: "Reply to this email to answer the sender directly.",
   about: "About",
   practice: "Area of law",
   practiceNone: "Left to the team",
   topic: "Topic",
-  name: "Name",
+  from: "From",
+  message: "Message",
+  contact: "Contact details",
   email: "Email",
   phone: "Phone",
-  organisation: "Organisation",
-  received: "Received",
-  message: "Message",
   footer: "Sent by the contact form on the firm’s website.",
 };
 
 export const receiptEmail = {
   subject: "We received your enquiry",
-  eyebrow: "Enquiry received",
+  status: "Enquiry received",
   heading: "Thank you for contacting us.",
   text: `This is an automatic message to confirm that ${firmBrand.name} received your enquiry.`,
   confidentiality:
