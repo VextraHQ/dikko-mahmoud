@@ -16,9 +16,10 @@ export type OutgoingEmail = EmailBody & {
 
 export type EnquiryServices = GuardServices & {
   /**
-   * Resolves once the provider accepts the email and rejects if it does not.
-   * The provider sends at most one email per key, including when two
-   * attempts with the same key arrive at once.
+   * Resolves once the provider accepts the email. Throws `DeliveryRejected`
+   * only when the provider answered that it will not send it; any other error
+   * leaves the outcome unknown. The provider sends at most one email per key,
+   * including when two attempts with the same key arrive at once.
    */
   deliver: (email: OutgoingEmail, key: string) => Promise<void>;
   /** When this submission first arrived: `now`, or the time kept from a retry. */
@@ -57,20 +58,30 @@ export function enquiryKey(submissionId: string, enquiry: Enquiry) {
   return `${submissionId}-${version}`;
 }
 
-class Rejected extends Error {}
+/** The provider answered, and it will not send this email. */
+export class DeliveryRejected extends Error {}
 
-/** A provider refusal is certain; silence is not, as the email may still go. */
-async function attempt(work: Promise<void>) {
+/**
+ * Prepares one email, then hands it to the provider. A problem while
+ * preparing is certain: nothing was sent. After that only the provider's own
+ * refusal is certain; silence or a lost connection is not, as the email may
+ * still go.
+ */
+async function attempt(
+  prepare: () => Promise<OutgoingEmail>,
+  deliver: (email: OutgoingEmail) => Promise<void>,
+) {
+  let email: OutgoingEmail;
   try {
-    await withTimeout(
-      work.catch((error: unknown) => {
-        throw new Rejected(String(error));
-      }),
-      deliveryTimeoutMs,
-    );
+    email = await withTimeout(prepare(), deliveryTimeoutMs);
+  } catch {
+    return "rejected";
+  }
+  try {
+    await withTimeout(deliver(email), deliveryTimeoutMs);
     return "sent";
   } catch (error) {
-    return error instanceof Rejected ? "rejected" : "uncertain";
+    return error instanceof DeliveryRejected ? "rejected" : "uncertain";
   }
 }
 
@@ -104,33 +115,33 @@ export async function sendEnquiry({
 
   const id = enquiryKey(submission.data, enquiry);
 
-  async function notifyFirm() {
+  async function notification() {
     const receivedAt = await services.firstReceivedAt(id, new Date());
-    const body = await templates.notification(enquiry, receivedAt);
-    await services.deliver(
-      {
-        to: firmEmail,
-        replyTo: enquiry.email,
-        subject: enquirySubject(enquiry),
-        ...body,
-      },
-      `notification-${id}`,
-    );
+    return {
+      to: firmEmail,
+      replyTo: enquiry.email,
+      subject: enquirySubject(enquiry),
+      ...(await templates.notification(enquiry, receivedAt)),
+    };
   }
 
-  async function sendReceipt() {
-    const body = await templates.receipt();
-    await services.deliver(
-      { to: enquiry.email, subject: receiptEmail.subject, ...body },
-      `receipt-${id}`,
-    );
+  async function receiptMessage() {
+    return {
+      to: enquiry.email,
+      subject: receiptEmail.subject,
+      ...(await templates.receipt()),
+    };
   }
 
-  const notified = await attempt(notifyFirm());
+  const notified = await attempt(notification, (email) =>
+    services.deliver(email, `notification-${id}`),
+  );
   if (notified === "rejected") return { status: "not-delivered", id };
   if (notified === "uncertain") return { status: "uncertain", id };
 
-  const receipt = await attempt(sendReceipt());
+  const receipt = await attempt(receiptMessage, (email) =>
+    services.deliver(email, `receipt-${id}`),
+  );
   return {
     status: "received",
     id,

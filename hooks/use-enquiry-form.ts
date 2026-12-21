@@ -8,7 +8,9 @@ import { enquiryForm as copy } from "@/content/contact-page";
 import {
   emptyEnquiry,
   enquirySchema,
+  failureAfter,
   type Enquiry,
+  type EnquiryFailure,
   type EnquiryResult,
   type EnquiryValues,
 } from "@/lib/enquiry";
@@ -47,7 +49,7 @@ export function useEnquiryForm({
     mode: "onTouched",
     shouldFocusError: false,
   });
-  const [failed, setFailed] = useState<"failed" | "uncertain" | null>(null);
+  const [failed, setFailed] = useState<EnquiryFailure | null>(null);
   // One ID per submission, ready before the first click so a double click
   // shares it. Kept for every retry, replaced once received or started again.
   const [submissionId, setSubmissionId] = useState(() => crypto.randomUUID());
@@ -62,11 +64,12 @@ export function useEnquiryForm({
 
   const onSubmit = form.handleSubmit(
     async (values) => {
-      setFailed(null);
       try {
         const result = await submit(values, submissionId);
-        if (result.status === "uncertain") return setFailed("uncertain");
-        if (result.status !== "received") return setFailed("failed");
+        const { status } = result;
+        if (status !== "received")
+          return setFailed((previous) => failureAfter(previous, status));
+        setFailed(null);
         setSubmissionId(crypto.randomUUID());
         setSent(values);
         toast.success(copy.received.toast);
@@ -97,10 +100,12 @@ export function useEnquiryForm({
     setSubmissionId(crypto.randomUUID());
   }
 
+  const sending = form.formState.isSubmitting;
+
   return {
     form,
-    sending: form.formState.isSubmitting,
-    failed,
+    sending,
+    failed: sending ? null : failed,
     sent,
     confirmationRef,
     onSubmit,

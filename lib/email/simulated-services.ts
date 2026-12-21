@@ -1,4 +1,8 @@
-import type { EnquiryServices, OutgoingEmail } from "@/lib/email/send-enquiry";
+import {
+  DeliveryRejected,
+  type EnquiryServices,
+  type OutgoingEmail,
+} from "@/lib/email/send-enquiry";
 
 // Stand-ins for Resend, Turnstile and Upstash. Nothing leaves the server and
 // nothing is written down: state lives in memory until the server restarts.
@@ -24,10 +28,10 @@ export function simulatedServices({
   async function send(email: OutgoingEmail, key: string) {
     await Promise.resolve();
     if (email.replyTo === simulatedProblems.rejected) {
-      throw new Error("Simulated rejection");
+      throw new DeliveryRejected("Simulated rejection");
     }
     if (email.to === simulatedProblems.receiptRejected) {
-      throw new Error("Simulated receipt rejection");
+      throw new DeliveryRejected("Simulated receipt rejection");
     }
     accepted.add(key);
     onAccept?.(email);

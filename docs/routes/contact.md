@@ -116,7 +116,8 @@ the preselection follows once the page has loaded.
   firm's email. When the provider refused, it says "We couldn't send your
   enquiry." When the answer never came, it says "We couldn't confirm your
   enquiry was sent", because it may have arrived; trying again reuses the
-  submission ID, so it cannot send a second copy.
+  submission ID, so it cannot send a second copy. Once an attempt is
+  unconfirmed, later failures keep that message until the enquiry is received.
 
 ### Preview submission
 

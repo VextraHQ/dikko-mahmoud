@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { submitEnquiry } from "@/app/(site)/contact/actions";
 import { visitorAddress } from "@/lib/email/guard";
 import {
+  DeliveryRejected,
   deliveryTimeoutMs,
   enquiryKey,
   sendEnquiry,
@@ -13,6 +14,7 @@ import {
   simulatedProblems,
   simulatedServices,
 } from "@/lib/email/simulated-services";
+import { failureAfter, type EnquiryResult } from "@/lib/enquiry";
 import { fullEnquiry } from "./fixtures/enquiries";
 
 vi.mock("next/headers", () => ({
@@ -55,6 +57,12 @@ function setup(overrides: Partial<EnquiryServices> = {}) {
 }
 
 const from = (email: string) => ({ ...fullEnquiry, email });
+
+/** The status of an attempt that was not received. */
+function statusOf(result: EnquiryResult) {
+  if (result.status === "received") throw new Error("Unexpectedly received");
+  return result.status;
+}
 
 const never = () => new Promise<never>(() => {});
 
@@ -228,11 +236,29 @@ describe("delivery problems", () => {
         keys.push(key);
         await deliver(email, key);
       })
-      .mockRejectedValueOnce(new Error("offline"));
+      .mockRejectedValueOnce(new DeliveryRejected("try later"));
     const { send } = setup({ deliver: flaky });
     await expect(send()).resolves.toMatchObject({ status: "not-delivered" });
     await expect(send()).resolves.toMatchObject({ status: "received" });
     expect(keys).toHaveLength(2);
+  });
+
+  it("reports a lost connection as uncertain, not as a rejection", async () => {
+    const { send, sent } = setup({
+      deliver: () => Promise.reject(new Error("ECONNRESET")),
+    });
+    await expect(send()).resolves.toMatchObject({ status: "uncertain" });
+    expect(sent).toEqual([]);
+  });
+
+  it("knows nothing was sent when the email could not be prepared", async () => {
+    const deliver = vi.fn<EnquiryServices["deliver"]>();
+    const { send } = setup({
+      deliver,
+      firstReceivedAt: () => Promise.reject(new Error("offline")),
+    });
+    await expect(send()).resolves.toMatchObject({ status: "not-delivered" });
+    expect(deliver).not.toHaveBeenCalled();
   });
 
   it("reports a timeout as uncertain, and a retry sends nothing twice", async () => {
@@ -289,6 +315,16 @@ describe("delivery problems", () => {
   });
 });
 
+describe("what the visitor is told after a retry", () => {
+  it("stays uncertain once an attempt may have arrived", () => {
+    expect(failureAfter(null, "failed")).toBe("failed");
+    expect(failureAfter("failed", "failed")).toBe("failed");
+    expect(failureAfter("failed", "uncertain")).toBe("uncertain");
+    expect(failureAfter("uncertain", "failed")).toBe("uncertain");
+    expect(failureAfter("uncertain", "invalid")).toBe("uncertain");
+  });
+});
+
 describe("visitor address", () => {
   it("reads the platform's headers, first visitor first", () => {
     const address = (headers: HeadersInit) =>
@@ -326,6 +362,34 @@ describe("the Contact action", () => {
       status: "received",
       preview: true,
     });
+  });
+
+  it("keeps an unconfirmed enquiry uncertain through a rate-limited retry", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.resetModules();
+    const { submitEnquiry: submit } =
+      await import("@/app/(site)/contact/actions");
+    const slow = from(simulatedProblems.slow);
+
+    const first = submit(slow, submission);
+    let answered = false;
+    void first.finally(() => (answered = true));
+    while (!answered) {
+      await vi.advanceTimersByTimeAsync(deliveryTimeoutMs);
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+    const failure = failureAfter(null, statusOf(await first));
+    expect(failure).toBe("uncertain");
+
+    for (let n = 1; n < rateLimit.max; n++) {
+      await submit(fullEnquiry, crypto.randomUUID());
+    }
+    const retry = await submit(slow, submission);
+    expect(retry).toEqual({ status: "failed" });
+    expect(warn).toHaveBeenLastCalledWith("Enquiry refused: rate-limited");
+    expect(failureAfter(failure, statusOf(retry))).toBe("uncertain");
   });
 
   it("logs a problem without the visitor's details", async () => {

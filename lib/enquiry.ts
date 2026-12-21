@@ -115,6 +115,22 @@ export function practiceFromQuery(value: string | string[] | undefined) {
   return slug && practiceSlugs.includes(slug) ? slug : "";
 }
 
+export type EnquiryFailure = "failed" | "uncertain";
+
+/**
+ * What to tell the visitor after an attempt that was not received. Once one
+ * attempt may have arrived, a later refusal can't show that it didn't, so the
+ * submission stays uncertain until it is confirmed.
+ */
+export function failureAfter(
+  previous: EnquiryFailure | null,
+  status: Exclude<EnquiryResult["status"], "received">,
+): EnquiryFailure {
+  return previous === "uncertain" || status === "uncertain"
+    ? "uncertain"
+    : "failed";
+}
+
 export type EnquiryResult =
   | { status: "received"; preview: true }
   | { status: "invalid" }
