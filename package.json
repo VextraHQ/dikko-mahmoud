@@ -18,6 +18,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "knip": "knip",
+    "email:dev": "ln -sfn ../../../public/brand components/email/previews/static && email dev --dir components/email/previews --port 3030",
     "log:archive": "node scripts/archive-log.mjs",
     "prepare": "git config core.hooksPath .githooks || true"
   },
@@ -45,6 +46,7 @@
     "next-sanity": "13.5.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-email": "^6.11.21",
     "react-hook-form": "^7.91.0",
     "react-icons": "^5.7.0",
     "sanity": "6.28.2",
@@ -54,6 +56,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@react-email/ui": "^6.11.21",
     "@tailwindcss/postcss": "^4",
     "@tailwindcss/typography": "^0.5.20",
     "@types/node": "^22.20.8",

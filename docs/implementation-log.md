@@ -446,6 +446,37 @@ Append-only factual history for the current month. Older entries are in
 - Not checked: the forms in a signed-in Studio and the hosted API (phase 4).
   Client consent and the firm's confirmation of the fields are open.
 
+## 2026-12-20 — Enquiry emails and simulated delivery
+
+- Built the local enquiry workflow on `feat/enquiry-local`, branched from
+  `main`. One branded shell holds the firm notification and the visitor
+  receipt; HTML and plain text come from the same templates.
+  `pnpm email:dev` opens seven previews. iProduce's structure was followed;
+  its `@react-email/components` package is no longer supported, so this uses
+  `react-email` 6 with `@react-email/ui` for the preview server.
+- The Contact action now runs spam check, rate limit, notification, then
+  receipt, through in-memory stand-ins for Resend, Turnstile and Upstash. The
+  form, its design, its three results and the "Preview only" confirmation are
+  unchanged. Design notes and the live-provider checks are in
+  `docs/integrations/email.md`.
+- The receipt is minimal: it repeats nothing the visitor typed and promises no
+  reply or next step. All email wording is a draft for the firm.
+- Files: `content/enquiry-emails.ts`, `components/email/`, `lib/email/`,
+  `lib/with-timeout.ts`, the Contact action, `tests/enquiry-emails.test.ts`,
+  `tests/enquiry-delivery.test.ts` and `tests/fixtures/enquiries.ts`. The email
+  modules that run on the server joined ESLint's server-only list.
+- Checks: `pnpm format:check`, `lint`, `typecheck`, `test` (253 tests), `build`,
+  `knip` and `git diff --check` passed. Knip first listed `formatReceivedAt`, a
+  new function nothing else used; it is no longer exported.
+- Browser, local only: previews at 320, 390 and 620px with no sideways
+  overflow, long text, missing optional fields, images off and simulated dark
+  mode. On the Contact form: empty fields, rejection and retry, an 8-second
+  timeout then a successful retry, a failed receipt, spam refusal and the
+  rate limit, with entries kept after every failure.
+- Not verified: real delivery, real mail apps, live spam or rate-limit
+  services, and client approval of the wording. Open: Codex's review, Hassan's
+  approval of the previews, and the decisions in `docs/integrations/email.md`.
+
 ## 2026-12-21 — CMS reference safety, listing rules and practice FAQs
 
 Codex's review of batches 8.1–8.3, pass C. Local and fixture-only; no Sanity
@@ -549,3 +580,223 @@ Codex's final CMS correction. Local and fixture-only.
   and `git diff --check` passed. Built browser files hold no draft biography or
   pending matter text. Codex's cases failed before the fix and pass now.
 - **Not verified:** a signed-in Studio and a real Sanity preview.
+
+## 2026-12-21 — Enquiry email design and submission IDs
+
+Codex's review of the enquiry branch, passes A and B. Local work only; nothing
+was sent and no provider is connected.
+
+- **Email design (A):** both emails share a new letterhead
+  (`components/email/email-shell.tsx`): navy masthead with the white logo and
+  a "Website enquiry" label, Georgia serif heading with a short navy rule,
+  hairline dividers and a signature naming the firm in text. The notification
+  has a fixed "New enquiry" heading with the arrival time and reply note
+  beneath, then the reason (with area of law or topic), the sender (with
+  organisation), the message in a navy-ruled block, and the email and phone
+  rows last (`enquiryOverview` in `lib/email/enquiry-details.ts`). The receipt
+  follows the Contact confirmation: green "Enquiry received" line with a tick,
+  serif heading, and the existing acknowledgement, confidentiality and
+  relationship wording, unchanged. The masthead colour is also a background
+  image so apps that darken emails keep the logo readable.
+- **Submission IDs (B):** the form creates a `crypto.randomUUID()` per
+  submission (`hooks/use-enquiry-form.ts`), keeps it for retries and double
+  clicks, and replaces it after a confirmation or "Send another enquiry". The
+  Server Action refuses a missing or malformed ID. Email keys are the ID plus a
+  short fingerprint of the details (`enquiryKey`), replacing the permanent
+  content hash. The simulated provider shares one send between simultaneous
+  attempts with the same key.
+- **Uncertain delivery (B):** a provider refusal still returns `failed`
+  ("We couldn't send your enquiry"). No answer within 8 seconds, or a lost
+  connection, now returns `uncertain` ("We couldn't confirm your enquiry was
+  sent", saying that trying again will not send a second copy). Both keep the
+  entries. New wording in `content/contact-page.ts` is a draft for the firm.
+- Files: `components/email/*`, `content/enquiry-emails.ts`,
+  `content/contact-page.ts`, `lib/email/enquiry-details.ts`,
+  `lib/email/send-enquiry.ts`, `lib/email/simulated-services.ts`,
+  `lib/enquiry.ts`, `hooks/use-enquiry-form.ts`,
+  `components/contact/enquiry-form.tsx`, `enquiry-arrival.tsx`,
+  `app/(site)/contact/actions.ts`, tests, `docs/integrations/email.md`,
+  `docs/routes/contact.md`, `docs/handover-checklist.md`.
+- **Local verification:** `pnpm format:check`, `pnpm lint`, `pnpm typecheck`,
+  `pnpm test` (256 tests), `pnpm knip`, `pnpm build` and `git diff --check`
+  passed. New tests cover a retried submission, three simultaneous attempts,
+  an identical deliberate new submission, changed details after a failure,
+  malformed submission IDs, uncertain timeouts and the notification's reading
+  order. Both emails were rendered before and after at desktop, 390 and 320px,
+  with the longest allowed text, required fields only, images off, simulated
+  dark mode (full colour inversion, masthead left alone) and plain text. In the
+  browser at `localhost:3002/contact`: a slow provider showed "couldn't
+  confirm", the retry reused the same ID and was received, an identical new
+  submission got a new ID, and a refusal showed "couldn't send" with every
+  entry kept. knip flagged `submissionIdSchema` and `EnquiryDetail` as unused
+  exports after the refactor; both are now module-private.
+- **Not verified:** real mail apps (Gmail, Outlook, Apple Mail) and their real
+  dark modes, live Resend idempotency, Turnstile, Upstash and delivery.
+- **Remaining gates:** Codex's re-review, Hassan's approval of both emails and
+  the new failure wording, the firm's approval of all wording, and the live
+  provider stage.
+
+## 2026-12-21 — Enquiry emails: second design pass
+
+Hassan asked for a stronger design after reviewing the first pass. Local only;
+nothing is sent.
+
+- **Shared layout:** the logo, label and title now sit together in one navy
+  opening, like the site's page headers, and the email closes on the footer's
+  deep navy. The short navy rule and most hairlines are gone. Phones show the
+  email edge to edge.
+- **Notification:** reason and sender side by side, the message in larger text
+  without the side rule, and a pale-blue panel with the contact details and a
+  new "Reply by email" button (`replyLink` in `lib/email/enquiry-details.ts`).
+- **Receipt:** the acknowledgement leads in serif, and the confidentiality and
+  relationship notes share one panel. Wording is unchanged; the firm's name no
+  longer splits across lines.
+- **Dark-mode correction:** the first pass put a pale label on the protected
+  masthead, where an app that swaps text colours would make it dark on navy.
+  Only the logo sits on the protected band now.
+- Files: `components/email/{email-shell,enquiry-notification,enquiry-receipt}.tsx`,
+  `content/enquiry-emails.ts`, `lib/email/enquiry-details.ts`,
+  `tests/enquiry-emails.test.ts`, `docs/integrations/email.md`.
+- **Local verification:** `pnpm format:check`, `pnpm lint`, `pnpm typecheck`,
+  `pnpm test` (259 tests), `pnpm knip`, `pnpm build` and `git diff --check`
+  passed. Rendered at 640, 390 and 320px with the longest allowed text,
+  required fields only, images off, simulated dark mode (full colour swap,
+  logo band left alone) and plain text.
+- **Not verified:** real mail apps and their dark modes, and how the reply
+  button behaves in them.
+- **Remaining gates:** Codex's re-review, Hassan's approval of both emails and
+  the firm's approval of all wording.
+
+## 2026-12-21 — Two email designs and lasting uncertainty
+
+Codex's re-review found one enquiry correction. Hassan asked for a centred
+header, a better footer and separate designs for staff and visitors. Local
+only; nothing is sent.
+
+- **Uncertain outcomes:** an enquiry that may have arrived no longer turns into
+  "couldn't send" when a retry is rate-limited or refused. `failureAfter`
+  (`lib/enquiry.ts`) keeps it uncertain until it is received. Only
+  `DeliveryRejected` or a problem before sending counts as a certain failure;
+  a lost connection, which used to count as a rejection, is now uncertain.
+- **Receipt:** centred logo and title, the notes without a panel, and a white
+  foot with the offices, email and Privacy Policy in place of the dark band.
+  Wording above the foot is unchanged. The office list and links are new.
+- **Notification:** a plain work item with no logo or images. The reply button
+  moved to the top. The "images off" preview went, as there are none to block.
+- Law-firm footers looked at for reference: Slaughter and May and Aluko &
+  Oyebode, both office directories with legal links beneath.
+- Files: `lib/enquiry.ts`, `lib/email/send-enquiry.ts`,
+  `lib/email/simulated-services.ts`, `hooks/use-enquiry-form.ts`,
+  `components/email/*`, `content/enquiry-emails.ts`, both enquiry tests,
+  `docs/integrations/email.md`, `docs/routes/contact.md`,
+  `docs/handover-checklist.md`.
+- **Local verification:** `pnpm format:check`, `pnpm lint`, `pnpm typecheck`,
+  `pnpm test` (265 tests), `pnpm knip`, `pnpm build` and `git diff --check`
+  passed. New tests cover a lost connection, a failure before sending, and an
+  accepted enquiry whose confirmation times out followed by a rate-limited
+  retry, through the real Contact action. The same sequence was run in the form
+  at `localhost:3002/contact`: the retry was refused as rate-limited and the
+  form still said "We couldn't confirm", with the entries kept. Both emails
+  were rendered at 640, 390 and 320px with long text, required fields only,
+  images off (receipt), simulated dark mode and plain text.
+- **Not verified:** real mail apps and their dark modes, and live providers.
+- **Remaining gates:** Codex's re-review, Hassan's approval of both designs,
+  and the firm's approval of the wording and office details. The combined
+  integration branch waits for that review.
+
+## 2026-12-21 — Internal enquiry email: case-file design
+
+Hassan found the plain notification too simple. Local only; nothing is sent.
+
+- The notification is now laid out like the cover of a case file: navy title
+  block with a date panel, a pale-blue band with the reason, sender and reply
+  button, and the message in serif. Still no images. Content and reading order
+  are unchanged; `enquiryOverview` now returns the date and time separately.
+- The visitor's receipt is unchanged. Lighter versions of its office list were
+  drawn for discussion only; Hassan's choice is open.
+- Files: `components/email/enquiry-notification.tsx`,
+  `content/enquiry-emails.ts`, `lib/email/enquiry-details.ts`,
+  `tests/enquiry-emails.test.ts`, `docs/integrations/email.md`.
+- **Local verification:** `pnpm format:check`, `pnpm lint`, `pnpm typecheck`,
+  `pnpm test` (265 tests), `pnpm knip`, `pnpm build` and `git diff --check`
+  passed. Rendered at 640, 390 and 320px with long text, required fields only,
+  "Something else", simulated dark mode and plain text.
+- **Not verified:** real mail apps and their dark modes.
+
+## 2026-12-21 — Enquiry emails: compact offices, no header date
+
+Hassan chose one line per office for the receipt, which keeps every address and
+shortens the footer on phones, and questioned the date in the internal header.
+
+- The receipt lists each office on its own line, with Lagos marked as the
+  liaison office. No address was shortened.
+- The notification's date panel is gone. The arrival time moved to the small
+  print, and the reply button took its place in the title block.
+- Files: `components/email/enquiry-receipt.tsx`, `enquiry-notification.tsx`,
+  `content/enquiry-emails.ts`, `lib/email/enquiry-details.ts`,
+  `tests/enquiry-emails.test.ts`, `docs/integrations/email.md`.
+- **Local verification:** `pnpm format:check`, `pnpm lint`, `pnpm typecheck`,
+  `pnpm test` (266 tests), `pnpm knip`, `pnpm build` and `git diff --check`
+  passed. Both emails rendered at 640, 390 and 320px, with long text, required
+  fields only and simulated dark mode.
+- **Not verified:** real mail apps and their dark modes.
+- **Remaining gates:** Codex's re-review and the firm's approval of the wording
+  and office details.
+
+## 2026-12-21 — Internal enquiry email: reply button at the end
+
+- Hassan did not want the reply button in the header. It now follows the
+  message and contact details, and the title block holds only the title.
+- Files: `components/email/enquiry-notification.tsx`,
+  `docs/integrations/email.md`.
+- **Local verification:** `pnpm format:check`, `pnpm lint`, `pnpm typecheck`,
+  `pnpm test` (266 tests), `pnpm knip`, `pnpm build` and `git diff --check`
+  passed. Rendered at 640 and 390px, with required
+  fields only and simulated dark mode.
+
+## 2026-12-21 — Internal enquiry email: footer
+
+- Hassan asked for an internal footer, using iProduce Africa's internal emails
+  as the reference. The notification now ends with a pale band: firm name,
+  website and an internal-use note. The note's wording is a draft for the firm.
+- The arrival time no longer says "(Nigerian time)"; it is still Lagos time.
+- Files: `components/email/enquiry-notification.tsx`,
+  `content/enquiry-emails.ts`, `lib/email/enquiry-details.ts`,
+  `tests/enquiry-emails.test.ts`, `docs/integrations/email.md`.
+- **Local verification:** `pnpm format:check`, `pnpm lint`, `pnpm typecheck`,
+  `pnpm test` (266 tests), `pnpm knip`, `pnpm build` and `git diff --check`
+  passed. Rendered at 640 and 390px, with required fields only and simulated
+  dark mode. Real mail apps are not tested.
+
+## 2026-12-21 — Enquiry emails: one footer each
+
+- Hassan found the footer plus a separate line below it awkward. Each email now
+  ends with a single footer. The internal one holds the firm's name, the
+  internal-use note, and the website and arrival time; the visitor's one now
+  includes "If you did not send an enquiry…".
+- Files: `components/email/*`, `content/enquiry-emails.ts`,
+  `docs/integrations/email.md`.
+- **Local verification:** `pnpm format:check`, `pnpm lint`, `pnpm typecheck`,
+  `pnpm test` (266 tests), `pnpm knip`, `pnpm build` and `git diff --check`
+  passed. Rendered at 640 and 390px, with required fields only and simulated
+  dark mode. Real mail apps are not tested.
+
+## 2026-12-21 — Combined CMS and enquiry branch for review
+
+`feat/cms-enquiry-integration` starts from `feat/cms-models` and merges
+`feat/enquiry-local`, both after Codex's review. Local only; not pushed.
+
+- Conflicts were in `package.json`, `pnpm-lock.yaml`, this log and the
+  handover checklist; no application code conflicted. React stays at the CMS
+  branch's 19.3.1, with React Email added. The combined lockfile holds no
+  package version that was not already on one of the branches.
+- **Local verification:** `pnpm format:check`, `pnpm lint`, `pnpm typecheck`,
+  `pnpm test` (377 tests), `pnpm knip`, `pnpm build`, `sanity schema validate`
+  and `git diff --check` passed on the merged code. Built browser files hold no
+  draft biography, pending matter or email template text.
+- The production build was run locally: the main pages, a sample article with
+  its download, Contact and `/studio` load. A test enquiry reached its
+  confirmation, and the Studio says no project is set.
+- **Remaining gates:** Codex's review of this branch. Sanity, Resend,
+  Turnstile, Upstash and deployment stay unconnected until the firm confirms
+  its accounts and each connection is approved.

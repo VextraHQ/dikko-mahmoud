@@ -11,6 +11,9 @@ const serverOnlyModules = [
   "@/lib/people/directory-data",
   "@/lib/people/editor-data",
   "@/lib/experience",
+  "@/lib/email/render",
+  "@/lib/email/send-enquiry",
+  "@/lib/email/simulated-services",
 ];
 
 // Flags a "use client" file that imports a server-only module.

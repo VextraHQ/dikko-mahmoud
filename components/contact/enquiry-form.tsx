@@ -51,7 +51,10 @@ export function EnquiryForm({
 }: {
   practice: string;
   arrivalLabel?: string;
-  submitAction: (values: unknown) => Promise<EnquiryResult>;
+  submitAction: (
+    values: unknown,
+    submissionId: string,
+  ) => Promise<EnquiryResult>;
 }) {
   const {
     form,
@@ -233,10 +236,12 @@ export function EnquiryForm({
             className="motion-safe:animate-message-in rounded-xl border border-red-200 bg-red-50 px-4 py-3.5 text-sm/6 text-red-900"
           >
             <p className="text-destructive font-semibold">
-              {copy.failedHeading}
+              {failed === "uncertain"
+                ? copy.uncertainHeading
+                : copy.failedHeading}
             </p>
             <p>
-              {copy.failedText}{" "}
+              {failed === "uncertain" ? copy.uncertainText : copy.failedText}{" "}
               <a
                 href={`mailto:${contact.email}`}
                 className="underline underline-offset-4"

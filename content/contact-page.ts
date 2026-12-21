@@ -70,6 +70,9 @@ export const organisationRecommendedFor: readonly EnquiryReasonId[] = [
   "media",
 ];
 
+export const relationshipNotice =
+  "Sending an enquiry does not create a lawyer–client relationship.";
+
 export const enquiryForm = {
   heading: "Need legal expertise? Let’s talk.",
   intro: "Tell us what brings you here and how to reach you.",
@@ -101,13 +104,16 @@ export const enquiryForm = {
   },
   messageHint:
     "Please keep confidential information, documents and detailed evidence for a later conversation.",
-  notice:
-    "By sending, you acknowledge our privacy policy. Sending an enquiry does not create a lawyer–client relationship.",
+  notice: `By sending, you acknowledge our privacy policy. ${relationshipNotice}`,
   privacyLink: "privacy policy",
   send: "Send enquiry",
   sending: "Sending…",
   failedHeading: "We couldn’t send your enquiry.",
   failedText: "Your details are still here. Try again, or email",
+  // Draft: the provider took too long, so the enquiry may have arrived.
+  uncertainHeading: "We couldn’t confirm your enquiry was sent.",
+  uncertainText:
+    "It may have reached us. Your details are still here, and trying again will not send a second copy. You can also email",
   retry: "Try again",
   // Shown instead of the form after a preview submission.
   received: {

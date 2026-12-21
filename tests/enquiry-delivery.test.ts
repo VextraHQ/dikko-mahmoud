@@ -1,0 +1,411 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { submitEnquiry } from "@/app/(site)/contact/actions";
+import { visitorAddress } from "@/lib/email/guard";
+import {
+  DeliveryRejected,
+  deliveryTimeoutMs,
+  enquiryKey,
+  sendEnquiry,
+  type EnquiryServices,
+  type OutgoingEmail,
+} from "@/lib/email/send-enquiry";
+import {
+  rateLimit,
+  simulatedProblems,
+  simulatedServices,
+} from "@/lib/email/simulated-services";
+import { failureAfter, type EnquiryResult } from "@/lib/enquiry";
+import { fullEnquiry } from "./fixtures/enquiries";
+
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers({ "x-forwarded-for": "192.0.2.1" }),
+}));
+
+const firmEmail = "firm@example.com";
+
+const submission = "00000000-0000-4000-8000-000000000001";
+const another = "00000000-0000-4000-8000-000000000002";
+
+const templates = {
+  notification: async (_: unknown, receivedAt: Date) => ({
+    html: receivedAt.toISOString(),
+    text: "",
+  }),
+  receipt: async () => ({ html: "receipt", text: "" }),
+};
+
+function setup(overrides: Partial<EnquiryServices> = {}) {
+  const sent: OutgoingEmail[] = [];
+  const services = {
+    ...simulatedServices({ onAccept: (email) => sent.push(email) }),
+    ...overrides,
+  };
+  const send = (
+    input: unknown = fullEnquiry,
+    { id = submission, address = "192.0.2.1" } = {},
+  ) =>
+    sendEnquiry({
+      input,
+      submissionId: id,
+      address,
+      firmEmail,
+      services,
+      templates,
+    });
+  const toFirm = () => sent.filter((email) => email.to === firmEmail);
+  return { send, sent, toFirm };
+}
+
+const from = (email: string) => ({ ...fullEnquiry, email });
+
+/** The status of an attempt that was not received. */
+function statusOf(result: EnquiryResult) {
+  if (result.status === "received") throw new Error("Unexpectedly received");
+  return result.status;
+}
+
+const never = () => new Promise<never>(() => {});
+
+beforeEach(() => {
+  vi.useFakeTimers({ now: new Date("2026-12-20T09:30:00Z") });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+describe("a normal enquiry", () => {
+  it("sends the firm's email first, then a receipt", async () => {
+    const { send, sent } = setup();
+    await expect(send()).resolves.toMatchObject({
+      status: "received",
+      receipt: "sent",
+    });
+    expect(sent.map((email) => email.to)).toEqual([
+      firmEmail,
+      fullEnquiry.email,
+    ]);
+    expect(sent[0].replyTo).toBe(fullEnquiry.email);
+    expect(sent[1].replyTo).toBeUndefined();
+  });
+});
+
+describe("enquiries that must send nothing", () => {
+  it.each([
+    ["malformed input", null],
+    ["a missing message", { ...fullEnquiry, message: "" }],
+    ["a filled honeypot", { ...fullEnquiry, website: "spam.example" }],
+  ])("rejects %s", async (_, input) => {
+    const { send, sent } = setup();
+    await expect(send(input)).resolves.toEqual({ status: "invalid" });
+    expect(sent).toEqual([]);
+  });
+
+  it.each([
+    ["no submission ID", undefined],
+    ["a submission ID that is not a UUID", "retry-1"],
+  ])("rejects %s", async (_, id) => {
+    const { sent } = setup();
+    const result = await sendEnquiry({
+      input: fullEnquiry,
+      submissionId: id,
+      address: "192.0.2.1",
+      firmEmail,
+      services: simulatedServices(),
+      templates,
+    });
+    expect(result).toEqual({ status: "invalid" });
+    expect(sent).toEqual([]);
+  });
+
+  it("refuses a failed spam check", async () => {
+    const { send, sent } = setup();
+    await expect(send(from(simulatedProblems.spam))).resolves.toEqual({
+      status: "refused",
+      reason: "spam",
+    });
+    expect(sent).toEqual([]);
+  });
+
+  it("refuses a flood from one address, then allows it again later", async () => {
+    const { send, sent } = setup();
+    const message = (n: number) => ({
+      ...fullEnquiry,
+      message: `Sample enquiry number ${n} with enough detail.`,
+    });
+    const id = (n: number) =>
+      `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+    for (let n = 0; n < rateLimit.max; n++) {
+      await expect(send(message(n), { id: id(n) })).resolves.toMatchObject({
+        status: "received",
+      });
+    }
+    const before = sent.length;
+    const refused = { status: "refused", reason: "rate-limited" };
+    await expect(send(message(99), { id: id(99) })).resolves.toEqual(refused);
+    expect(sent).toHaveLength(before);
+
+    await expect(
+      send(message(99), { id: id(99), address: "192.0.2.2" }),
+    ).resolves.toMatchObject({ status: "received" });
+    vi.advanceTimersByTime(rateLimit.windowMs);
+    await expect(send(message(100), { id: id(100) })).resolves.toMatchObject({
+      status: "received",
+    });
+  });
+
+  it("refuses when a check breaks or never answers", async () => {
+    const broken = setup({
+      withinRateLimit: () => Promise.reject(new Error("offline")),
+    });
+    const refused = { status: "refused", reason: "guard-failed" };
+    await expect(broken.send()).resolves.toEqual(refused);
+
+    const hanging = setup({ passesSpamCheck: never });
+    const result = hanging.send();
+    await vi.runAllTimersAsync();
+    await expect(result).resolves.toEqual(refused);
+    expect([...broken.sent, ...hanging.sent]).toEqual([]);
+  });
+});
+
+describe("repeated submissions", () => {
+  it("sends the firm one email when a submission is retried", async () => {
+    const { send, sent, toFirm } = setup();
+    await send();
+    await expect(send()).resolves.toMatchObject({ status: "received" });
+    expect(toFirm()).toHaveLength(1);
+    expect(sent).toHaveLength(2);
+  });
+
+  it("sends the firm one email when two attempts arrive at once", async () => {
+    const { send, sent, toFirm } = setup();
+    const results = await Promise.all([send(), send(), send()]);
+    expect(results.map((result) => result.status)).toEqual([
+      "received",
+      "received",
+      "received",
+    ]);
+    expect(toFirm()).toHaveLength(1);
+    expect(sent).toHaveLength(2);
+  });
+
+  it("sends a deliberate new submission, even with the same words", async () => {
+    const { send, sent, toFirm } = setup();
+    await send(fullEnquiry, { id: submission });
+    await send(fullEnquiry, { id: another });
+    expect(toFirm()).toHaveLength(2);
+    expect(sent).toHaveLength(4);
+  });
+
+  it("sends details changed after a failed attempt as a new email", async () => {
+    const { send, toFirm } = setup();
+    await send();
+    await send({ ...fullEnquiry, message: `${fullEnquiry.message} And more.` });
+    expect(toFirm()).toHaveLength(2);
+  });
+
+  it("keys emails by submission, not by content alone", () => {
+    expect(enquiryKey(submission, fullEnquiry)).toBe(
+      enquiryKey(submission, { ...fullEnquiry }),
+    );
+    expect(enquiryKey(another, fullEnquiry)).not.toBe(
+      enquiryKey(submission, fullEnquiry),
+    );
+    expect(enquiryKey(submission, fullEnquiry)).toMatch(
+      new RegExp(`^${submission}-[0-9a-f]{16}$`),
+    );
+  });
+});
+
+describe("delivery problems", () => {
+  it("fails and sends no receipt when the firm's email is rejected", async () => {
+    const { send, sent } = setup();
+    await expect(send(from(simulatedProblems.rejected))).resolves.toMatchObject(
+      { status: "not-delivered" },
+    );
+    expect(sent).toEqual([]);
+  });
+
+  it("lets the visitor retry after a temporary rejection", async () => {
+    const { deliver } = simulatedServices();
+    const keys: string[] = [];
+    const flaky = vi
+      .fn<EnquiryServices["deliver"]>(async (email, key) => {
+        keys.push(key);
+        await deliver(email, key);
+      })
+      .mockRejectedValueOnce(new DeliveryRejected("try later"));
+    const { send } = setup({ deliver: flaky });
+    await expect(send()).resolves.toMatchObject({ status: "not-delivered" });
+    await expect(send()).resolves.toMatchObject({ status: "received" });
+    expect(keys).toHaveLength(2);
+  });
+
+  it("reports a lost connection as uncertain, not as a rejection", async () => {
+    const { send, sent } = setup({
+      deliver: () => Promise.reject(new Error("ECONNRESET")),
+    });
+    await expect(send()).resolves.toMatchObject({ status: "uncertain" });
+    expect(sent).toEqual([]);
+  });
+
+  it("knows nothing was sent when the email could not be prepared", async () => {
+    const deliver = vi.fn<EnquiryServices["deliver"]>();
+    const { send } = setup({
+      deliver,
+      firstReceivedAt: () => Promise.reject(new Error("offline")),
+    });
+    await expect(send()).resolves.toMatchObject({ status: "not-delivered" });
+    expect(deliver).not.toHaveBeenCalled();
+  });
+
+  it("reports a timeout as uncertain, and a retry sends nothing twice", async () => {
+    const { send, sent, toFirm } = setup();
+    const slow = from(simulatedProblems.slow);
+    const first = send(slow);
+    await vi.advanceTimersByTimeAsync(deliveryTimeoutMs);
+    await expect(first).resolves.toMatchObject({ status: "uncertain" });
+    expect(toFirm()).toHaveLength(1);
+
+    await expect(send(slow)).resolves.toMatchObject({
+      status: "received",
+      receipt: "sent",
+    });
+    expect(toFirm()).toHaveLength(1);
+    expect(sent).toHaveLength(2);
+  });
+
+  it("keeps the first arrival time, so a retry is the same email", async () => {
+    const bodies: string[] = [];
+    const { send } = setup({
+      deliver: async (email, key) => {
+        if (key.startsWith("notification")) bodies.push(email.html);
+        if (bodies.length === 1) throw new Error("offline");
+      },
+    });
+    await send();
+    vi.advanceTimersByTime(60_000);
+    await send();
+    expect(bodies[0]).toBe("2026-12-20T09:30:00.000Z");
+    expect(bodies[1]).toBe(bodies[0]);
+  });
+
+  it("still counts as received when only the receipt fails", async () => {
+    const { send, sent } = setup();
+    await expect(
+      send(from(simulatedProblems.receiptRejected)),
+    ).resolves.toMatchObject({ status: "received", receipt: "failed" });
+    expect(sent.map((email) => email.to)).toEqual([firmEmail]);
+  });
+
+  it("still counts as received when the receipt never answers", async () => {
+    const { send } = setup({
+      deliver: async (_, key) => {
+        if (key.startsWith("receipt")) await never();
+      },
+    });
+    const result = send();
+    await vi.advanceTimersByTimeAsync(deliveryTimeoutMs);
+    await expect(result).resolves.toMatchObject({
+      status: "received",
+      receipt: "failed",
+    });
+  });
+});
+
+describe("what the visitor is told after a retry", () => {
+  it("stays uncertain once an attempt may have arrived", () => {
+    expect(failureAfter(null, "failed")).toBe("failed");
+    expect(failureAfter("failed", "failed")).toBe("failed");
+    expect(failureAfter("failed", "uncertain")).toBe("uncertain");
+    expect(failureAfter("uncertain", "failed")).toBe("uncertain");
+    expect(failureAfter("uncertain", "invalid")).toBe("uncertain");
+  });
+});
+
+describe("visitor address", () => {
+  it("reads the platform's headers, first visitor first", () => {
+    const address = (headers: HeadersInit) =>
+      visitorAddress(new Headers(headers));
+    expect(address({ "x-forwarded-for": "192.0.2.1, 10.0.0.1" })).toBe(
+      "192.0.2.1",
+    );
+    expect(address({ "x-real-ip": "192.0.2.2" })).toBe("192.0.2.2");
+    expect(address({})).toBe("unknown");
+  });
+});
+
+describe("the Contact action", () => {
+  beforeEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("answers invalid for malformed input instead of failing", async () => {
+    await expect(submitEnquiry(null, submission)).resolves.toEqual({
+      status: "invalid",
+    });
+    await expect(
+      submitEnquiry(
+        { ...fullEnquiry, reason: "other", topic: null },
+        submission,
+      ),
+    ).resolves.toEqual({ status: "invalid" });
+    await expect(submitEnquiry(fullEnquiry, null)).resolves.toEqual({
+      status: "invalid",
+    });
+  });
+
+  it("receives a valid enquiry as a preview", async () => {
+    await expect(submitEnquiry(fullEnquiry, submission)).resolves.toEqual({
+      status: "received",
+      preview: true,
+    });
+  });
+
+  it("keeps an unconfirmed enquiry uncertain through a rate-limited retry", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.resetModules();
+    const { submitEnquiry: submit } =
+      await import("@/app/(site)/contact/actions");
+    const slow = from(simulatedProblems.slow);
+
+    const first = submit(slow, submission);
+    let answered = false;
+    void first.finally(() => (answered = true));
+    while (!answered) {
+      await vi.advanceTimersByTimeAsync(deliveryTimeoutMs);
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+    const failure = failureAfter(null, statusOf(await first));
+    expect(failure).toBe("uncertain");
+
+    for (let n = 1; n < rateLimit.max; n++) {
+      await submit(fullEnquiry, crypto.randomUUID());
+    }
+    const retry = await submit(slow, submission);
+    expect(retry).toEqual({ status: "failed" });
+    expect(warn).toHaveBeenLastCalledWith("Enquiry refused: rate-limited");
+    expect(failureAfter(failure, statusOf(retry))).toBe("uncertain");
+  });
+
+  it("logs a problem without the visitor's details", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    await expect(
+      submitEnquiry(from(simulatedProblems.rejected), submission),
+    ).resolves.toEqual({ status: "failed" });
+    await expect(
+      submitEnquiry(from(simulatedProblems.spam), submission),
+    ).resolves.toEqual({ status: "failed" });
+    await expect(
+      submitEnquiry(from(simulatedProblems.receiptRejected), another),
+    ).resolves.toEqual({ status: "received", preview: true });
+    const logged = JSON.stringify([...error.mock.calls, ...warn.mock.calls]);
+    expect(logged).toContain("not delivered");
+    expect(logged).not.toMatch(/example\.com|Test Sender|sample message/);
+  });
+});

@@ -8,12 +8,12 @@ import { enquiryForm as copy } from "@/content/contact-page";
 import {
   emptyEnquiry,
   enquirySchema,
+  failureAfter,
+  type Enquiry,
+  type EnquiryFailure,
   type EnquiryResult,
   type EnquiryValues,
 } from "@/lib/enquiry";
-import type { z } from "zod";
-
-type SentEnquiry = z.output<typeof enquirySchema>;
 
 // The fields top to bottom, so a failed send focuses the first problem on
 // screen (React Hook Form would use the order fields appeared, and the area
@@ -41,16 +41,19 @@ export function useEnquiryForm({
   submit,
 }: {
   practice: string;
-  submit: (values: SentEnquiry) => Promise<EnquiryResult>;
+  submit: (values: Enquiry, submissionId: string) => Promise<EnquiryResult>;
 }) {
-  const form = useForm<EnquiryValues, unknown, SentEnquiry>({
+  const form = useForm<EnquiryValues, unknown, Enquiry>({
     resolver: zodResolver(enquirySchema),
     defaultValues: emptyEnquiry(practice),
     mode: "onTouched",
     shouldFocusError: false,
   });
-  const [failed, setFailed] = useState(false);
-  const [sent, setSent] = useState<SentEnquiry | null>(null);
+  const [failed, setFailed] = useState<EnquiryFailure | null>(null);
+  // One ID per submission, ready before the first click so a double click
+  // shares it. Kept for every retry, replaced once received or started again.
+  const [submissionId, setSubmissionId] = useState(() => crypto.randomUUID());
+  const [sent, setSent] = useState<Enquiry | null>(null);
   const confirmationRef = useRef<HTMLDivElement>(null);
 
   // Move focus to the confirmation so screen readers announce the outcome
@@ -61,14 +64,17 @@ export function useEnquiryForm({
 
   const onSubmit = form.handleSubmit(
     async (values) => {
-      setFailed(false);
       try {
-        const result = await submit(values);
-        if (result.status !== "received") throw new Error(result.status);
+        const result = await submit(values, submissionId);
+        const { status } = result;
+        if (status !== "received")
+          return setFailed((previous) => failureAfter(previous, status));
+        setFailed(null);
+        setSubmissionId(crypto.randomUUID());
         setSent(values);
         toast.success(copy.received.toast);
       } catch {
-        setFailed(true);
+        setFailed("uncertain");
       }
     },
     (errors) => {
@@ -90,13 +96,16 @@ export function useEnquiryForm({
   function startAgain() {
     form.reset(emptyEnquiry());
     setSent(null);
-    setFailed(false);
+    setFailed(null);
+    setSubmissionId(crypto.randomUUID());
   }
+
+  const sending = form.formState.isSubmitting;
 
   return {
     form,
-    sending: form.formState.isSubmitting,
-    failed,
+    sending,
+    failed: sending ? null : failed,
     sent,
     confirmationRef,
     onSubmit,

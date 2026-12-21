@@ -93,6 +93,8 @@ export const enquirySchema = z
 
 export type EnquiryValues = z.input<typeof enquirySchema>;
 
+export type Enquiry = z.output<typeof enquirySchema>;
+
 export function emptyEnquiry(practice = ""): EnquiryValues {
   return {
     reason: (practice ? "legal" : "") as EnquiryReasonId,
@@ -113,7 +115,24 @@ export function practiceFromQuery(value: string | string[] | undefined) {
   return slug && practiceSlugs.includes(slug) ? slug : "";
 }
 
+export type EnquiryFailure = "failed" | "uncertain";
+
+/**
+ * What to tell the visitor after an attempt that was not received. Once one
+ * attempt may have arrived, a later refusal can't show that it didn't, so the
+ * submission stays uncertain until it is confirmed.
+ */
+export function failureAfter(
+  previous: EnquiryFailure | null,
+  status: Exclude<EnquiryResult["status"], "received">,
+): EnquiryFailure {
+  return previous === "uncertain" || status === "uncertain"
+    ? "uncertain"
+    : "failed";
+}
+
 export type EnquiryResult =
   | { status: "received"; preview: true }
   | { status: "invalid" }
-  | { status: "failed" };
+  | { status: "failed" }
+  | { status: "uncertain" };

@@ -2,9 +2,8 @@
 
 Status: layout approved by the user on 12 November 2026 from the interactive
 wireframe (designer's look, Codex's behaviour, reason-first topic picker). The
-page and form are built for the no-index preview. Nothing is sent: email
-delivery, templates, spam protection and rate limiting are a later checkpoint
-(see "Later: delivery").
+page and form are built for the no-index preview. Nothing is sent: the delivery
+workflow runs with simulated services (see "Delivery").
 
 Approved wireframe: https://claude.ai/artifact/7pDBPikTonXoHnRH4uBF3B
 
@@ -114,14 +113,21 @@ the preselection follows once the page has loaded.
   rows like the fields, "What happens next" without promising a response time,
   and a "Send another enquiry" button. A toast backs it up; the result never lives only in the toast.
 - **Failed:** an inline alert keeps every entry and offers "Try again" or the
-  firm's email.
+  firm's email. When the provider refused, it says "We couldn't send your
+  enquiry." When the answer never came, it says "We couldn't confirm your
+  enquiry was sent", because it may have arrived; trying again reuses the
+  submission ID, so it cannot send a second copy. Once an attempt is
+  unconfirmed, later failures keep that message until the enquiry is received.
 
 ### Preview submission
 
-A Server Action validates the enquiry with the same Zod schema the form uses
-and returns `{ status: "received", preview: true }` without sending anything.
-A hidden honeypot field rejects simple bots. Later the delivery code replaces
-the body of that action; the form does not change.
+A Server Action validates the enquiry with the same Zod schema the form uses,
+runs the simulated delivery workflow and returns
+`{ status: "received", preview: true }`. A hidden honeypot field rejects simple
+bots. Each call also carries the form's submission ID (see
+[integrations/email.md](../integrations/email.md) → Retries and duplicates).
+Refused and undelivered enquiries return `failed`; an unanswered provider
+returns `uncertain`. Both show the failure state above.
 
 ## Code map
 
@@ -131,6 +137,8 @@ the body of that action; the form does not change.
 - `lib/enquiry.ts`: Zod schema, default values, `practiceFromQuery`.
 - `lib/maps.ts`: `mapEmbedUrl` beside `directionsUrl`.
 - `app/(site)/contact/page.tsx` and `actions.ts`.
+- `content/enquiry-emails.ts`, `components/email/*` and `lib/email/*`: the two
+  emails and the delivery workflow.
 - `components/contact/*`: hero, panel, form, offices sections;
   `enquiry-arrival.tsx` (reads `?practice=`), `office-map.tsx` (map on
   request).
@@ -144,12 +152,12 @@ the body of that action; the form does not change.
 - Privacy notice, FAQ answers and social links.
 - The hero photo.
 
-## Later: delivery
+## Delivery
 
-After visual approval, following the iProduce Africa setup: Resend delivery
-from the Server Action, React Email templates (firm notification and visitor
-receipt) with preview routes, Turnstile and Upstash rate limiting, and
-server-side duplicate protection.
+The firm notification, visitor receipt, spam check, rate limit, timeouts and
+duplicate protection are built and run with simulated services. Resend,
+Turnstile and Upstash are not connected. See
+[integrations/email.md](../integrations/email.md).
 
 ## Verification
 
