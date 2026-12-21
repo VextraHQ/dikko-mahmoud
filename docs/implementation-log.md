@@ -336,3 +336,14 @@ shortens the footer on phones, and questioned the date in the internal header.
 - **Not verified:** real mail apps and their dark modes.
 - **Remaining gates:** Codex's re-review and the firm's approval of the wording
   and office details.
+
+## 2026-12-21 — Internal enquiry email: reply button at the end
+
+- Hassan did not want the reply button in the header. It now follows the
+  message and contact details, and the title block holds only the title.
+- Files: `components/email/enquiry-notification.tsx`,
+  `docs/integrations/email.md`.
+- **Local verification:** `pnpm format:check`, `pnpm lint`, `pnpm typecheck`,
+  `pnpm test` (266 tests), `pnpm knip`, `pnpm build` and `git diff --check`
+  passed. Rendered at 640 and 390px, with required
+  fields only and simulated dark mode.

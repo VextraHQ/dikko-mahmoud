@@ -40,10 +40,9 @@ function Fact({
 
 /**
  * What the firm receives, laid out like the cover of a case file: a navy title
- * block with the reply button, what it is about and who sent it, the message
- * set like a letter, then how to reach them. No logo or images, so nothing is
- * blocked. The button sits at the top because a long message would push it off
- * the screen. The arrival time is in the small print: mail apps show it too.
+ * block, what it is about and who sent it, the message set like a letter, then
+ * how to reach them and the reply button. No logo or images, so nothing is
+ * blocked. The arrival time is in the small print: mail apps show it too.
  */
 export function EnquiryNotification({
   enquiry,
@@ -67,49 +66,22 @@ export function EnquiryNotification({
           padding: "32px 40px",
         }}
       >
-        <Row>
-          <Column className="email-stack" style={{ verticalAlign: "bottom" }}>
-            <Text style={{ ...emailStyles.quiet, color: sky }}>
-              {emailBrand.name}
-            </Text>
-            <Heading
-              as="h1"
-              className="email-heading"
-              style={{
-                ...emailStyles.serif,
-                margin: "6px 0 0",
-                color: "#fff",
-                fontSize: "38px",
-                lineHeight: "44px",
-              }}
-            >
-              {copy.heading}
-            </Heading>
-          </Column>
-          <Column
-            align="right"
-            className="email-stack"
-            style={{ verticalAlign: "bottom" }}
-          >
-            <Button
-              href={replyLink(enquiry)}
-              data-skip-in-text={true}
-              style={{
-                ...emailStyles.text,
-                borderRadius: "999px",
-                background: "#fff",
-                padding: "11px 24px",
-                color: navy,
-                fontSize: "15px",
-                fontWeight: 700,
-                lineHeight: "22px",
-                textDecoration: "none",
-              }}
-            >
-              {copy.reply}
-            </Button>
-          </Column>
-        </Row>
+        <Text style={{ ...emailStyles.quiet, color: sky }}>
+          {emailBrand.name}
+        </Text>
+        <Heading
+          as="h1"
+          className="email-heading"
+          style={{
+            ...emailStyles.serif,
+            margin: "6px 0 0",
+            color: "#fff",
+            fontSize: "38px",
+            lineHeight: "44px",
+          }}
+        >
+          {copy.heading}
+        </Heading>
       </Section>
 
       <Section
@@ -193,6 +165,24 @@ export function EnquiryNotification({
             ))}
           </Row>
         </Section>
+        <Button
+          href={replyLink(enquiry)}
+          data-skip-in-text={true}
+          style={{
+            ...emailStyles.text,
+            marginTop: "28px",
+            borderRadius: "999px",
+            background: navy,
+            padding: "12px 26px",
+            color: "#fff",
+            fontSize: "15px",
+            fontWeight: 700,
+            lineHeight: "22px",
+            textDecoration: "none",
+          }}
+        >
+          {copy.reply}
+        </Button>
       </Section>
     </EmailShell>
   );
