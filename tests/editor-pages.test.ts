@@ -21,7 +21,7 @@ import {
   projectSmePage,
   type LegalEditorDocument,
 } from "@/lib/editor/pages";
-import { addressedRecords, referenceKeys } from "@/lib/editor/records";
+import { listedPracticeKeys } from "@/lib/editor/practices";
 import {
   homePageId,
   projectHomeSelection,
@@ -57,7 +57,7 @@ const draftOf = <Document extends { _id: string }>(
 ) => ({ ...document, ...changes, _id: `drafts.${document._id}` });
 
 const personIds = listedPersonIds(localPeople, preview);
-const practiceIds = referenceKeys(addressedRecords(localPractices, preview));
+const practiceIds = listedPracticeKeys(localPractices, preview);
 
 describe("today's page content through the editor model", () => {
   it("returns the same contact details and footer", () => {

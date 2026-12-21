@@ -7,10 +7,10 @@ import {
   resolveReferences,
   selectVersions,
   type EditorDocument,
-  type Reference,
+  type ReferenceEditorDocument,
+  type References,
 } from "@/lib/editor/records";
 import { safeArticleHref } from "@/lib/insights/article";
-import type { ReferenceEditorDocument } from "@/lib/people/editor-data";
 import type { PreviewOptions } from "@/lib/publication";
 
 // SERVER ONLY: turns the office, Site settings and Home documents into the
@@ -33,14 +33,14 @@ export type SiteSettingsEditorDocument = EditorDocument & {
   email?: string;
   hours?: string;
   officeSummary?: string;
-  offices?: readonly Reference[];
+  offices?: References;
   footerDescription?: string;
   social?: Partial<Record<SocialPlatform, string>> | null;
 };
 
 export type HomePageEditorDocument = EditorDocument & {
-  people?: readonly Reference[];
-  practices?: readonly Reference[];
+  people?: References;
+  practices?: References;
 };
 
 /** The number a phone dials: digits and the leading plus sign only. */
@@ -55,7 +55,11 @@ function projectPin(pin: OfficeEditorDocument["pin"]): Office["pin"] {
     : undefined;
 }
 
-/** Document ID to office, for offices with a name and an address. */
+/**
+ * Document ID to office, for offices that may be shown or linked to: approved
+ * (or pending in the preview), with a unique permanent address, a city and a
+ * street address. Contact, the footer and people's office filters all use it.
+ */
 function listedOffices(
   documents: readonly OfficeEditorDocument[],
   options: PreviewOptions,
@@ -77,6 +81,19 @@ function listedOffices(
       };
       return [[id, office] as const];
     }),
+  );
+}
+
+/** Document ID to office key, for records that point at offices. */
+export function listedOfficeKeys(
+  documents: readonly OfficeEditorDocument[],
+  options: PreviewOptions,
+) {
+  return new Map(
+    [...listedOffices(documents, options)].map(([id, office]) => [
+      id,
+      office.id,
+    ]),
   );
 }
 
@@ -117,8 +134,9 @@ export function projectSiteSettings(
 
 /**
  * The featured people and practices on Home. Home only picks and orders
- * records, so each one's own approval decides whether it shows. With no
- * practice chosen, every approved practice shows in list order.
+ * records, so each one's own approval decides whether it shows. `personIds`
+ * and `practiceIds` come from `listedPersonIds` and `listedPracticeKeys`. With
+ * no practice chosen, every listed practice shows in list order.
  */
 export function projectHomeSelection(
   home: readonly HomePageEditorDocument[],

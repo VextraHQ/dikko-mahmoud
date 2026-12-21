@@ -82,3 +82,34 @@ describe("editor help", () => {
     for (const names of images) expect(names).toContain("alt");
   });
 });
+
+describe("practice questions in Studio", () => {
+  type PracticeField = Field & {
+    hidden: (context: { document?: object }) => boolean;
+    validation: (rule: unknown) => unknown;
+  };
+  const faq = (schemaTypes as Field[]).find((type) => type.name === "faq");
+  const practice = faq?.fields?.find(
+    (field) => field.name === "practice",
+  ) as PracticeField;
+
+  /** Runs the field's own rule the way Studio does, for one document. */
+  function check(document: object, value: unknown) {
+    let rule: (value: unknown, context: object) => unknown = () => true;
+    practice.validation({
+      custom: (check: typeof rule) => {
+        rule = check;
+        return {};
+      },
+    });
+    return rule(value, { document });
+  }
+
+  it("asks for a practice only on practice questions", () => {
+    expect(practice.hidden({ document: { page: "contact" } })).toBe(true);
+    expect(practice.hidden({ document: { page: "practice" } })).toBe(false);
+    expect(check({ page: "practice" }, undefined)).toMatch(/Choose/);
+    expect(check({ page: "practice" }, { _ref: "practice-a" })).toBe(true);
+    expect(check({ page: "contact" }, undefined)).toBe(true);
+  });
+});

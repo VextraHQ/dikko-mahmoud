@@ -68,7 +68,7 @@ const officeDocument = {
       rows: 2,
       group: "contact",
       description:
-        "Street address without the city, as visitors should read it. Also used for Directions and the Contact page map. An office without one stays out of the footer and Contact.",
+        "Street address without the city, as visitors should read it. Also used for Directions and the Contact page map. Leave it blank and the office is left off every page, including the footer, Contact and people’s office details.",
       validation: requiredText,
     },
     {

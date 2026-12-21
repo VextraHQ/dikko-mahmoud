@@ -188,11 +188,20 @@ describe("Insights editor fixture", () => {
   it("excludes records with duplicate slugs, missing references or incomplete media", () => {
     const invalid: InsightEditorDocument[] = [
       { ...fixture, authors: [{ _ref: "missing-person" }] },
+      { ...fixture, authors: null },
+      { ...fixture, authors: [...(fixture.authors ?? []), null] },
       { ...fixture, practices: [{ _ref: "missing-practice" }] },
+      { ...fixture, practices: [{}, { _ref: 7 }] },
       { ...fixture, image: { ...fixture.image!, alt: " " } },
       { ...fixture, image: { ...fixture.image!, credit: "" } },
     ];
     for (const record of invalid) expect(project([record]).index).toEqual([]);
+    expect(
+      projectInsightEditorData(
+        { ...insightEditorFixture, homeArticles: [null, {}, { _ref: 7 }] },
+        preview,
+      ).homeIds,
+    ).toEqual([]);
     expect(
       project([fixture, { ...fixture, _id: "drafts.duplicate" }]).index,
     ).toEqual([]);

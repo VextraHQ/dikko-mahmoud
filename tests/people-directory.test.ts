@@ -449,6 +449,7 @@ describe("editor drafts and permanent keys", () => {
         _id: "drafts.office-abuja",
         title: "Abuja",
         slug: { current: "abuja" },
+        address: "Sample address",
         publicationStatus: "approved" as const,
       },
     ];
@@ -457,6 +458,8 @@ describe("editor drafts and permanent keys", () => {
         _id: "drafts.practice-energy-oil-gas",
         title: "Energy, Oil & Gas",
         slug: { current: "energy-oil-gas" },
+        category: "Contentious",
+        summary: "Sample summary.",
         publicationStatus: "approved" as const,
       },
     ];

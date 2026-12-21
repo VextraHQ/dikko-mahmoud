@@ -37,6 +37,7 @@ export const peopleEditorFixture: PeopleEditorData = {
       _id: "office-test-unlisted",
       title: "Test office",
       slug: { current: "test-office" },
+      address: "Sample address",
     }),
   ],
   people: [

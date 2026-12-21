@@ -445,3 +445,53 @@ Append-only factual history for the current month. Older entries are in
   validation passed.
 - Not checked: the forms in a signed-in Studio and the hosted API (phase 4).
   Client consent and the firm's confirmation of the fields are open.
+
+## 2026-12-21 — CMS reference safety, listing rules and practice FAQs
+
+Codex's review of batches 8.1–8.3, pass C. Local and fixture-only; no Sanity
+project, dataset or network was used.
+
+- **References:** `referenceId` and `resolveReferences` in
+  `lib/editor/records.ts` now drop blank, null, malformed (`_ref` missing,
+  empty or not text) and deleted references, and treat a value that is not a
+  list as empty, instead of failing. Single references (a practice's contact,
+  a milestone's person, an example's or question's practice) use the same
+  helpers. `lib/insights/editor-data.ts` uses `referenceId` too, keeping its
+  stricter rule that an article with an unresolved author or practice is
+  skipped.
+- **Listing rules:** practices are listed by one rule (approved or previewed
+  pending, a unique address, a name, a summary and a category) and offices by
+  another (the same plus a name and an address). People, Home, matters and the
+  practice pages use `listedPracticeKeys`; Contact, the footer and people's
+  office filters use `listedOfficeKeys`. Before, a person could point at a
+  practice or office that had no page or Contact entry. `ReferenceEditorDocument`
+  moved to `records.ts`, and the local practice and office reference records
+  now carry their summary, category and address, so today's output is
+  unchanged.
+- **Practice FAQs:** the `faq` document has a new place, "Practice area pages",
+  with a practice picker that only shows (and is only required) there. Studio
+  lists them under FAQs with their own starting template.
+  `projectPracticeFaqs` feeds the practice page's existing `detail.faqs` slot,
+  with the shared FAQ heading. Questions are optional and need their own
+  approval, and they wait for the practice's detail text like the rest of the
+  detail. `projectPracticeEditorData` now takes `{ examples, faqs }`.
+- **Help text:** the office address and practice summary say that leaving them
+  blank removes the record from every page. The new fields follow the same
+  "where it appears, what to enter, what happens if blank" pattern.
+- Files: `lib/editor/{records,practices,settings,faqs,matters,pages}.ts`,
+  `lib/people/editor-data.ts`, `lib/insights/editor-data.ts`,
+  `sanity/{pages-schema,structure,faq-templates,settings-schema,practices-schema}.ts`,
+  `sanity/README.md`, new `tests/editor-references.test.ts`, updated tests and
+  fixtures, `docs/integrations/sanity.md`, `docs/routes/practice-areas.md`,
+  `docs/handover-checklist.md`.
+- **Local verification:** `pnpm format:check`, `pnpm lint`, `pnpm typecheck`,
+  `pnpm test` (325 tests), `pnpm knip`, `pnpm build`, `sanity schema validate`
+  (0 errors, 0 warnings) and `git diff --check` passed. Built browser files hold
+  no draft biography or pending matter text. Three older tests used office and
+  practice records without an address or summary; they were completed so they
+  still test what they were written for. knip flagged `listedPractices` and
+  `listedOffices` as unused exports; both are now module-private.
+- **Not verified:** the practice picker and the new FAQ list in a signed-in
+  Studio, and the site reading Sanity (the site still reads `content/`).
+- **Remaining gates:** Codex's re-review, the phase 4 Studio walkthrough with
+  the firm's account, and the firm's confirmation of fields and wording.

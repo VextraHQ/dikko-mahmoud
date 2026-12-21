@@ -1,5 +1,7 @@
+import { faqIntro } from "@/content/faqs";
 import { practiceCategories } from "@/content/practice-index";
 import type { Practice, PracticeDetail } from "@/content/practice-catalogue";
+import { projectPracticeFaqs, type FaqEditorDocument } from "@/lib/editor/faqs";
 import {
   addressedRecords,
   byListOrder,
@@ -7,14 +9,17 @@ import {
   cleanText,
   projectImage,
   publishableRecords,
+  referenceId,
+  referenceKeys,
   resolveReferences,
   whenComplete,
   type EditorDocument,
   type EditorImage,
   type Reference,
+  type ReferenceEditorDocument,
+  type References,
   type TextItem,
 } from "@/lib/editor/records";
-import type { ReferenceEditorDocument } from "@/lib/people/editor-data";
 import type { PreviewOptions } from "@/lib/publication";
 
 // SERVER ONLY: turns practice editor documents into the catalogue records the
@@ -30,13 +35,13 @@ export type PracticeEditorDocument = ReferenceEditorDocument & {
   needsDescription?: string;
   needs?: readonly string[];
   services?: readonly { title?: string; description?: string }[];
-  contactPerson?: Reference | null;
-  people?: readonly Reference[];
+  contactPerson?: Reference;
+  people?: References;
 };
 
 export type PracticeExampleEditorDocument = EditorDocument &
   TextItem<"organisation" | "category" | "matter" | "role"> & {
-    practice?: Reference | null;
+    practice?: Reference;
     services?: readonly string[];
     order?: number;
   };
@@ -54,7 +59,7 @@ function projectExamples(
   options: PreviewOptions,
 ): PracticeDetail["experience"] {
   const examples = publishableRecords(documents, options)
-    .filter(({ document }) => document.practice?._ref === practiceId)
+    .filter(({ document }) => referenceId(document.practice) === practiceId)
     .sort(
       byListOrder(
         ({ document }) => document.order,
@@ -82,6 +87,7 @@ function projectDetail(
   document: PracticeEditorDocument,
   personIds: ReadonlyMap<string, string>,
   experience: PracticeDetail["experience"],
+  faqs: PracticeDetail["faqs"],
 ): PracticeDetail | undefined {
   const [introduction, needsHeading, needsDescription] =
     practiceDetailFields.map((field) => cleanText(document[field]));
@@ -97,53 +103,89 @@ function projectDetail(
       const description = cleanText(service.description) ?? null;
       return title ? [{ title, description }] : [];
     }),
-    contactId: resolveReferences(
-      contactPerson ? [contactPerson] : [],
-      personIds,
-    ).at(0),
+    contactId: resolveReferences([contactPerson], personIds).at(0),
     peopleIds: resolveReferences(document.people, personIds),
     experience,
+    faqs,
   };
 }
 
 /**
- * The practice catalogue in list order. `personIds` comes from
- * `listedPersonIds`, so a withheld person never shows on a practice page.
- * Examples carry their own approval, whatever the practice's is.
+ * Practices that may be shown or linked to: approved (or pending in the
+ * preview), with a unique permanent address, a title, a summary and a known
+ * category. Every adapter that points at a practice uses this list, so no
+ * page links to a practice that has no page.
  */
-export function projectPracticeEditorData(
-  practices: readonly PracticeEditorDocument[],
-  personIds: ReadonlyMap<string, string>,
+function listedPractices(
+  documents: readonly PracticeEditorDocument[],
   options: PreviewOptions,
-  examples: readonly PracticeExampleEditorDocument[] = [],
-): Practice[] {
-  return addressedRecords(practices, options)
-    .sort(
-      byListOrder(
-        ({ document }) => document.order,
-        ({ document }) => document.title,
-      ),
-    )
+) {
+  return addressedRecords(documents, options)
     .flatMap(({ id, slug, document }) => {
       const title = cleanText(document.title);
       const summary = cleanText(document.summary);
       const category = practiceCategories.find(
         (item) => item === document.category,
       );
-      if (!title || !summary || !category) return [];
-      return [
-        {
-          slug,
-          title,
-          category,
-          summary,
-          image: projectImage(document.image) ?? undefined,
-          detail: projectDetail(
-            document,
-            personIds,
-            projectExamples(examples, id, options),
-          ),
-        },
-      ];
-    });
+      return title && summary && category
+        ? [{ id, slug, document, title, summary, category }]
+        : [];
+    })
+    .sort(
+      byListOrder(
+        ({ document }) => document.order,
+        ({ title }) => title,
+      ),
+    );
+}
+
+/** Document ID to practice address, for records that point at practices. */
+export function listedPracticeKeys(
+  documents: readonly PracticeEditorDocument[],
+  options: PreviewOptions,
+) {
+  return referenceKeys(listedPractices(documents, options));
+}
+
+/**
+ * The practice catalogue in list order. `personIds` comes from
+ * `listedPersonIds`, so a withheld person never shows on a practice page.
+ * Examples and questions carry their own approval, whatever the practice's is.
+ */
+export function projectPracticeEditorData(
+  practices: readonly PracticeEditorDocument[],
+  personIds: ReadonlyMap<string, string>,
+  options: PreviewOptions,
+  {
+    examples = [],
+    faqs = [],
+  }: {
+    examples?: readonly PracticeExampleEditorDocument[];
+    faqs?: readonly FaqEditorDocument[];
+  } = {},
+): Practice[] {
+  return listedPractices(practices, options).map(
+    ({ id, slug, document, title, summary, category }) => {
+      const items = projectPracticeFaqs(faqs, id, options);
+      return {
+        slug,
+        title,
+        category,
+        summary,
+        image: projectImage(document.image) ?? undefined,
+        detail: projectDetail(
+          document,
+          personIds,
+          projectExamples(examples, id, options),
+          items.length
+            ? {
+                heading: faqIntro.heading,
+                description: faqIntro.description,
+                items,
+              }
+            : undefined,
+        ),
+      };
+    },
+  );
 }

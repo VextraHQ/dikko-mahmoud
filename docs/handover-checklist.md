@@ -267,8 +267,12 @@ with preview fixtures while the firm prepares final content.
       Batch 8.3 adds matters, practice page examples and clients, each with its own
       consent (the
       [batch 8.3 entry](implementation-log.md#2026-12-20--cms-batch-83-matters-and-clients)).
-      All three are checked locally with fixtures only; Codex's review, the live
-      Studio and firm confirmation of the fields are open.
+      Codex's corrections (21 December) make blank, null and malformed
+      references safe, list practices and offices by one rule everywhere and add
+      optional practice-page FAQs (the
+      [21 December entry](implementation-log.md#2026-12-21--cms-reference-safety-listing-rules-and-practice-faqs)).
+      All of this is checked locally with fixtures only; Codex's re-review, the
+      live Studio and firm confirmation of the fields are open.
 - [ ] (Phases 4–7) In the authorised CMS environment, verify designated editors
       can create, preview, approve through the agreed workflow, publish, feature
       and unpublish an article. Verify authenticated draft preview, server-only

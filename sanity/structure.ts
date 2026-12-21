@@ -1,5 +1,5 @@
 import type { StructureBuilder, StructureResolver } from "sanity/structure";
-import { faqPages } from "@/lib/editor/faqs";
+import { faqPlaces } from "@/lib/editor/faqs";
 import { firmPageId, legalDocumentId, smePageId } from "@/lib/editor/pages";
 import { homePageId, siteSettingsId } from "@/lib/editor/settings";
 import { EditingGuide } from "./components/editing-guide";
@@ -62,7 +62,7 @@ function faqSection(S: StructureBuilder) {
         .id("faqs")
         .title("FAQs")
         .items([
-          ...faqPages.map(({ value, title }) =>
+          ...faqPlaces.map(({ value, title }) =>
             S.listItem()
               .id(`faqs-${value}`)
               .title(title)

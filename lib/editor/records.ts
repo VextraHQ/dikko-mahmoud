@@ -10,7 +10,14 @@ import {
 // addresses, references and images. Drafts can be saved half finished, so any
 // field may be missing.
 
-export type Reference = { _ref: string };
+/**
+ * A reference as Studio saves it. An editor can add a row and never pick its
+ * target, and a hand-edited or imported document can hold anything, so every
+ * part may be missing.
+ */
+export type Reference = { _ref?: unknown } | null;
+
+export type References = readonly Reference[] | null;
 
 /** A group of texts an editor may leave unfinished. */
 export type TextItem<Key extends string> = { [key in Key]?: string | null };
@@ -23,6 +30,9 @@ export type EditorDocument = {
 };
 
 export type AddressedDocument = EditorDocument & { slug?: EditorSlug };
+
+/** A document other records point to: a label and a permanent address. */
+export type ReferenceEditorDocument = AddressedDocument & { title?: string };
 
 export type EditorImage = {
   asset?: { url: string } | null;
@@ -127,16 +137,32 @@ export function referenceKeys(
   return new Map(records.map(({ id, slug }) => [id, slug]));
 }
 
-/** Values for references that still resolve, once each; others drop. */
+/** The referenced document, or undefined for a blank or malformed reference. */
+export function referenceId(reference: unknown) {
+  const ref =
+    typeof reference === "object" && reference !== null && "_ref" in reference
+      ? reference._ref
+      : undefined;
+  return typeof ref === "string" && hasText(ref) ? documentId(ref) : undefined;
+}
+
+/**
+ * Values for references that still resolve, once each. Blank, malformed,
+ * deleted and ineligible references drop, as does a list that is not a list.
+ */
 export function resolveReferences<Value>(
-  references: readonly Reference[] | null | undefined,
+  references: unknown,
   values: ReadonlyMap<string, Value>,
 ) {
+  const list: unknown[] = Array.isArray(references) ? references : [];
   return [
     ...new Set(
-      (references ?? []).flatMap(
-        ({ _ref }) => values.get(documentId(_ref)) ?? [],
-      ),
+      list.flatMap((reference) => {
+        const id = referenceId(reference);
+        return id !== undefined && values.has(id)
+          ? [values.get(id) as Value]
+          : [];
+      }),
     ),
   ];
 }

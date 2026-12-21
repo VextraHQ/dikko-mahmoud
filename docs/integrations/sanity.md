@@ -36,7 +36,10 @@ The Insights repository reads local records and returns the types in
 to resolve references, keep media details and decide which version may
 render. People follow the same pattern through `lib/people/editor-data.ts`.
 Every other kind has one file in `lib/editor/`, which shares the version,
-address, reference and image rules in `lib/editor/records.ts`.
+address, reference and image rules in `lib/editor/records.ts`. Blank, deleted
+and malformed references drop rather than fail, and practices and offices are
+listed by one rule each (`listedPractices`, `listedOffices`) wherever they
+appear. See `sanity/README.md` → References and listing rules.
 
 ## Two gates before anything is public
 
@@ -266,7 +269,9 @@ Rules for every screen:
   there is no free-form page builder.
 - Errors block publishing (missing alt text, author or address). Warnings only
   advise (summary length).
-- FAQs are grouped by page, with new FAQs starting on that page.
+- FAQs are grouped by page, with new FAQs starting on that page. A practice
+  area page can have its own optional questions, which use the practice
+  page's existing FAQ section.
 
 The pattern comes from the iProduce Studio (`sanity/structure.ts`,
 `sanity.config.ts`, `sanity/templates.ts`, `home-page.ts`, `image-with-alt.ts`
@@ -274,17 +279,17 @@ in `/Users/nabeelhassan/Desktop/iproduce-africa`).
 
 ## What moves and what stays
 
-| Content             | Today                                                | In Sanity                       | Read through                                 |
-| ------------------- | ---------------------------------------------------- | ------------------------------- | -------------------------------------------- |
-| Insights articles   | `content/insight-articles.ts`, `insight-bodies.ts`   | `insight` document              | `lib/insights/repository.ts`                 |
-| People              | `content/people.ts`                                  | `person` document               | `lib/people/roster.ts`                       |
-| Profiles            | `content/profiles.ts`                                | Fields on `person`              | `lib/people/profiles.ts`                     |
-| Selected matters    | `content/matters.ts`, `matter-manifest.ts`           | `matter` document               | `lib/editor/matters.ts`, `lib/experience.ts` |
-| Selected clients    | `content/clients.ts`                                 | `client` document               | `lib/editor/matters.ts`                      |
-| Practice areas      | `content/practice-index.ts`, `practice-catalogue.ts` | `practice` document             | `lib/editor/practices.ts`                    |
-| FAQs                | `content/faqs.ts`, `practice-faqs.ts`                | `faq` document, grouped by page | `lib/editor/faqs.ts`                         |
-| Privacy and Terms   | `content/legal.ts`                                   | `legalDocument` document        | `lib/editor/pages.ts`                        |
-| Offices and contact | `content/contact.ts`                                 | `office` documents + settings   | `lib/editor/settings.ts`                     |
+| Content             | Today                                                | In Sanity                                   | Read through                                 |
+| ------------------- | ---------------------------------------------------- | ------------------------------------------- | -------------------------------------------- |
+| Insights articles   | `content/insight-articles.ts`, `insight-bodies.ts`   | `insight` document                          | `lib/insights/repository.ts`                 |
+| People              | `content/people.ts`                                  | `person` document                           | `lib/people/roster.ts`                       |
+| Profiles            | `content/profiles.ts`                                | Fields on `person`                          | `lib/people/profiles.ts`                     |
+| Selected matters    | `content/matters.ts`, `matter-manifest.ts`           | `matter` document                           | `lib/editor/matters.ts`, `lib/experience.ts` |
+| Selected clients    | `content/clients.ts`                                 | `client` document                           | `lib/editor/matters.ts`                      |
+| Practice areas      | `content/practice-index.ts`, `practice-catalogue.ts` | `practice` document                         | `lib/editor/practices.ts`                    |
+| FAQs                | `content/faqs.ts`, `practice-faqs.ts`                | `faq` document, grouped by page or practice | `lib/editor/faqs.ts`                         |
+| Privacy and Terms   | `content/legal.ts`                                   | `legalDocument` document                    | `lib/editor/pages.ts`                        |
+| Offices and contact | `content/contact.ts`                                 | `office` documents + settings               | `lib/editor/settings.ts`                     |
 
 Also in scope:
 

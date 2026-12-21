@@ -41,7 +41,7 @@ export type FirmPageEditorDocument = EditorDocument & {
     description?: Text;
     milestones?: readonly (TextItem<
       "_key" | "year" | "title" | "description" | "captionTitle" | "captionText"
-    > & { person?: Reference | null; image?: EditorImage | null })[];
+    > & { person?: Reference; image?: EditorImage | null })[];
   };
   values?: Section & {
     items?: readonly TextItem<"title" | "description">[];
@@ -84,10 +84,7 @@ function projectMilestones(
     const title = cleanText(item.title);
     if (!item._key || !year || !title) return [];
     const description = cleanText(item.description) ?? null;
-    const personId = resolveReferences(
-      item.person ? [item.person] : [],
-      personIds,
-    ).at(0);
+    const personId = resolveReferences([item.person], personIds).at(0);
     const captionTitle = cleanText(item.captionTitle);
     const captionText = cleanText(item.captionText);
     return [

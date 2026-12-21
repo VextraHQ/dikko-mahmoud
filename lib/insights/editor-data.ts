@@ -1,3 +1,4 @@
+import { referenceId, type References } from "@/lib/editor/records";
 import { validInsightImage } from "@/lib/insights/article";
 import { isPublishable, type PublicationStatus } from "@/lib/publication";
 import type {
@@ -6,8 +7,6 @@ import type {
   InsightSource,
 } from "@/types/insights";
 import type { InsightContent, InsightData } from "@/lib/insights/repository";
-
-type Reference = { _ref: string };
 
 type EditorImage = Omit<
   InsightImage,
@@ -36,8 +35,8 @@ export type InsightEditorDocument = Omit<
     slug: { current: string };
     publicationStatus?: PublicationStatus;
     demoOnly?: boolean;
-    authors: readonly Reference[];
-    practices?: readonly Reference[];
+    authors: References;
+    practices?: References;
     image?: EditorImage | null;
     heroImage?: EditorImage | null;
     attachment?: EditorFile;
@@ -47,7 +46,7 @@ export type InsightEditorData = {
   documents: readonly InsightEditorDocument[];
   authorIds: ReadonlyMap<string, string>;
   practiceIds: ReadonlyMap<string, string>;
-  homeArticles: readonly Reference[];
+  homeArticles: References;
 };
 
 const fileFormats = new Map([
@@ -93,12 +92,18 @@ function normalizeImage(image: EditorImage | null | undefined) {
   });
 }
 
+/** A list that is not a list counts as empty. */
+function referenceList(references: unknown): readonly unknown[] {
+  return Array.isArray(references) ? references : [];
+}
+
+/** Resolved IDs only; a blank or malformed reference simply doesn't resolve. */
 function resolveReferences(
-  references: readonly Reference[],
+  references: unknown,
   ids: ReadonlyMap<string, string>,
 ) {
-  return references.flatMap(({ _ref }) => {
-    const id = ids.get(_ref);
+  return referenceList(references).flatMap((reference) => {
+    const id = ids.get(referenceId(reference) ?? "");
     return id ? [id] : [];
   });
 }
@@ -146,12 +151,13 @@ export function projectInsightEditorData(
     )
       continue;
 
-    const authorIds = resolveReferences(document.authors, input.authorIds);
-    const practices = document.practices ?? [];
+    const authors = referenceList(document.authors);
+    const practices = referenceList(document.practices);
+    const authorIds = resolveReferences(authors, input.authorIds);
     const practiceIds = resolveReferences(practices, input.practiceIds);
     if (
       !authorIds.length ||
-      authorIds.length !== document.authors.length ||
+      authorIds.length !== authors.length ||
       practiceIds.length !== practices.length
     )
       continue;

@@ -78,7 +78,7 @@ export const practiceDocument = {
       rows: 3,
       group: "summary",
       description:
-        "One sentence shown on Home and the Practice areas page. It also opens the practice page until the introduction is written.",
+        "One sentence shown on Home and the Practice areas page. It also opens the practice page until the introduction is written. A practice without a summary or category is left off every page, people’s profiles included.",
       validation: requiredText,
     },
     {

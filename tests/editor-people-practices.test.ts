@@ -290,6 +290,7 @@ describe("blank and unfinished fields", () => {
               _id: "office-test",
               title: "Test office",
               slug: { current: "test-office" },
+              address: "Sample address",
               publicationStatus: status,
             },
           ],

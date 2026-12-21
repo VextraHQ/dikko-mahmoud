@@ -14,10 +14,11 @@ import {
   type MatterEditorDocument,
 } from "@/lib/editor/matters";
 import {
+  listedPracticeKeys,
   projectPracticeEditorData,
   type PracticeExampleEditorDocument,
 } from "@/lib/editor/practices";
-import { addressedRecords, referenceKeys } from "@/lib/editor/records";
+import { referenceId } from "@/lib/editor/records";
 import { resolveExperience } from "@/lib/experience";
 import type { PublicationStatus } from "@/lib/publication";
 import {
@@ -36,7 +37,7 @@ const withStatus = <Document extends object>(
 const approved = <Document extends object>(document: Document) =>
   withStatus(document, "approved");
 
-const practiceSlugs = referenceKeys(addressedRecords(localPractices, preview));
+const practiceSlugs = listedPracticeKeys(localPractices, preview);
 
 /** What Home, a matter's page and the menus would each show. */
 function pages(documents: readonly MatterEditorDocument[], options = launch) {
@@ -106,7 +107,7 @@ describe("today's matters through the editor model", () => {
         localPractices.map(approved),
         new Map(),
         options,
-        localPracticeExamples,
+        { examples: localPracticeExamples },
       );
     catalogue(preview).forEach((practice, index) =>
       expect(practice.detail?.experience).toEqual(
@@ -189,17 +190,14 @@ describe("practice page examples", () => {
     organisation: "Sample organisation",
   };
   const shown = (documents: readonly PracticeExampleEditorDocument[]) =>
-    projectPracticeEditorData(
-      localPractices.map(approved),
-      new Map(),
-      launch,
-      documents,
-    ).flatMap((practice) =>
+    projectPracticeEditorData(localPractices.map(approved), new Map(), launch, {
+      examples: documents,
+    }).flatMap((practice) =>
       getPracticeExperience(practice).map(({ id }) => `${practice.slug}/${id}`),
     );
 
   it("shows only the approved example, on its own practice", () => {
-    const practice = example.practice?._ref.replace("practice-", "");
+    const practice = referenceId(example.practice)?.replace("practice-", "");
     expect(shown([approved(example), ...localPracticeExamples])).toEqual([
       `${practice}/example-sample`,
     ]);

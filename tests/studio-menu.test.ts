@@ -100,5 +100,10 @@ describe("Studio menu, built by Sanity without a project", () => {
       page: "contact",
       publicationStatus: "pending",
     });
+    const practice = studio.templates.find(({ id }) => id === "faq-practice");
+    expect(practice?.value).toEqual({
+      page: "practice",
+      publicationStatus: "pending",
+    });
   });
 });

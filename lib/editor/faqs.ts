@@ -4,8 +4,10 @@ import {
   cleanText,
   projectImage,
   publishableRecords,
+  referenceId,
   type EditorDocument,
   type EditorImage,
+  type Reference,
 } from "@/lib/editor/records";
 import type { PreviewOptions } from "@/lib/publication";
 
@@ -21,22 +23,32 @@ export const faqPages = [
 
 export type FaqPage = (typeof faqPages)[number]["value"];
 
+/** Questions for one practice's own page, chosen in the question's form. */
+export const practiceFaqPage = {
+  value: "practice",
+  title: "Practice area pages",
+} as const;
+
+/** Every place a question can appear, for Studio's list and menu. */
+export const faqPlaces = [...faqPages, practiceFaqPage] as const;
+
 export type FaqEditorDocument = EditorDocument & {
   page?: string;
   question?: string;
   answer?: string;
   order?: number;
   image?: EditorImage | null;
+  practice?: Reference;
 };
 
-/** One page's approved questions in list order, each with its answer. */
-export function projectPageFaqs(
+/** Approved, complete questions that `belongs` accepts, in list order. */
+function projectFaqs(
   documents: readonly FaqEditorDocument[],
-  page: FaqPage,
+  belongs: (document: FaqEditorDocument) => boolean,
   options: PreviewOptions,
 ): Faq[] {
   return publishableRecords(documents, options)
-    .filter(({ document }) => document.page === page)
+    .filter(({ document }) => belongs(document))
     .sort(
       byListOrder(
         ({ document }) => document.order,
@@ -49,4 +61,28 @@ export function projectPageFaqs(
       const media = projectImage(document.image) ?? undefined;
       return question && answer ? [{ id, question, answer, media }] : [];
     });
+}
+
+/** One page's approved questions in list order, each with its answer. */
+export function projectPageFaqs(
+  documents: readonly FaqEditorDocument[],
+  page: FaqPage,
+  options: PreviewOptions,
+) {
+  return projectFaqs(documents, (document) => document.page === page, options);
+}
+
+/** One practice's own questions. A question with no practice chosen shows nowhere. */
+export function projectPracticeFaqs(
+  documents: readonly FaqEditorDocument[],
+  practiceId: string,
+  options: PreviewOptions,
+) {
+  return projectFaqs(
+    documents,
+    (document) =>
+      document.page === practiceFaqPage.value &&
+      referenceId(document.practice) === practiceId,
+    options,
+  );
 }

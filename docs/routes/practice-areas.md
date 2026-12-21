@@ -54,7 +54,10 @@ site conventions and is locally checked rather than Figma-verified.
 - Services reuse the shared accordion; experience reuses a manual Embla carousel
   with touch/keyboard controls and no autoplay: one line per case on the left
   (navy when current, clickable) and arrows on the right; services list as bullets. Optional page-specific FAQs reuse
-  FaqSection with independent copy; no unprovided Corporate FAQ is invented.
+  FaqSection with the shared FAQ heading; no unprovided Corporate FAQ is invented.
+  In the CMS model each question picks its practice (`faq` with page "Practice
+  area pages") and shows only once approved and once the practice has its
+  detail text (`projectPracticeFaqs` in `lib/editor/faqs.ts`).
 - Native no-JS navigation, disclosures and static case list preserve access.
   Reduced motion disables the menu fade and carousel movement. Static cards have
   restrained border/shadow feedback without moving reading text.

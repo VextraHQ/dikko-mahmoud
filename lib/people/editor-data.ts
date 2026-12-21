@@ -5,6 +5,10 @@ import type { ProfileManifestEntry } from "@/content/profile-manifest";
 import type { PersonProfile } from "@/content/profiles";
 import { hasText } from "@/lib/content";
 import {
+  listedPracticeKeys,
+  type PracticeEditorDocument,
+} from "@/lib/editor/practices";
+import {
   addressedRecords,
   byListOrder,
   cleanList,
@@ -14,8 +18,12 @@ import {
   resolveReferences,
   type AddressedDocument,
   type EditorImage,
-  type Reference,
+  type References,
 } from "@/lib/editor/records";
+import {
+  listedOfficeKeys,
+  type OfficeEditorDocument,
+} from "@/lib/editor/settings";
 import { isCompleteProfile } from "@/lib/people/profiles";
 import {
   normalizeProfileLinks,
@@ -26,9 +34,6 @@ import type { PreviewOptions } from "@/lib/publication";
 // SERVER ONLY: turns People editor documents into the roster and profile
 // records the site already uses. Draft reads and approval stay on the server.
 
-/** An office or practice as Studio holds it: a label and a permanent key. */
-export type ReferenceEditorDocument = AddressedDocument & { title?: string };
-
 export type PersonEditorDocument = AddressedDocument & {
   name?: string;
   role?: string;
@@ -36,8 +41,8 @@ export type PersonEditorDocument = AddressedDocument & {
   initials?: string;
   order?: number;
   portrait?: EditorImage | null;
-  practices?: readonly Reference[];
-  offices?: readonly Reference[];
+  practices?: References;
+  offices?: References;
   introduction?: string;
   fullName?: string;
   shortName?: string;
@@ -52,8 +57,8 @@ export type PersonEditorDocument = AddressedDocument & {
 
 export type PeopleEditorData = {
   people: readonly PersonEditorDocument[];
-  practices: readonly ReferenceEditorDocument[];
-  offices: readonly ReferenceEditorDocument[];
+  practices: readonly PracticeEditorDocument[];
+  offices: readonly OfficeEditorDocument[];
 };
 
 /**
@@ -61,21 +66,25 @@ export type PeopleEditorData = {
  * Each document ID is the key with a type prefix, so references stay stable
  * when a label changes. They are Pending until the firm confirms them.
  */
-export const localPracticeDocuments: ReferenceEditorDocument[] =
-  practiceIndex.map(({ slug, title }) => ({
+export const localPracticeDocuments: PracticeEditorDocument[] =
+  practiceIndex.map(({ slug, title, category, summary }) => ({
     _id: `practice-${slug}`,
     title,
     slug: { current: slug },
+    category,
+    summary,
     publicationStatus: "pending",
   }));
 
-export const localOfficeDocuments: ReferenceEditorDocument[] =
-  contact.offices.map(({ id, city }) => ({
+export const localOfficeDocuments: OfficeEditorDocument[] = contact.offices.map(
+  ({ id, city, address }) => ({
     _id: `office-${id}`,
     title: city,
     slug: { current: id },
+    address,
     publicationStatus: "pending",
-  }));
+  }),
+);
 
 /**
  * Listed people in list order, with the document each came from. A person
@@ -116,18 +125,17 @@ export function listedPersonIds(
 }
 
 /**
- * The roster. The person's permanent address is also their ID. Missing,
- * deleted, unknown or unapproved practice and office references drop without
- * removing the person.
+ * The roster. The person's permanent address is also their ID. Blank,
+ * malformed, deleted and unlisted practice and office references drop without
+ * removing the person; practices and offices follow the same rules as their
+ * own pages (`listedPractices`, `listedOffices`).
  */
 export function projectPeopleEditorData(
   input: PeopleEditorData,
   options: PreviewOptions,
 ): Person[] {
-  const practiceKeys = referenceKeys(
-    addressedRecords(input.practices, options),
-  );
-  const officeKeys = referenceKeys(addressedRecords(input.offices, options));
+  const practiceKeys = listedPracticeKeys(input.practices, options);
+  const officeKeys = listedOfficeKeys(input.offices, options);
 
   return listedPeople(input.people, options).map(
     ({ slug, document, seniority, name, role, initials }) => ({

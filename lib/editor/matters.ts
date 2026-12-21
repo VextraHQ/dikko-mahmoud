@@ -14,7 +14,7 @@ import {
   type AddressedDocument,
   type EditorDocument,
   type EditorImage,
-  type Reference,
+  type References,
   type TextItem,
 } from "@/lib/editor/records";
 import type { PreviewOptions } from "@/lib/publication";
@@ -32,7 +32,7 @@ export type MatterEditorDocument = AddressedDocument & {
     instructions?: readonly TextItem<"title" | "description" | "role">[];
     claim?: TextItem<ClaimText> | null;
   };
-  practices?: readonly Reference[];
+  practices?: References;
 };
 
 export type ClientEditorDocument = EditorDocument & {
@@ -55,6 +55,7 @@ function projectClaim(claim: TextItem<ClaimText> | null | undefined) {
 /**
  * Home cards, matter pages and the list of linkable matters. A matter is in all
  * three or in none, so a menu or card never leads to a missing page.
+ * `practiceSlugs` comes from `listedPracticeKeys`.
  */
 export function projectMatterEditorData(
   documents: readonly MatterEditorDocument[],

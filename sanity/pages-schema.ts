@@ -1,5 +1,5 @@
 import type { Rule } from "sanity";
-import { faqPages } from "@/lib/editor/faqs";
+import { faqPlaces, practiceFaqPage } from "@/lib/editor/faqs";
 import {
   approvalFields,
   approvalGroup,
@@ -330,12 +330,41 @@ const legalDocument = {
   ],
 };
 
+type FaqValues = { page?: unknown };
+
+const isPracticeFaq = (document?: FaqValues) =>
+  document?.page === practiceFaqPage.value;
+
 const faqDocument = {
   name: "faq",
   title: "FAQ",
   type: "document",
   initialValue: pendingByDefault,
-  preview: approvalPreview("question", "page"),
+  preview: {
+    select: {
+      title: "question",
+      page: "page",
+      practice: "practice.title",
+      status: "publicationStatus",
+    },
+    prepare: ({
+      title,
+      page,
+      practice,
+      status,
+    }: {
+      title?: string;
+      page?: string;
+      practice?: string;
+      status?: string;
+    }) =>
+      approvalPreview("question").prepare({
+        title,
+        status,
+        subtitle:
+          practice ?? faqPlaces.find((place) => place.value === page)?.title,
+      }),
+  },
   groups: [
     { name: "faq", title: "Question and answer", default: true },
     approvalGroup,
@@ -347,11 +376,27 @@ const faqDocument = {
       type: "string",
       group: "faq",
       description:
-        "Where the question appears. It is filled in when you start from a page’s own list.",
+        "Where the question appears. It is filled in when you start from a page’s own list. Choose Practice area pages for a question about one practice.",
       options: {
-        list: faqPages.map(({ value, title }) => ({ value, title })),
+        list: faqPlaces.map(({ value, title }) => ({ value, title })),
       },
       validation: required,
+    },
+    {
+      ...existingRecord("practice"),
+      name: "practice",
+      title: "Practice area",
+      group: "faq",
+      description:
+        "The practice area page this question appears on. It shows once that page has its introduction and “needs” text, under the page’s other sections. Questions are optional: a practice with none simply has no FAQ section.",
+      hidden: ({ document }: { document?: FaqValues }) =>
+        !isPracticeFaq(document),
+      validation: (rule: Rule) =>
+        rule.custom((value, context) =>
+          isPracticeFaq(context.document as FaqValues) && !value
+            ? "Choose the practice area page for this question."
+            : true,
+        ),
     },
     {
       ...line(

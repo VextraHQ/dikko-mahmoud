@@ -93,7 +93,7 @@ the site.
 | The Firm          | Top of page, story, journey, values, working with us, our presence                    | Small labels, the people section and advisory groups, which await the firm's list |
 | SME retainer      | Headings, introduction, and a description and services for the two tracks             | The track names, the "awaiting confirmation" notes and the enquiry button         |
 | Privacy and Terms | Short description, date and sections                                                  | Title and address; the page shows no text until it is approved                    |
-| FAQ               | Page, question, answer, order and an optional image                                   | Each page's FAQ heading; practice pages have no FAQ copy yet                      |
+| FAQ               | Page (or one practice area page), question, answer, order and an optional image       | Each page's FAQ heading; practice pages reuse the shared FAQ heading              |
 
 - An office exists once. Site settings picks and orders offices; people point to
   the same records. Home's own sections list no offices, so it has no office field.
@@ -106,6 +106,30 @@ the site.
   each, outside the Create menu, with no Duplicate, Unpublish or Delete.
 - FAQs are listed by page. A FAQ started from a page's list already has that page
   filled in ([`faq-templates.ts`](faq-templates.ts)).
+- Practice questions are optional. Under FAQs → Practice area pages, each
+  question picks one practice. It shows in that practice page's existing FAQ
+  section once the page has its introduction and "needs" text and the question
+  is approved. A practice with no approved questions has no FAQ section.
+
+## References and listing rules
+
+Any reference may be blank, deleted, malformed or point at something unlisted:
+an editor can add a row and never pick a record, and imported documents can
+hold anything. `resolveReferences` and `referenceId` in `lib/editor/records.ts`
+drop those quietly, so the page renders without them instead of failing.
+
+Practices and offices are listed by one rule each, used by every page that
+shows or links to them:
+
+- **Practice** (`listedPractices`, `listedPracticeKeys`): approved (or pending
+  in the preview), a unique permanent address, a name, a summary and a
+  category. Used by the practice pages, Home, people and matters.
+- **Office** (`listedOffices`, `listedOfficeKeys`): approved (or pending in the
+  preview), a unique link key, a name and an address. Used by Contact, the
+  footer and people's office filters.
+
+So a person never points at a practice page that doesn't exist, and the
+People Office filter never offers an office missing from Contact.
 
 [`tests/editor-pages.test.ts`](../tests/editor-pages.test.ts) writes today's
 contact details, FAQs, Firm and SME copy as editor documents and gets the same

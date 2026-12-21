@@ -1,10 +1,10 @@
-import { faqPages } from "@/lib/editor/faqs";
+import { faqPlaces } from "@/lib/editor/faqs";
 import { pendingByDefault } from "./fields";
 
 export const faqTemplateId = (page: string) => `faq-${page}`;
 
 /** Starts a new FAQ on the page whose list the editor opened. */
-export const faqTemplates = faqPages.map(({ value, title }) => ({
+export const faqTemplates = faqPlaces.map(({ value, title }) => ({
   id: faqTemplateId(value),
   title: `FAQ on ${title}`,
   schemaType: "faq",
