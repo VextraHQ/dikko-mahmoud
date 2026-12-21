@@ -5,7 +5,6 @@ import {
   Container,
   Head,
   Heading,
-  Hr,
   Html,
   Img,
   Link,
@@ -18,27 +17,29 @@ import { emailBrand } from "@/content/enquiry-emails";
 import { getSiteUrl } from "@/lib/metadata";
 
 const navy = "#00264d";
-const blue = "#133964";
+const deepNavy = "#061a2e";
 const ink = "#101820";
 const slate = "#475569";
-const line = "#e2e8f0";
+const sky = "#b2e6fa";
+const mist = "#c7d6e6";
 const serif = "Georgia, 'Times New Roman', serif";
 const sans = "Arial, Helvetica, sans-serif";
 
 const text: CSSProperties = {
-  margin: "0 0 16px",
+  margin: 0,
   color: ink,
   fontFamily: sans,
-  fontSize: "15px",
-  lineHeight: "24px",
+  fontSize: "16px",
+  lineHeight: "26px",
+  overflowWrap: "anywhere",
 };
 
 export const emailStyles = {
   text,
-  quiet: { ...text, color: slate, fontSize: "13px", lineHeight: "20px" },
+  quiet: { ...text, color: slate, fontSize: "14px", lineHeight: "22px" },
   label: {
     ...text,
-    margin: "0 0 6px",
+    margin: "0 0 8px",
     color: slate,
     fontSize: "11px",
     fontWeight: 700,
@@ -48,42 +49,51 @@ export const emailStyles = {
   },
   lead: {
     ...text,
-    margin: 0,
     color: navy,
     fontFamily: serif,
-    fontSize: "20px",
-    lineHeight: "28px",
-    overflowWrap: "anywhere",
+    fontSize: "22px",
+    lineHeight: "30px",
   },
-  link: { color: blue, textDecoration: "underline" },
-  border: `1px solid ${line}`,
-  navy,
+  link: { color: "#00447b", textDecoration: "underline" },
+  panel: { background: "#effaff", padding: "28px" },
+  button: {
+    ...text,
+    borderRadius: "999px",
+    background: navy,
+    padding: "13px 28px",
+    color: "#fff",
+    fontSize: "15px",
+    fontWeight: 700,
+    lineHeight: "22px",
+    textDecoration: "none",
+  },
+  divider: "1px solid #e2e8f0",
 } satisfies Record<string, CSSProperties | string>;
 
-// Phones: less padding, a smaller heading, and label and value rows stack.
+// Phones: the email fills the screen, side-by-side columns stack.
 const phoneStyles = `
   @media only screen and (max-width: 480px) {
+    .email-canvas > tbody > tr > td { padding: 0 !important; }
     .email-pad > tbody > tr > td { padding-left: 24px !important; padding-right: 24px !important; }
-    .email-heading { font-size: 26px !important; line-height: 32px !important; }
-    .email-label, .email-value { display: block !important; width: 100% !important; }
-    .email-label { padding-bottom: 0 !important; border-bottom: 0 !important; }
-    .email-value { padding-top: 2px !important; }
-    .email-masthead-label { display: none !important; }
+    .email-heading { font-size: 32px !important; line-height: 38px !important; }
+    .email-stack { display: block !important; width: 100% !important; padding-left: 0 !important; padding-right: 0 !important; text-align: left !important; }
+    .email-stack + .email-stack { padding-top: 24px !important; }
   }
 `;
 
 /**
- * The letterhead both enquiry emails share: a navy masthead with the logo, a
- * serif heading, the content, and a signature that names the firm in text.
- * Fonts are the mail app's own, so opening an email loads only the logo. With
- * images off, the logo's alt text, the signature and the From name still say
- * who wrote. The masthead's colour is also a background image, which mail apps
- * that darken emails leave alone, so the white logo stays readable.
+ * The letterhead both enquiry emails share, built like the site's own pages: a
+ * navy opening with the logo and a white serif title, a white body, and a deep
+ * navy close that names the firm in text. Fonts are the mail app's own, so
+ * opening an email loads only the logo.
+ *
+ * Only the logo's band is protected (`email-keep`, a colour that is also a
+ * background image) from mail apps that swap light and dark. The title's band
+ * is not: its background and text have to swap together to stay readable.
  */
 export function EmailShell({
   preview,
-  label,
-  status,
+  eyebrow,
   heading,
   dateline,
   footer,
@@ -91,10 +101,9 @@ export function EmailShell({
   children,
 }: {
   preview: string;
-  label?: string;
-  status?: ReactNode;
+  eyebrow: ReactNode;
   heading: string;
-  dateline?: ReactNode;
+  dateline?: string;
   footer: string;
   logoSrc?: string;
   children: ReactNode;
@@ -107,118 +116,131 @@ export function EmailShell({
         <style>{phoneStyles}</style>
       </Head>
       <Preview>{preview}</Preview>
-      <Body style={{ margin: 0, padding: "32px 0", background: "#eef2f6" }}>
-        <Container
-          style={{
-            maxWidth: "600px",
-            background: "#fff",
-            border: emailStyles.border,
-          }}
-        >
-          <Section
-            className="email-pad email-keep"
-            bgcolor={navy}
-            style={{
-              background: navy,
-              backgroundImage: `linear-gradient(${navy}, ${navy})`,
-              padding: "28px 40px",
-            }}
-          >
-            <Row>
-              <Column style={{ verticalAlign: "middle" }}>
-                <Img
-                  src={logoSrc}
-                  alt={emailBrand.name}
-                  width="148"
-                  height="50"
+      <Body style={{ margin: 0, background: "#eef2f6" }}>
+        <Section className="email-canvas" style={{ padding: "40px 0" }}>
+          <Container style={{ maxWidth: "600px", background: "#fff" }}>
+            <Section
+              className="email-pad email-keep"
+              bgcolor={navy}
+              style={{
+                background: navy,
+                backgroundImage: `linear-gradient(${navy}, ${navy})`,
+                padding: "36px 48px 20px",
+              }}
+            >
+              <Img
+                src={logoSrc}
+                alt={emailBrand.name}
+                width="178"
+                height="60"
+                style={{
+                  color: "#fff",
+                  fontFamily: serif,
+                  fontSize: "18px",
+                  lineHeight: "60px",
+                }}
+              />
+            </Section>
+            <Section
+              className="email-pad"
+              bgcolor={navy}
+              style={{ background: navy, padding: "24px 48px 48px" }}
+            >
+              <Text style={{ ...emailStyles.label, margin: 0, color: sky }}>
+                {eyebrow}
+              </Text>
+              <Heading
+                as="h1"
+                className="email-heading"
+                style={{
+                  margin: "12px 0 0",
+                  color: "#fff",
+                  fontFamily: serif,
+                  fontSize: "40px",
+                  fontWeight: 400,
+                  letterSpacing: "-0.01em",
+                  lineHeight: "48px",
+                }}
+              >
+                {heading}
+              </Heading>
+              {dateline && (
+                <Text
                   style={{
-                    color: "#fff",
-                    fontFamily: serif,
-                    fontSize: "22px",
-                    lineHeight: "28px",
+                    ...emailStyles.quiet,
+                    margin: "14px 0 0",
+                    color: mist,
                   }}
-                />
-              </Column>
-              {label && (
+                >
+                  {dateline}
+                </Text>
+              )}
+            </Section>
+
+            <Section
+              className="email-pad"
+              style={{ padding: "44px 48px 48px" }}
+            >
+              {children}
+            </Section>
+
+            <Section
+              className="email-pad"
+              bgcolor={deepNavy}
+              style={{ background: deepNavy, padding: "32px 48px" }}
+            >
+              <Row>
                 <Column
-                  align="right"
-                  className="email-masthead-label"
-                  style={{ verticalAlign: "middle" }}
+                  className="email-stack"
+                  style={{ verticalAlign: "bottom" }}
                 >
                   <Text
                     style={{
-                      ...emailStyles.label,
-                      margin: 0,
-                      color: "#c7d6e6",
+                      ...emailStyles.lead,
+                      color: "#fff",
+                      fontSize: "18px",
+                      lineHeight: "26px",
                     }}
                   >
-                    {label}
+                    {emailBrand.name}
+                  </Text>
+                  <Text style={{ ...emailStyles.quiet, color: mist }}>
+                    {emailBrand.descriptor}
                   </Text>
                 </Column>
-              )}
-            </Row>
-          </Section>
-
-          <Section className="email-pad" style={{ padding: "40px 40px 8px" }}>
-            {status}
-            <Heading
-              as="h1"
-              className="email-heading"
-              style={{
-                margin: "0 0 12px",
-                color: navy,
-                fontFamily: serif,
-                fontSize: "30px",
-                fontWeight: 400,
-                lineHeight: "38px",
-                overflowWrap: "anywhere",
-              }}
-            >
-              {heading}
-            </Heading>
-            {dateline}
-            <Hr
-              style={{
-                width: "48px",
-                margin: "20px 0 28px",
-                border: 0,
-                borderTop: `2px solid ${navy}`,
-              }}
-            />
-            {children}
-          </Section>
-
-          <Section className="email-pad" style={{ padding: "8px 40px 36px" }}>
-            <Section style={{ borderTop: emailStyles.border }}>
+                <Column
+                  align="right"
+                  className="email-stack"
+                  style={{ verticalAlign: "bottom" }}
+                >
+                  <Link
+                    href={`mailto:${emailBrand.address}`}
+                    style={{
+                      ...emailStyles.quiet,
+                      color: sky,
+                      textDecoration: "underline",
+                    }}
+                  >
+                    {emailBrand.address}
+                  </Link>
+                </Column>
+              </Row>
+            </Section>
+          </Container>
+          <Container style={{ maxWidth: "600px" }}>
+            <Section className="email-pad" style={{ padding: "20px 48px" }}>
               <Text
                 style={{
-                  ...emailStyles.lead,
-                  margin: "24px 0 2px",
-                  fontSize: "17px",
-                  lineHeight: "24px",
+                  ...emailStyles.quiet,
+                  fontSize: "13px",
+                  lineHeight: "20px",
                 }}
-              >
-                {emailBrand.name}
-              </Text>
-              <Text style={{ ...emailStyles.quiet, margin: "0 0 2px" }}>
-                {emailBrand.descriptor}
-              </Text>
-              <Text style={{ ...emailStyles.quiet, margin: "0 0 16px" }}>
-                <Link
-                  href={`mailto:${emailBrand.address}`}
-                  style={emailStyles.link}
-                >
-                  {emailBrand.address}
-                </Link>
-              </Text>
-              <Text
-                style={{ ...emailStyles.quiet, margin: 0, fontSize: "12px" }}
               >
                 {footer}
               </Text>
             </Section>
-          </Section>
-        </Container>
+          </Container>
+        </Section>
       </Body>
     </Html>
   );

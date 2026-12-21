@@ -4,7 +4,11 @@ import { EnquiryNotification } from "@/components/email/enquiry-notification";
 import { EnquiryReceipt } from "@/components/email/enquiry-receipt";
 import { enquiryReasons } from "@/content/contact-page";
 import { notificationEmail, receiptEmail } from "@/content/enquiry-emails";
-import { enquiryOverview, enquirySubject } from "@/lib/email/enquiry-details";
+import {
+  enquiryOverview,
+  enquirySubject,
+  replyLink,
+} from "@/lib/email/enquiry-details";
 import { renderEmail } from "@/lib/email/render";
 import { enquirySchema, type Enquiry } from "@/lib/enquiry";
 import {
@@ -43,6 +47,24 @@ describe("enquiry subject", () => {
       topic: "Invoice\r\nBcc: other@example.com",
     });
     expect(subject).not.toMatch(/[\r\n]/);
+  });
+});
+
+describe("reply link", () => {
+  it("opens a reply to the sender under the same subject", () => {
+    const link = new URL(replyLink(fullEnquiry));
+    expect(link.protocol).toBe("mailto:");
+    expect(link.pathname).toBe("sender@example.com");
+    expect([...link.searchParams]).toEqual([
+      ["subject", `Re: ${enquirySubject(fullEnquiry)}`],
+    ]);
+  });
+
+  it("keeps whatever the sender typed inside the subject", () => {
+    const link = new URL(
+      replyLink({ ...topicEnquiry, topic: "A & B?&bcc=other@example.com" }),
+    );
+    expect([...link.searchParams.keys()]).toEqual(["subject"]);
   });
 });
 
@@ -112,6 +134,12 @@ describe("firm notification", () => {
       expect(text).toContain(value);
     }
     expect(text).not.toContain("<");
+  });
+
+  it("shows the reply button in HTML and leaves its link out of plain text", async () => {
+    const { html, text } = await notification(fullEnquiry);
+    expect(html).toContain(notificationEmail.reply);
+    expect(text).not.toContain("subject=");
   });
 
   it("names every enquiry reason", async () => {

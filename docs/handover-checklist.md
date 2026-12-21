@@ -262,7 +262,9 @@ test has passed yet.
       [20 December entry](implementation-log.md#2026-12-20--enquiry-emails-and-simulated-delivery)),
       then given an editorial letterhead and rechecked at desktop, 390 and
       320px, with long text, images off, simulated dark mode and plain text
-      ([21 December](implementation-log.md#2026-12-21--enquiry-email-design-and-submission-ids)).
+      ([21 December](implementation-log.md#2026-12-21--enquiry-email-design-and-submission-ids)),
+      then redesigned to match the site's page headers and footer
+      ([second pass](implementation-log.md#2026-12-21--enquiry-emails-second-design-pass)).
       Open: Codex's re-review and Hassan's approval of both previews.
 - [x] Test submission outcomes locally with fake delivery and guard responses for
       invalid/honeypot/blocked submissions, provider rejection and timeout,

@@ -19,6 +19,12 @@ export function enquirySubject(enquiry: Enquiry) {
     .join(" · ");
 }
 
+/** Opens a reply to the sender, under the same subject. */
+export function replyLink(enquiry: Enquiry) {
+  const subject = encodeURIComponent(`Re: ${enquirySubject(enquiry)}`);
+  return `mailto:${enquiry.email}?subject=${subject}`;
+}
+
 /** Nigerian time, whatever the server's own time zone is. */
 function formatReceivedAt(receivedAt: Date) {
   const text = new Intl.DateTimeFormat("en-GB", {

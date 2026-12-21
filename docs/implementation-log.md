@@ -229,3 +229,34 @@ was sent and no provider is connected.
 - **Remaining gates:** Codex's re-review, Hassan's approval of both emails and
   the new failure wording, the firm's approval of all wording, and the live
   provider stage.
+
+## 2026-12-21 — Enquiry emails: second design pass
+
+Hassan asked for a stronger design after reviewing the first pass. Local only;
+nothing is sent.
+
+- **Shared layout:** the logo, label and title now sit together in one navy
+  opening, like the site's page headers, and the email closes on the footer's
+  deep navy. The short navy rule and most hairlines are gone. Phones show the
+  email edge to edge.
+- **Notification:** reason and sender side by side, the message in larger text
+  without the side rule, and a pale-blue panel with the contact details and a
+  new "Reply by email" button (`replyLink` in `lib/email/enquiry-details.ts`).
+- **Receipt:** the acknowledgement leads in serif, and the confidentiality and
+  relationship notes share one panel. Wording is unchanged; the firm's name no
+  longer splits across lines.
+- **Dark-mode correction:** the first pass put a pale label on the protected
+  masthead, where an app that swaps text colours would make it dark on navy.
+  Only the logo sits on the protected band now.
+- Files: `components/email/{email-shell,enquiry-notification,enquiry-receipt}.tsx`,
+  `content/enquiry-emails.ts`, `lib/email/enquiry-details.ts`,
+  `tests/enquiry-emails.test.ts`, `docs/integrations/email.md`.
+- **Local verification:** `pnpm format:check`, `pnpm lint`, `pnpm typecheck`,
+  `pnpm test` (259 tests), `pnpm knip`, `pnpm build` and `git diff --check`
+  passed. Rendered at 640, 390 and 320px with the longest allowed text,
+  required fields only, images off, simulated dark mode (full colour swap,
+  logo band left alone) and plain text.
+- **Not verified:** real mail apps and their dark modes, and how the reply
+  button behaves in them.
+- **Remaining gates:** Codex's re-review, Hassan's approval of both emails and
+  the firm's approval of all wording.

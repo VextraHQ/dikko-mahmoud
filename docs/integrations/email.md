@@ -73,25 +73,32 @@ firm's email. Both keep every entry.
   form to send their own words to a stranger.
 - The receipt promises no reply, review or next step. All of its wording is a
   draft for the firm to approve.
-- Both share one letterhead (`email-shell.tsx`): a navy masthead with the
-  white logo, a Georgia serif heading with a short navy rule, hairline
-  dividers and a signature naming the firm in text. Body text is Arial. The
-  site's Newsreader and Manrope are web fonts, which many mail apps block.
-- The notification's heading is always "New enquiry", with the arrival time
-  (Nigerian time) and the reply note beneath it. Then come what it is about
-  (with the area of law or topic), who sent it (with their organisation), the
-  message, and last the email and phone rows.
-- The receipt follows the Contact page's confirmation: a green "Enquiry
-  received" line with a tick, a serif heading, then the existing
-  acknowledgement, confidentiality and relationship wording, unchanged.
+- Both share one letterhead (`email-shell.tsx`), built like the site's own
+  pages: the white logo, a small pale-blue label and a large white serif title
+  in one navy opening, a white body, and a deep-navy close naming the firm in
+  text. The small print sits below it. On phones the email fills the screen.
+- Titles are Georgia and body text is Arial. The site's Newsreader and Manrope
+  are web fonts, which many mail apps block. There is no photograph: Outlook
+  handles background images badly and many readers have images off.
+- The notification's title is always "New enquiry", with the arrival time
+  (Nigerian time) beneath it. What it is about and who sent it sit side by
+  side (stacked on phones), then the message in the largest body text, then a
+  pale-blue panel with the email, phone and a "Reply by email" button. The
+  button opens a reply to the sender under the same subject, so it still works
+  from a forwarded copy. The plain-text version leaves the button out, because
+  the address is already there.
+- The receipt opens with "Enquiry received", a tick and the thank-you title,
+  then the acknowledgement in serif, and the confidentiality and relationship
+  notes together in one pale-blue panel. The wording is unchanged.
 - Emails load no web fonts or trackers, only the logo. With images off, the
   logo's alt text, the signature (and, in the receipt, the first sentence)
   still name the firm.
 - Dark mode: the emails declare themselves light, so Apple Mail and iOS Mail
-  show them as designed. Apps that darken every email (Gmail's apps, Outlook)
-  leave the masthead alone because its colour is also a background image, so
-  the white logo stays readable. This was checked with a simulation, not in
-  those apps.
+  should show them as designed. For apps that swap light and dark themselves,
+  only the logo's band is protected (its colour is also a background image), so
+  the white logo stays readable. The title and closing bands are left to swap
+  background and text together: they turn pale with dark text, which is
+  plainer but readable. This was checked with a simulation, not in real apps.
 
 ## Where the code lives
 
@@ -100,7 +107,7 @@ firm's email. Both keep every entry.
 | Wording                 | `content/enquiry-emails.ts`                                                           |
 | Shell and templates     | `components/email/email-shell.tsx`, `enquiry-notification.tsx`, `enquiry-receipt.tsx` |
 | Previews                | `components/email/previews/` (samples from `tests/fixtures/enquiries.ts`)             |
-| Subject and field list  | `lib/email/enquiry-details.ts`                                                        |
+| Subject, reply, fields  | `lib/email/enquiry-details.ts`                                                        |
 | HTML and plain text     | `lib/email/render.ts`                                                                 |
 | Guards                  | `lib/email/guard.ts`                                                                  |
 | Order, retries, timeout | `lib/email/send-enquiry.ts`                                                           |
