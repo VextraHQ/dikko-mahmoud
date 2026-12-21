@@ -277,8 +277,10 @@ with preview fixtures while the firm prepares final content.
       Public reads never open a draft, and half-filled text or downloads are
       handled safely (the
       [safety entry](implementation-log.md#2026-12-21--safe-insights-text-and-downloads-protected-addresses)).
-      All of this is checked locally with fixtures only; Codex's re-review, the
-      live Studio and firm confirmation of the fields are open.
+      Codex accepted this local work on 21 December (the
+      [acceptance entry](implementation-log.md#2026-12-21--combined-cms-and-enquiry-branch-accepted)).
+      It is checked with fixtures only; the live Studio and firm confirmation of
+      the fields are open.
 - [ ] (Phases 4–7) In the authorised CMS environment, verify designated editors
       can create, preview, approve through the agreed workflow, publish, feature
       and unpublish an article. Verify authenticated draft preview, server-only
@@ -306,7 +308,7 @@ test has passed yet.
 
 - [ ] Agree recipient routing, firm-owned sending domain, DNS operator,
       receipt wording and whether any persistent enquiry storage is needed.
-- [ ] Render the firm notification and visitor receipt locally in
+- [x] Render the firm notification and visitor receipt locally in
       HTML and plain text from one branded React Email shell. Review both previews
       with all enquiry reasons, long messages, absent optional fields, narrow
       widths and images disabled. Keep the sample receipt minimal. Built and
@@ -319,7 +321,10 @@ test has passed yet.
       ([second pass](implementation-log.md#2026-12-21--enquiry-emails-second-design-pass)),
       then split into two designs: a letter for visitors, a work item for the firm
       ([third pass](implementation-log.md#2026-12-21--two-email-designs-and-lasting-uncertainty)).
-      Open: Codex's re-review and Hassan's approval of both previews.
+      Hassan settled the final designs and Codex accepted them on 21 December
+      ([acceptance](implementation-log.md#2026-12-21--combined-cms-and-enquiry-branch-accepted)).
+      Real mail apps and the firm's approval of the wording are covered by the
+      items around this one.
 - [x] Test submission outcomes locally with fake delivery and guard responses for
       invalid/honeypot/blocked submissions, provider rejection and timeout,
       duplicate retries and receipt failure after firm notification acceptance.
@@ -413,11 +418,10 @@ test has passed yet.
 
 ## Recommended order from here
 
-1. Review the completed local Insights walkthrough. Use it to scope live Studio
-   and later CMS batches, including People office filtering.
-2. Build and test enquiry templates and submission outcomes in a separate local
-   batch. Collect approved content, photography, account access, sender details,
-   the website-domain decision and old-site handover in parallel.
+1. Done locally: the CMS models, enquiry templates and submission outcomes,
+   accepted on 21 December.
+2. Collect account access, sender details, approved content, photography, the
+   website-domain decision and old-site handover from the firm.
 3. Verify the approved services when access and DNS are available. Migrate
    approved records and media as they arrive, then verify redirects and run
    the staged checks with real content.

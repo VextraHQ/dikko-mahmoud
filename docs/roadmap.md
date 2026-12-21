@@ -7,6 +7,11 @@ the remaining content is prepared. The next batch is local CMS and enquiry
 development using preview data. Final migration, live service setup and release
 remain dependent on their respective inputs in the [delivery checklist](handover-checklist.md).
 
+**21 December development update:** Codex accepted the local CMS and enquiry
+work, now together on `feat/sanity-cms`. `main` stays at its earlier reviewed
+checkpoint. Next is connecting and testing the firm's accounts, once the firm
+confirms them and each connection is approved.
+
 **24 November meeting update:** design finalised with Mustapha; the partners'
 written approval is still outstanding. Careers and Awards are on hold at the
 firm's request and are not launch dependencies unless explicitly resumed.
@@ -41,7 +46,7 @@ Terms are in the agreed scope, awaiting the firm's written acknowledgement.
 
 Capital Markets placement, final practice names, current biographies, media,
 permissions, SME/legal text and missing contact details remain firm review gates.
-Local CMS and enquiry development are next. Live provider setup needs firm-owned
+Local CMS and enquiry development are accepted. Live provider setup needs firm-owned
 access and deployment remains a separate release milestone.
 
 ## People checkpoint history
@@ -117,7 +122,7 @@ Careers is the remaining unbuilt primary route checkpoint. Contact delivery
 | 5i. Careers                                 | Hold     | Firm deferred on 24 November; remains unbuilt and hidden; resume only on instruction  |
 | 5j. Motion                                  | Complete | Native CSS motion, no animation library; signed off 15 November; Home unchanged       |
 | 5k. Awards                                  | Hold     | Section/archive retained but disabled on 24 November, including preview and sitemap   |
-| 6. CMS and service integrations             | Next     | Build local schemas and enquiry workflow first; live setup follows access             |
+| 6. CMS and service integrations             | Next     | Local schemas and enquiry workflow accepted 21 December; live setup follows access    |
 | 7. Launch readiness                         | Later    | Content, accessibility, SEO, security, and deployment verified                        |
 
 ## Open reminders

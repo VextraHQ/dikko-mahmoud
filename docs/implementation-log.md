@@ -800,3 +800,19 @@ shortens the footer on phones, and questioned the date in the internal header.
 - **Remaining gates:** Codex's review of this branch. Sanity, Resend,
   Turnstile, Upstash and deployment stay unconnected until the firm confirms
   its accounts and each connection is approved.
+
+## 2026-12-21 — Combined CMS and enquiry branch accepted
+
+Codex accepted `feat/cms-enquiry-integration` at `687dbd3` after an independent
+review: all 377 tests, the production build, formatting, lint, typecheck and
+Knip passed, Sanity schema validation reported no errors or warnings, the
+earlier Insights findings are resolved, and the long-message email renders
+correctly on desktop and mobile.
+
+- The reviewed work moves into `feat/sanity-cms` as a fast-forward, keeping
+  every commit. `main` stays at `46de268`.
+- **Files:** this log, `docs/handover-checklist.md` and `docs/roadmap.md`.
+- **Remaining gates:** the firm's accounts, then live tests of the Studio,
+  preview, page refresh, email delivery, Turnstile and rate limits. Each
+  connection needs its own approval. Real mail apps are not tested, and the firm
+  has not yet approved the email wording.
