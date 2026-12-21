@@ -201,6 +201,109 @@ describe("Insights editor fixture", () => {
     }
   });
 
+  it("treats half-written text, sources and dates as unfinished", () => {
+    const span = { _type: "span", _key: "s", text: "Sample text", marks: [] };
+    const text = { _type: "block", _key: "text", children: [span] };
+    const linked = { ...text, children: [{ ...span, marks: ["m"] }] };
+    const table = {
+      _type: "comparisonTable",
+      _key: "table",
+      caption: "Sample table",
+      headers: ["One"],
+      rows: [{ _key: "row", cells: ["Cell"] }],
+    };
+    const blocks: unknown[] = [
+      null,
+      "text",
+      { _type: "block", _key: "a" },
+      { _type: "block", _key: "a", children: [null] },
+      { _type: "block", _key: "a", children: [{ _type: "span" }] },
+      { ...text, markDefs: [null] },
+      { ...linked, markDefs: [{ _type: "link", _key: "m" }] },
+      { ...linked, markDefs: [{ _type: "citation", _key: "m" }] },
+      { _type: "takeaways", _key: "a" },
+      { _type: "takeaways", _key: "a", title: "In short", items: [null] },
+      { _type: "takeaways", _key: "a", title: null, items: ["Point"] },
+      { ...table, headers: undefined },
+      { ...table, rows: undefined },
+      { ...table, rows: [null] },
+      { ...table, rows: [{ _key: "row" }] },
+      { _type: "articleImage", _key: "a" },
+      { _type: "articleImage", _key: "a", image: { alt: "Sample" } },
+      { _type: "articleImage", _key: "a", image: { asset: null } },
+    ];
+    const drafts = [
+      ...blocks.map((block) => ({ body: [text, block] })),
+      { references: [null] },
+      { references: [{ id: "source" }] },
+      { revisedAt: "2000-01-01T00:00:00Z" },
+    ].map((fields) => ({ ...fixture, authors: published.authors, ...fields }));
+
+    expect(project([{ ...fixture, body: [text, table] }]).index).toHaveLength(
+      1,
+    );
+    for (const draft of drafts) {
+      expect(project([draft]).index).toEqual([]);
+      expect(project([published, draft]).index).toMatchObject([
+        { id: slug, title: published.title },
+      ]);
+      const live = { ...draft, _id: published._id, demoOnly: false };
+      const approved = { ...live, publicationStatus: "approved" as const };
+      expect(project([approved], publicRead).index).toEqual([]);
+    }
+  });
+
+  it("reads images inside the text with their file", () => {
+    const image = {
+      _type: "articleImage",
+      _key: "inline",
+      image: fixture.image,
+    };
+    const body = [...(fixture.body as object[]), image];
+    const article = resolveInsight(
+      slug,
+      preview,
+      project([{ ...fixture, body }]),
+    );
+    expect(article?.body.at(-1)).toMatchObject({
+      image: { src: fixture.image?.asset?.url, alt: fixture.image?.alt },
+    });
+  });
+
+  it("never opens a draft on a public read", () => {
+    const draft = new Proxy(fixture, {
+      get(target, field) {
+        if (field === "_id") return target._id;
+        throw new Error(`Public read opened the draft's ${String(field)}`);
+      },
+    });
+    expect(project([published, draft], publicRead).index).toMatchObject([
+      { id: slug, title: published.title },
+    ]);
+  });
+
+  it("protects the published address even while that article is incomplete", () => {
+    const incomplete: InsightEditorDocument[] = [
+      { ...published, title: undefined },
+      { ...published, body: undefined },
+      { ...published, authors: [null] },
+      { ...published, publicationStatus: "withheld" },
+    ];
+    const draft = { ...fixture, title: "Changed in draft" };
+    const moved = { ...draft, slug: { current: "different-slug" } };
+    for (const record of incomplete) {
+      for (const documents of [
+        [record, moved],
+        [moved, record],
+      ])
+        expect(project(documents).index).toEqual([]);
+      expect(project([record, draft]).index).toMatchObject([
+        { id: slug, title: draft.title },
+      ]);
+      expect(project([record, draft], publicRead).index).toEqual([]);
+    }
+  });
+
   it("previews a draft whose optional fields are still blank", () => {
     const data = project([
       {
@@ -275,14 +378,35 @@ describe("Insights editor fixture", () => {
       ...fixture.attachment!,
       asset: { ...fixture.attachment!.asset!, mimeType: "text/html" },
     };
-    for (const attachment of [undefined, invalidFile]) {
-      const detail = resolveInsight(
-        slug,
-        preview,
-        project([{ ...fixture, attachment }]),
-      );
-      expect(detail?.id).toBe(slug);
-      expect(detail?.download).toBeUndefined();
+    const { title, asset } = fixture.attachment!;
+    const attachments: InsightEditorDocument["attachment"][] = [
+      undefined,
+      null,
+      {},
+      { title },
+      { asset },
+      { title: null, asset },
+      { title: " ", asset },
+      { title, asset: null },
+      { title, asset: {} },
+      { title, asset: { ...asset, originalFilename: null } },
+      invalidFile,
+    ];
+    for (const attachment of attachments) {
+      const draft = { ...fixture, attachment };
+      const live = { ...published, attachment };
+      for (const [documents, options] of [
+        [[draft], preview],
+        [[live, draft], publicRead],
+      ] as const) {
+        const detail = resolveInsight(
+          slug,
+          options,
+          project(documents, options),
+        );
+        expect(detail?.id).toBe(slug);
+        expect(detail?.download).toBeUndefined();
+      }
     }
     const download = resolveInsight(
       slug,

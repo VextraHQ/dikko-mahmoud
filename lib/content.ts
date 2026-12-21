@@ -3,8 +3,8 @@
 // never decide what counts as publishable.
 
 /** True when a string has visible characters. */
-export function hasText(value?: string | null): value is string {
-  return Boolean(value?.trim());
+export function hasText(value?: unknown): value is string {
+  return typeof value === "string" && value.trim() !== "";
 }
 
 /** Keeps the first record for each `id`, preserving order. */

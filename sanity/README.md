@@ -133,9 +133,16 @@ People Office filter never offers an office missing from Contact.
 
 Insights chooses versions by the same rule (`addressedRecords`): in the
 preview a draft replaces the published article only if it keeps the published
-address. An article also needs a title, type, date, text, an author and no
-broken reference or image. Until a draft has them all, the preview keeps showing
-the published article; an unfinished article that was never published stays out.
+address, and that address counts even when the published article is itself
+incomplete or withheld. An article also needs a title, type, dates in order, an
+author, text a page can render and no broken reference or image. Half-filled
+boxes, tables, links, citations and sources count as unfinished
+(`contentIssues` in `lib/insights/content-rules.ts`). Until a draft has them
+all, the preview keeps showing the published article; an unfinished article
+that was never published stays out. A download without its label or a supported
+file is left off, and the article still shows.
+
+Public reads never open a draft, so nothing an editor saves can affect them.
 
 [`tests/editor-pages.test.ts`](../tests/editor-pages.test.ts) writes today's
 contact details, FAQs, Firm and SME copy as editor documents and gets the same

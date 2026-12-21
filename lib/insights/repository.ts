@@ -17,11 +17,11 @@ import { previewOptions } from "@/lib/preview";
 import {
   articlePlainText,
   estimateReadTime,
-  safeArticleHref,
   shortenText,
   validInsightImage,
 } from "@/lib/insights/article";
 import { matchesSearch } from "@/lib/search";
+import { contentIssues } from "@/lib/insights/content-rules";
 import { projectInsightEditorData } from "@/lib/insights/editor-data";
 import { defaultInsightView, insightPageSize } from "@/lib/insights/query";
 import {
@@ -112,60 +112,7 @@ export function insightIssues(
     )
   )
     issues.push("practice");
-  if (!content?.body.length || !articlePlainText(content.body).trim())
-    issues.push("body");
-  if (content) {
-    const keys = content.body.map((block) => block._key);
-    if (
-      keys.some((key) => !key || !/^[a-zA-Z0-9_-]+$/.test(key)) ||
-      new Set(keys).size !== keys.length
-    )
-      issues.push("duplicate-key");
-    const refs = new Set(content.references.map((ref) => ref.id));
-    for (const block of content.body) {
-      if (
-        !["block", "takeaways", "comparisonTable", "articleImage"].includes(
-          block._type,
-        )
-      )
-        issues.push("unknown-block");
-      if (block._type === "block") {
-        if (
-          !["normal", "h2", "h3", "blockquote"].includes(
-            String(block.style ?? "normal"),
-          )
-        )
-          issues.push("unknown-style");
-        for (const mark of block.markDefs ?? []) {
-          if (mark._type === "link" && !safeArticleHref(mark.href))
-            issues.push("unsafe-link");
-          if (mark._type === "citation" && !refs.has(String(mark.referenceId)))
-            issues.push("citation");
-          if (!["link", "citation"].includes(mark._type))
-            issues.push("unknown-mark");
-        }
-        const allowedMarks = new Set([
-          "strong",
-          "em",
-          "code",
-          ...(block.markDefs ?? []).map((mark) => mark._key),
-        ]);
-        if (
-          !Array.isArray(block.children) ||
-          block.children.some(
-            (span) =>
-              span._type !== "span" ||
-              (span.marks as string[] | undefined)?.some(
-                (mark) => !allowedMarks.has(mark),
-              ),
-          )
-        )
-          issues.push("unsupported-span");
-      }
-    }
-    if (content.references.some((ref) => !safeArticleHref(ref.href)))
-      issues.push("unsafe-reference");
-  }
+  issues.push(...contentIssues(content));
   return [...new Set(issues)];
 }
 

@@ -430,6 +430,17 @@ describe("article structure and reading", () => {
         preview,
       ),
     ).toContain("unknown-block");
+    const halfWritten = {
+      _type: "takeaways",
+      _key: "half",
+    } as unknown as InsightBlock;
+    expect(
+      insightIssues(
+        first,
+        { ...content, body: [...content.body, halfWritten] },
+        preview,
+      ),
+    ).toEqual(["incomplete-content"]);
     const unsafe = {
       _type: "block" as const,
       _key: "unsafe",

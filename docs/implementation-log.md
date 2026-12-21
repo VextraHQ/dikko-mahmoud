@@ -522,3 +522,30 @@ fixture-only.
   withheld draft.
 - **Not verified:** a signed-in Studio and a real Sanity preview.
 - **Remaining gates:** Codex's re-review and the phase 4 Studio walkthrough.
+
+## 2026-12-21 — Safe Insights text and downloads, protected addresses
+
+Codex's final CMS correction. Local and fixture-only.
+
+- **Before:** a download without a label, or a half-filled takeaways box, in any
+  document crashed every Insights read, public ones included. When the
+  published article was incomplete, a draft could take a new address.
+- **After:** public reads never open drafts. Versions are chosen before articles
+  are checked, so the published address holds even if that article cannot
+  render. Text, sources and downloads are checked field by field
+  (`contentIssues`, moved from the repository into
+  `lib/insights/content-rules.ts` and shared with it).
+- **Also closed:** a draft with a blank link or citation, or a revision date
+  before its publication date, hid the published article in the preview.
+  Images inside the text were not converted from Studio's format, so an article
+  with one would never have shown.
+- `hasText` now accepts any value and is false for anything but text.
+- Files: `lib/insights/content-rules.ts` (new), `lib/insights/editor-data.ts`,
+  `lib/insights/repository.ts`, `lib/editor/records.ts`, `lib/content.ts`,
+  `tests/insights-editor.test.ts`, `tests/insights.test.ts`,
+  `sanity/README.md`, `docs/handover-checklist.md`.
+- **Local verification:** `pnpm format:check`, `pnpm lint`, `pnpm typecheck`,
+  `pnpm test` (332 tests), `pnpm knip`, `pnpm build`, `sanity schema validate`
+  and `git diff --check` passed. Built browser files hold no draft biography or
+  pending matter text. Codex's cases failed before the fix and pass now.
+- **Not verified:** a signed-in Studio and a real Sanity preview.

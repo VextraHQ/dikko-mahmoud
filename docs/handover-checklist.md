@@ -274,6 +274,9 @@ with preview fixtures while the firm prepares final content.
       Insights now follows the same version rules, so an unfinished draft or an
       attempted address change keeps the published article in the preview (the
       [Insights entry](implementation-log.md#2026-12-21--insights-drafts-follow-the-shared-version-rules)).
+      Public reads never open a draft, and half-filled text or downloads are
+      handled safely (the
+      [safety entry](implementation-log.md#2026-12-21--safe-insights-text-and-downloads-protected-addresses)).
       All of this is checked locally with fixtures only; Codex's re-review, the
       live Studio and firm confirmation of the fields are open.
 - [ ] (Phases 4–7) In the authorised CMS environment, verify designated editors

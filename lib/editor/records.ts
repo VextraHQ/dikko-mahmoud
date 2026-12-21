@@ -107,13 +107,22 @@ export function fixedRecord<Document extends EditorDocument>(
   )?.document;
 }
 
-/** Records the firm's approval allows, with a valid address nobody else uses. */
+/**
+ * Records the firm's approval allows, with a valid address nobody else uses.
+ * In the preview, a draft `isFinished` refuses leaves the published version in
+ * place. The published address counts even when that version cannot render.
+ */
 export function addressedRecords<Document extends AddressedDocument>(
   documents: readonly Document[],
   options: PreviewOptions,
+  isFinished: (draft: Document) => boolean = () => true,
 ) {
-  const versions = selectVersions(documents, options, (draft, published) =>
-    isPermanentKey(draft.slug?.current, published?.slug?.current),
+  const versions = selectVersions(
+    documents,
+    options,
+    (draft, published) =>
+      isPermanentKey(draft.slug?.current, published?.slug?.current) &&
+      isFinished(draft),
   );
   const slugCounts = new Map<string, number>();
   for (const { slug } of versions.values()) {

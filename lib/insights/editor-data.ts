@@ -1,13 +1,16 @@
 import { hasText } from "@/lib/content";
 import {
   addressedRecords,
+  cleanList,
+  cleanText,
   referenceId,
   referenceKeys,
   resolveReferences,
   type AddressedDocument,
   type References,
 } from "@/lib/editor/records";
-import { articlePlainText, validInsightImage } from "@/lib/insights/article";
+import { validInsightImage } from "@/lib/insights/article";
+import { contentIssues, isFields } from "@/lib/insights/content-rules";
 import type { PreviewOptions } from "@/lib/publication";
 import {
   insightTypes,
@@ -17,40 +20,41 @@ import {
 } from "@/types/insights";
 import type { InsightContent, InsightData } from "@/lib/insights/repository";
 
-type EditorImage = Omit<
-  InsightImage,
-  "src" | "width" | "height" | "focalPoint"
+type EditorImage = Partial<
+  Omit<InsightImage, "src" | "width" | "height" | "focalPoint">
 > & {
-  asset: { url: string; width: number; height: number };
+  asset?: { url?: string; width?: number; height?: number } | null;
 };
 
 type EditorFile = {
-  title: string;
+  title?: string | null;
   asset?: {
-    _id: string;
-    originalFilename: string;
-    mimeType: string;
+    _id?: string;
+    originalFilename?: string | null;
+    mimeType?: string;
     size?: number;
   } | null;
 };
 
 /**
  * Fields needed after an Insights document and its assets are read. A draft
- * can be saved half finished, so any of them may be missing.
+ * can be saved half finished, so any of them may be missing, and the text and
+ * sources stay unchecked until `contentIssues` reads them.
  */
 export type InsightEditorDocument = AddressedDocument &
   Partial<
     Omit<
       InsightSource,
       "id" | "authorIds" | "practiceIds" | "image" | "heroImage"
-    > &
-      Pick<InsightContent, "body" | "references">
+    >
   > & {
+    body?: unknown;
+    references?: unknown;
     authors?: References;
     practices?: References;
     image?: EditorImage | null;
     heroImage?: EditorImage | null;
-    attachment?: EditorFile;
+    attachment?: EditorFile | null;
   };
 
 export type InsightEditorData = {
@@ -65,11 +69,14 @@ const fileFormats = new Map([
   ["text/plain", "TXT"],
 ]);
 
-function normalizeDownload(file?: EditorFile): InsightDownload | undefined {
+/** A download with its label and a supported file, or none. */
+function normalizeDownload(
+  file: EditorFile | null | undefined,
+): InsightDownload | undefined {
   const asset = file?.asset;
-  const title = file?.title.trim();
-  const format = asset && fileFormats.get(asset.mimeType);
-  const filename = asset?.originalFilename.trim();
+  const title = cleanText(file?.title);
+  const format = fileFormats.get(asset?.mimeType ?? "");
+  const filename = cleanText(asset?.originalFilename);
   if (
     !asset?._id ||
     !title ||
@@ -93,14 +100,38 @@ function normalizeDownload(file?: EditorFile): InsightDownload | undefined {
 }
 
 function normalizeImage(image: EditorImage | null | undefined) {
-  if (!image?.asset || !image.credit?.trim()) return null;
+  if (!image?.asset || !hasText(image.credit)) return null;
   const { asset, ...fields } = image;
   return validInsightImage({
     ...fields,
     src: asset.url,
     width: asset.width,
     height: asset.height,
-  });
+  } as InsightImage);
+}
+
+/** Images inside the text arrive with their file, like the main image. */
+function normalizeBlock(block: unknown) {
+  return isFields(block) &&
+    block._type === "articleImage" &&
+    isFields(block.image) &&
+    "asset" in block.image
+    ? { ...block, image: normalizeImage(block.image) }
+    : block;
+}
+
+/** The text and sources, or null when a page could not render them. */
+function finishedContent(document: InsightEditorDocument) {
+  const blocks: unknown[] = Array.isArray(document.body) ? document.body : [];
+  const sources: unknown[] = Array.isArray(document.references)
+    ? document.references
+    : [];
+  const content = {
+    body: blocks.map(normalizeBlock),
+    references: sources,
+    download: normalizeDownload(document.attachment),
+  } as InsightContent;
+  return contentIssues(content).length ? null : content;
 }
 
 /** Every row resolves. A blank, malformed or deleted one does not. */
@@ -111,14 +142,15 @@ function allResolve(references: unknown, ids: ReadonlyMap<string, string>) {
 
 /**
  * The article's fields once everything it needs is filled in, or null while it
- * is unfinished: a title, type, date, text, at least one author, and no
- * broken reference or image.
+ * is unfinished: a title, type, dates in order, text a page can render, at
+ * least one author, and no broken reference or image.
  */
 function finishedArticle(
   document: InsightEditorDocument,
   input: InsightEditorData,
 ) {
-  const { title, type, publishedAt, body, authors, practices } = document;
+  const { title, type, publishedAt, revisedAt, authors, practices } = document;
+  const content = finishedContent(document);
   const authorIds = resolveReferences(authors, input.authorIds);
   const image = normalizeImage(document.image);
   const heroImage = normalizeImage(document.heroImage);
@@ -128,8 +160,8 @@ function finishedArticle(
     !type ||
     !publishedAt ||
     !Number.isFinite(Date.parse(publishedAt)) ||
-    !Array.isArray(body) ||
-    !hasText(articlePlainText(body)) ||
+    (revisedAt && !(Date.parse(revisedAt) >= Date.parse(publishedAt))) ||
+    !content ||
     !authorIds.length ||
     !allResolve(authors, input.authorIds) ||
     !allResolve(practices, input.practiceIds) ||
@@ -141,13 +173,13 @@ function finishedArticle(
   return {
     source: {
       title,
-      excerpt: document.excerpt ?? "",
+      excerpt: cleanText(document.excerpt) ?? "",
       type,
       authorIds,
       practiceIds: resolveReferences(practices, input.practiceIds),
       publishedAt,
-      revisedAt: document.revisedAt,
-      keywords: document.keywords ?? [],
+      revisedAt,
+      keywords: cleanList(document.keywords),
       demoOnly: document.demoOnly === true,
       image,
       heroImage: heroImage ?? undefined,
@@ -155,38 +187,30 @@ function finishedArticle(
       relatedIds: document.relatedIds,
       seo: document.seo,
     },
-    content: {
-      body,
-      references: document.references ?? [],
-      download: normalizeDownload(document.attachment),
-    },
+    content,
   };
 }
 
 /**
  * Articles that may render, by the version rules People and the other editor
- * records use (`addressedRecords`). Unfinished documents are set aside first,
- * so an unfinished draft, like one that tries to change its address, leaves
- * the published article in the preview.
+ * records use (`addressedRecords`). Public reads never open a draft. In the
+ * preview, an unfinished draft, or one that tries to change its address,
+ * leaves the published article in place.
  */
 export function projectInsightEditorData(
   input: InsightEditorData,
   options: PreviewOptions,
 ): InsightData & { homeIds: string[] } {
-  const articles = new Map(
-    input.documents.flatMap((document) => {
-      const article = finishedArticle(document, input);
-      return article ? [[document, article] as const] : [];
-    }),
-  );
-  const records = addressedRecords([...articles.keys()], options).flatMap(
-    ({ id, slug, document }) => {
-      const article = articles.get(document);
-      return article && (options.allowPreview || !article.source.demoOnly)
-        ? [{ id, slug, ...article }]
-        : [];
-    },
-  );
+  const records = addressedRecords(
+    input.documents,
+    options,
+    (draft) => finishedArticle(draft, input) !== null,
+  ).flatMap(({ id, slug, document }) => {
+    const article = finishedArticle(document, input);
+    return article && (options.allowPreview || !article.source.demoOnly)
+      ? [{ id, slug, ...article }]
+      : [];
+  });
   return {
     index: records.map(({ slug, source }) => ({ id: slug, ...source })),
     bodies: Object.fromEntries(
