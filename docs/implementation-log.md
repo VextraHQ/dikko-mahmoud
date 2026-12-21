@@ -361,3 +361,16 @@ shortens the footer on phones, and questioned the date in the internal header.
   `pnpm test` (266 tests), `pnpm knip`, `pnpm build` and `git diff --check`
   passed. Rendered at 640 and 390px, with required fields only and simulated
   dark mode. Real mail apps are not tested.
+
+## 2026-12-21 — Enquiry emails: one footer each
+
+- Hassan found the footer plus a separate line below it awkward. Each email now
+  ends with a single footer. The internal one holds the firm's name, the
+  internal-use note, and the website and arrival time; the visitor's one now
+  includes "If you did not send an enquiry…".
+- Files: `components/email/*`, `content/enquiry-emails.ts`,
+  `docs/integrations/email.md`.
+- **Local verification:** `pnpm format:check`, `pnpm lint`, `pnpm typecheck`,
+  `pnpm test` (266 tests), `pnpm knip`, `pnpm build` and `git diff --check`
+  passed. Rendered at 640 and 390px, with required fields only and simulated
+  dark mode. Real mail apps are not tested.

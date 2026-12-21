@@ -28,7 +28,7 @@ export function replyLink(enquiry: Enquiry) {
 /** Always Lagos time, whatever the server's own time zone is. */
 function formatReceivedAt(receivedAt: Date) {
   return new Intl.DateTimeFormat("en-GB", {
-    dateStyle: "long",
+    dateStyle: "medium",
     timeStyle: "short",
     timeZone: "Africa/Lagos",
   }).format(receivedAt);

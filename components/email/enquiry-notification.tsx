@@ -42,8 +42,8 @@ function Fact({
 /**
  * What the firm receives, laid out like the cover of a case file: a navy title
  * block, what it is about and who sent it, the message set like a letter, then
- * how to reach them, the reply button and an internal-use footer. No logo or images, so nothing is
- * blocked. The arrival time is in the small print: mail apps show it too.
+ * how to reach them, the reply button and an internal-use footer. No logo or
+ * images, so nothing is blocked.
  */
 export function EnquiryNotification({
   enquiry,
@@ -53,12 +53,8 @@ export function EnquiryNotification({
   receivedAt: Date;
 }) {
   const overview = enquiryOverview(enquiry, receivedAt);
-  const siteUrl = getSiteUrl();
   return (
-    <EmailShell
-      preview={copy.preview(enquiry.name)}
-      smallPrint={copy.smallPrint(overview.received)}
-    >
+    <EmailShell preview={copy.preview(enquiry.name)}>
       <Section
         className="email-pad"
         bgcolor={navy}
@@ -201,13 +197,11 @@ export function EnquiryNotification({
         >
           {emailBrand.name}
         </Text>
-        <Text style={emailStyles.small}>
-          <Link href={siteUrl} style={emailStyles.link}>
-            {new URL(siteUrl).host}
-          </Link>
-        </Text>
-        <Text style={{ ...emailStyles.small, marginTop: "12px" }}>
+        <Text style={{ ...emailStyles.small, marginTop: "8px" }}>
           {copy.internal}
+        </Text>
+        <Text style={emailStyles.small}>
+          {copy.sent(new URL(getSiteUrl()).host, overview.received)}
         </Text>
       </Section>
     </EmailShell>

@@ -1,13 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import {
-  Body,
-  Container,
-  Head,
-  Html,
-  Preview,
-  Section,
-  Text,
-} from "react-email";
+import { Body, Container, Head, Html, Preview, Section } from "react-email";
 
 const text: CSSProperties = {
   margin: 0,
@@ -61,17 +53,14 @@ const phoneStyles = `
 `;
 
 /**
- * The page both enquiry emails sit on: a white sheet with one line of small
- * print below it. What goes on the sheet is each email's own design. Fonts are
- * the mail app's own.
+ * The page both enquiry emails sit on: a white sheet. What goes on it, footer
+ * included, is each email's own design. Fonts are the mail app's own.
  */
 export function EmailShell({
   preview,
-  smallPrint,
   children,
 }: {
   preview: string;
-  smallPrint: string;
   children: ReactNode;
 }) {
   return (
@@ -83,16 +72,9 @@ export function EmailShell({
       </Head>
       <Preview>{preview}</Preview>
       <Body style={{ margin: 0, background: "#eef2f6" }}>
-        <Section className="email-canvas" style={{ padding: "40px 0 20px" }}>
+        <Section className="email-canvas" style={{ padding: "40px 0" }}>
           <Container style={{ maxWidth: "600px", background: "#fff" }}>
             {children}
-          </Container>
-          <Container style={{ maxWidth: "600px" }}>
-            <Section className="email-pad" style={{ padding: "20px 40px" }}>
-              <Text style={{ ...emailStyles.small, textAlign: "center" }}>
-                {smallPrint}
-              </Text>
-            </Section>
           </Container>
         </Section>
       </Body>

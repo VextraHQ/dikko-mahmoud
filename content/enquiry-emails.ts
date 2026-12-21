@@ -28,8 +28,7 @@ export const notificationEmail = {
   email: "Email",
   phone: "Phone",
   internal: "Internal use only. Please do not forward outside the firm.",
-  smallPrint: (received: string) =>
-    `Sent by the website’s contact form on ${received}.`,
+  sent: (site: string, received: string) => `From ${site} on ${received}`,
 };
 
 export const receiptEmail = {
@@ -41,5 +40,5 @@ export const receiptEmail = {
     "Please keep confidential information, documents and detailed evidence for a later conversation with our team.",
   relationship: relationshipNotice,
   privacy: "Privacy Policy",
-  smallPrint: "If you did not send an enquiry, you can ignore this message.",
+  ignore: "If you did not send an enquiry, you can ignore this message.",
 };

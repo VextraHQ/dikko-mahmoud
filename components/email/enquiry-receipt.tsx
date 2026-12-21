@@ -33,7 +33,7 @@ export function EnquiryReceipt({
   logoSrc?: string;
 }) {
   return (
-    <EmailShell preview={copy.text} smallPrint={copy.smallPrint}>
+    <EmailShell preview={copy.text}>
       <Section
         className="email-pad email-keep"
         bgcolor={navy}
@@ -143,6 +143,9 @@ export function EnquiryReceipt({
             >
               {copy.privacy}
             </Link>
+          </Text>
+          <Text style={{ ...emailStyles.small, marginTop: "12px" }}>
+            {copy.ignore}
           </Text>
         </Section>
       </Section>

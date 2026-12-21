@@ -81,7 +81,8 @@ or rejection says nothing about the attempt that may already have arrived.
   draft for the firm to approve.
 - The two look different on purpose. The receipt is a letter from the firm; the
   notification is a work item for its staff. They share only the page they sit
-  on, the text styles and the line of small print (`email-shell.tsx`).
+  on and the text styles (`email-shell.tsx`). Each has one footer, and nothing
+  follows it.
 - **Receipt:** centred like letterhead. The white logo, "Enquiry received" and
   a large white serif title share one navy opening; the acknowledgement,
   confidentiality and relationship wording follow, unchanged. The foot lists
@@ -95,14 +96,12 @@ or rejection says nothing about the attempt that may already have arrived.
   pale-blue band shows the reason (with the area of law or topic) and the
   sender (with their organisation) side by side. The message is set in serif
   like a letter, with their email and phone beneath, then the "Reply by email"
-  button: staff read first, then reply. A pale footer
-  gives the firm's name, website and "Internal use only. Please do not forward
-  outside the firm.", which the firm still has to approve. The arrival time is
-  in the small print, always in Lagos time: mail apps already show it, but a
-  copy passed to a colleague may not. The
-  button opens a reply to the sender under the same subject, so it also works
-  from a forwarded copy. The plain-text version leaves it out, because the
-  address is already there.
+  button: staff read first, then reply. The button opens a reply to the sender
+  under the same subject, so it also works from a forwarded copy. The
+  plain-text version leaves it out, because the address is already there. One
+  pale footer closes the email: the firm's name, "Internal use only. Please do
+  not forward outside the firm." (a draft for the firm to approve), then the
+  website and arrival time, always Lagos time.
 - Titles and the sender's message are Georgia; other text is Arial.
   The site's Newsreader and Manrope are web fonts, which many mail apps block.
   There is no photograph: Outlook handles background images badly and many

@@ -87,7 +87,7 @@ describe("enquiry overview", () => {
         },
         { label: "Phone", value: "+234 000 000 0000" },
       ],
-      received: "20 December 2026 at 10:30",
+      received: "20 Dec 2026, 10:30",
     });
   });
 
@@ -149,7 +149,7 @@ describe("firm notification", () => {
   it("ends with the internal-use note and when it arrived", async () => {
     const { text } = await notification(fullEnquiry);
     expect(text).toContain(notificationEmail.internal);
-    expect(text).toContain("20 December 2026 at 10:30.");
+    expect(text).toContain("on 20 Dec 2026, 10:30");
   });
 
   it("shows the reply button in HTML and leaves its link out of plain text", async () => {
