@@ -347,3 +347,17 @@ shortens the footer on phones, and questioned the date in the internal header.
   `pnpm test` (266 tests), `pnpm knip`, `pnpm build` and `git diff --check`
   passed. Rendered at 640 and 390px, with required
   fields only and simulated dark mode.
+
+## 2026-12-21 — Internal enquiry email: footer
+
+- Hassan asked for an internal footer, using iProduce Africa's internal emails
+  as the reference. The notification now ends with a pale band: firm name,
+  website and an internal-use note. The note's wording is a draft for the firm.
+- The arrival time no longer says "(Nigerian time)"; it is still Lagos time.
+- Files: `components/email/enquiry-notification.tsx`,
+  `content/enquiry-emails.ts`, `lib/email/enquiry-details.ts`,
+  `tests/enquiry-emails.test.ts`, `docs/integrations/email.md`.
+- **Local verification:** `pnpm format:check`, `pnpm lint`, `pnpm typecheck`,
+  `pnpm test` (266 tests), `pnpm knip`, `pnpm build` and `git diff --check`
+  passed. Rendered at 640 and 390px, with required fields only and simulated
+  dark mode. Real mail apps are not tested.

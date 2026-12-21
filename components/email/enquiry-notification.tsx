@@ -11,6 +11,7 @@ import {
 } from "@/content/enquiry-emails";
 import { enquiryOverview, replyLink } from "@/lib/email/enquiry-details";
 import type { Enquiry } from "@/lib/enquiry";
+import { getSiteUrl } from "@/lib/metadata";
 
 const { navy, sky } = emailColors;
 
@@ -41,7 +42,7 @@ function Fact({
 /**
  * What the firm receives, laid out like the cover of a case file: a navy title
  * block, what it is about and who sent it, the message set like a letter, then
- * how to reach them and the reply button. No logo or images, so nothing is
+ * how to reach them, the reply button and an internal-use footer. No logo or images, so nothing is
  * blocked. The arrival time is in the small print: mail apps show it too.
  */
 export function EnquiryNotification({
@@ -52,6 +53,7 @@ export function EnquiryNotification({
   receivedAt: Date;
 }) {
   const overview = enquiryOverview(enquiry, receivedAt);
+  const siteUrl = getSiteUrl();
   return (
     <EmailShell
       preview={copy.preview(enquiry.name)}
@@ -183,6 +185,30 @@ export function EnquiryNotification({
         >
           {copy.reply}
         </Button>
+      </Section>
+
+      <Section
+        className="email-pad"
+        style={{
+          borderTop: emailStyles.divider,
+          background: "#effaff",
+          padding: "24px 40px",
+          textAlign: "center",
+        }}
+      >
+        <Text
+          style={{ ...emailStyles.serif, fontSize: "18px", lineHeight: "26px" }}
+        >
+          {emailBrand.name}
+        </Text>
+        <Text style={emailStyles.small}>
+          <Link href={siteUrl} style={emailStyles.link}>
+            {new URL(siteUrl).host}
+          </Link>
+        </Text>
+        <Text style={{ ...emailStyles.small, marginTop: "12px" }}>
+          {copy.internal}
+        </Text>
       </Section>
     </EmailShell>
   );

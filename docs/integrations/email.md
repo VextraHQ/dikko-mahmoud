@@ -95,8 +95,11 @@ or rejection says nothing about the attempt that may already have arrived.
   pale-blue band shows the reason (with the area of law or topic) and the
   sender (with their organisation) side by side. The message is set in serif
   like a letter, with their email and phone beneath, then the "Reply by email"
-  button: staff read first, then reply. The arrival time (Nigerian time) is in
-  the small print: mail apps already show it, but a forwarded copy may not. The
+  button: staff read first, then reply. A pale footer
+  gives the firm's name, website and "Internal use only. Please do not forward
+  outside the firm.", which the firm still has to approve. The arrival time is
+  in the small print, always in Lagos time: mail apps already show it, but a
+  copy passed to a colleague may not. The
   button opens a reply to the sender under the same subject, so it also works
   from a forwarded copy. The plain-text version leaves it out, because the
   address is already there.

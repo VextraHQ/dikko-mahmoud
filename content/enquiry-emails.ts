@@ -27,8 +27,9 @@ export const notificationEmail = {
   message: "Message",
   email: "Email",
   phone: "Phone",
+  internal: "Internal use only. Please do not forward outside the firm.",
   smallPrint: (received: string) =>
-    `Sent by the website’s contact form on ${received}. Reply to answer the sender.`,
+    `Sent by the website’s contact form on ${received}.`,
 };
 
 export const receiptEmail = {

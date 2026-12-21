@@ -25,14 +25,13 @@ export function replyLink(enquiry: Enquiry) {
   return `mailto:${enquiry.email}?subject=${subject}`;
 }
 
-/** Nigerian time, whatever the server's own time zone is. */
+/** Always Lagos time, whatever the server's own time zone is. */
 function formatReceivedAt(receivedAt: Date) {
-  const text = new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat("en-GB", {
     dateStyle: "long",
     timeStyle: "short",
     timeZone: "Africa/Lagos",
   }).format(receivedAt);
-  return `${text} (Nigerian time)`;
 }
 
 /**
