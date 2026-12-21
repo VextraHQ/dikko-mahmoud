@@ -260,3 +260,40 @@ nothing is sent.
   button behaves in them.
 - **Remaining gates:** Codex's re-review, Hassan's approval of both emails and
   the firm's approval of all wording.
+
+## 2026-12-21 — Two email designs and lasting uncertainty
+
+Codex's re-review found one enquiry correction. Hassan asked for a centred
+header, a better footer and separate designs for staff and visitors. Local
+only; nothing is sent.
+
+- **Uncertain outcomes:** an enquiry that may have arrived no longer turns into
+  "couldn't send" when a retry is rate-limited or refused. `failureAfter`
+  (`lib/enquiry.ts`) keeps it uncertain until it is received. Only
+  `DeliveryRejected` or a problem before sending counts as a certain failure;
+  a lost connection, which used to count as a rejection, is now uncertain.
+- **Receipt:** centred logo and title, the notes without a panel, and a white
+  foot with the offices, email and Privacy Policy in place of the dark band.
+  Wording above the foot is unchanged. The office list and links are new.
+- **Notification:** a plain work item with no logo or images. The reply button
+  moved to the top. The "images off" preview went, as there are none to block.
+- Law-firm footers looked at for reference: Slaughter and May and Aluko &
+  Oyebode, both office directories with legal links beneath.
+- Files: `lib/enquiry.ts`, `lib/email/send-enquiry.ts`,
+  `lib/email/simulated-services.ts`, `hooks/use-enquiry-form.ts`,
+  `components/email/*`, `content/enquiry-emails.ts`, both enquiry tests,
+  `docs/integrations/email.md`, `docs/routes/contact.md`,
+  `docs/handover-checklist.md`.
+- **Local verification:** `pnpm format:check`, `pnpm lint`, `pnpm typecheck`,
+  `pnpm test` (265 tests), `pnpm knip`, `pnpm build` and `git diff --check`
+  passed. New tests cover a lost connection, a failure before sending, and an
+  accepted enquiry whose confirmation times out followed by a rate-limited
+  retry, through the real Contact action. The same sequence was run in the form
+  at `localhost:3002/contact`: the retry was refused as rate-limited and the
+  form still said "We couldn't confirm", with the entries kept. Both emails
+  were rendered at 640, 390 and 320px with long text, required fields only,
+  images off (receipt), simulated dark mode and plain text.
+- **Not verified:** real mail apps and their dark modes, and live providers.
+- **Remaining gates:** Codex's re-review, Hassan's approval of both designs,
+  and the firm's approval of the wording and office details. The combined
+  integration branch waits for that review.

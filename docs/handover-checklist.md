@@ -264,7 +264,9 @@ test has passed yet.
       320px, with long text, images off, simulated dark mode and plain text
       ([21 December](implementation-log.md#2026-12-21--enquiry-email-design-and-submission-ids)),
       then redesigned to match the site's page headers and footer
-      ([second pass](implementation-log.md#2026-12-21--enquiry-emails-second-design-pass)).
+      ([second pass](implementation-log.md#2026-12-21--enquiry-emails-second-design-pass)),
+      then split into two designs: a letter for visitors, a work item for the firm
+      ([third pass](implementation-log.md#2026-12-21--two-email-designs-and-lasting-uncertainty)).
       Open: Codex's re-review and Hassan's approval of both previews.
 - [x] Test submission outcomes locally with fake delivery and guard responses for
       invalid/honeypot/blocked submissions, provider rejection and timeout,
@@ -274,7 +276,8 @@ test has passed yet.
       Verified with simulated services only; see the same log entry. Since 21
       December the key is a per-submission ID: retries and simultaneous
       attempts share it, a deliberate new submission gets a new one, and an
-      unanswered provider is reported as uncertain.
+      unanswered provider or lost connection is reported as uncertain. It stays
+      uncertain through refused retries until the enquiry is confirmed.
 - [ ] Configure the approved live Resend sender and verify its DNS
       authentication. Wire production Turnstile and rate limits into the Server
       Action, and pass the submission keys to Resend as idempotency keys. Verify real guard failures

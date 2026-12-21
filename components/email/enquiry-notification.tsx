@@ -1,110 +1,153 @@
-import { Fragment } from "react";
-import { Button, Column, Link, Row, Section, Text } from "react-email";
-import { EmailShell, emailStyles } from "@/components/email/email-shell";
-import { notificationEmail as copy } from "@/content/enquiry-emails";
+import { Fragment, type ReactNode } from "react";
+import { Button, Column, Heading, Link, Row, Section, Text } from "react-email";
+import {
+  EmailShell,
+  emailColors,
+  emailStyles,
+} from "@/components/email/email-shell";
+import {
+  emailBrand,
+  notificationEmail as copy,
+} from "@/content/enquiry-emails";
 import { enquiryOverview, replyLink } from "@/lib/email/enquiry-details";
 import type { Enquiry } from "@/lib/enquiry";
 
-function Fact({
+const { navy } = emailColors;
+
+function DetailRow({
   label,
-  value,
   detail,
+  children,
 }: {
   label: string;
-  value: string;
-  detail: string;
+  detail?: string;
+  children: ReactNode;
 }) {
+  const cell = {
+    borderBottom: emailStyles.divider,
+    padding: "12px 0",
+    verticalAlign: "top",
+  } as const;
   return (
-    <>
-      <Text style={emailStyles.label}>{label}</Text>
-      <Text style={emailStyles.lead}>{value}</Text>
-      {detail && (
-        <Text style={{ ...emailStyles.quiet, marginTop: "4px" }}>{detail}</Text>
-      )}
-    </>
+    <Row>
+      <Column style={{ ...cell, width: "84px" }}>
+        <Text style={{ ...emailStyles.quiet, lineHeight: "24px" }}>
+          {label}
+        </Text>
+      </Column>
+      <Column style={cell}>
+        <Text style={{ ...emailStyles.text, lineHeight: "24px" }}>
+          {children}
+        </Text>
+        {detail && <Text style={emailStyles.quiet}>{detail}</Text>}
+      </Column>
+    </Row>
   );
 }
 
-const half = { width: "50%", verticalAlign: "top" } as const;
-
 /**
- * What the firm receives: what it is about and who sent it side by side, their
- * message, then how to answer. Replying answers the sender, not the website;
- * the button does the same from a forwarded copy.
+ * What the firm receives: a plain work item, unlike the visitor's letter. No
+ * logo or images, so nothing is blocked and nothing waits to load. The reply
+ * button comes first, because a long message would push it off the screen;
+ * then what it is about, who sent it, their message and how to reach them.
  */
 export function EnquiryNotification({
   enquiry,
   receivedAt,
-  logoSrc,
 }: {
   enquiry: Enquiry;
   receivedAt: Date;
-  logoSrc?: string;
 }) {
   const overview = enquiryOverview(enquiry, receivedAt);
   return (
     <EmailShell
       preview={copy.preview(enquiry.name)}
-      eyebrow={copy.label}
-      heading={copy.heading}
-      dateline={copy.received(overview.received)}
-      footer={copy.footer}
-      logoSrc={logoSrc}
+      smallPrint={copy.smallPrint}
     >
-      <Row>
-        <Column
-          className="email-stack"
-          style={{ ...half, paddingRight: "16px" }}
-        >
-          <Fact
-            label={copy.about}
-            value={overview.about}
-            detail={overview.detail}
-          />
-        </Column>
-        <Column
-          className="email-stack"
-          style={{ ...half, paddingLeft: "16px" }}
-        >
-          <Fact
-            label={copy.from}
-            value={overview.name}
-            detail={overview.organisation}
-          />
-        </Column>
-      </Row>
-
       <Section
-        style={{
-          margin: "32px 0 40px",
-          borderTop: emailStyles.divider,
-          paddingTop: "32px",
-        }}
+        className="email-pad"
+        style={{ borderTop: `4px solid ${navy}`, padding: "28px 40px 40px" }}
       >
-        <Text style={{ ...emailStyles.label, margin: "0 0 12px" }}>
-          {copy.message}
+        <Text style={{ ...emailStyles.small, marginBottom: "20px" }}>
+          <strong style={{ color: navy }}>{emailBrand.name}</strong>
+          &nbsp;&nbsp;&middot;&nbsp; {copy.label}
         </Text>
-        <Text
-          style={{ ...emailStyles.text, fontSize: "17px", lineHeight: "28px" }}
-        >
-          {/* Outlook ignores CSS line breaks, so the sender's are real ones. */}
-          {enquiry.message.split(/\r?\n/).map((messageLine, index) => (
-            // eslint-disable-next-line react/no-array-index-key -- lines repeat and never reorder
-            <Fragment key={index}>
-              {index > 0 && <br />}
-              {messageLine}
-            </Fragment>
-          ))}
-        </Text>
-      </Section>
+        <Row style={{ marginBottom: "24px" }}>
+          <Column className="email-stack" style={{ verticalAlign: "middle" }}>
+            <Heading
+              as="h1"
+              style={{
+                ...emailStyles.text,
+                color: navy,
+                fontSize: "26px",
+                fontWeight: 700,
+                lineHeight: "32px",
+              }}
+            >
+              {copy.heading}
+            </Heading>
+            <Text style={{ ...emailStyles.quiet, marginTop: "4px" }}>
+              {copy.received(overview.received)}
+            </Text>
+          </Column>
+          <Column
+            align="right"
+            className="email-stack"
+            style={{ verticalAlign: "middle" }}
+          >
+            <Button
+              href={replyLink(enquiry)}
+              data-skip-in-text={true}
+              style={{
+                ...emailStyles.text,
+                borderRadius: "6px",
+                background: navy,
+                padding: "11px 20px",
+                color: "#fff",
+                fontSize: "15px",
+                fontWeight: 700,
+                lineHeight: "22px",
+                textDecoration: "none",
+              }}
+            >
+              {copy.reply}
+            </Button>
+          </Column>
+        </Row>
 
-      <Section style={emailStyles.panel}>
-        <Text style={{ ...emailStyles.label, margin: "0 0 12px" }}>
-          {copy.contact}
-        </Text>
+        <Section style={{ borderTop: emailStyles.divider }}>
+          <DetailRow label={copy.about} detail={overview.detail}>
+            <strong>{overview.about}</strong>
+          </DetailRow>
+          <DetailRow label={copy.from} detail={overview.organisation}>
+            <strong>{overview.name}</strong>
+          </DetailRow>
+        </Section>
+
+        <Section
+          style={{
+            margin: "24px 0 12px",
+            background: "#f5f7fa",
+            padding: "20px 24px 24px",
+          }}
+        >
+          <Text style={{ ...emailStyles.quiet, marginBottom: "8px" }}>
+            {copy.message}
+          </Text>
+          <Text style={emailStyles.text}>
+            {/* Outlook ignores CSS line breaks, so the sender's are real ones. */}
+            {enquiry.message.split(/\r?\n/).map((messageLine, index) => (
+              // eslint-disable-next-line react/no-array-index-key -- lines repeat and never reorder
+              <Fragment key={index}>
+                {index > 0 && <br />}
+                {messageLine}
+              </Fragment>
+            ))}
+          </Text>
+        </Section>
+
         {overview.contact.map(({ label, value, href }) => (
-          <Text key={label} style={{ ...emailStyles.text, margin: "0 0 4px" }}>
-            <span style={{ color: "#475569" }}>{label}:</span>{" "}
+          <DetailRow key={label} label={label}>
             {href ? (
               <Link href={href} style={emailStyles.link}>
                 {value}
@@ -112,16 +155,8 @@ export function EnquiryNotification({
             ) : (
               value
             )}
-          </Text>
+          </DetailRow>
         ))}
-        <Button
-          href={replyLink(enquiry)}
-          data-skip-in-text={true}
-          style={{ ...emailStyles.button, margin: "20px 0 14px" }}
-        >
-          {copy.reply}
-        </Button>
-        <Text style={emailStyles.quiet}>{copy.replyNote}</Text>
       </Section>
     </EmailShell>
   );

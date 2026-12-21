@@ -9,6 +9,7 @@ export const emailBrand = {
   name: firmBrand.name,
   descriptor: firmBrand.descriptor,
   address: contact.email,
+  offices: contact.offices,
 };
 
 // Non-breaking spaces, so a line never ends inside the firm's name.
@@ -20,17 +21,16 @@ export const notificationEmail = {
   preview: (name: string) => `New enquiry from ${name}`,
   received: (time: string) => `Received ${time}`,
   reply: "Reply by email",
-  replyNote: "Reply to this email to answer the sender directly.",
   about: "About",
   practice: "Area of law",
   practiceNone: "Left to the team",
   topic: "Topic",
   from: "From",
   message: "Message",
-  contact: "Contact details",
   email: "Email",
   phone: "Phone",
-  footer: "Sent by the contact form on the firm’s website.",
+  smallPrint:
+    "Sent by the website’s contact form. Reply to this email to answer the sender.",
 };
 
 export const receiptEmail = {
@@ -41,5 +41,6 @@ export const receiptEmail = {
   confidentiality:
     "Please keep confidential information, documents and detailed evidence for a later conversation with our team.",
   relationship: relationshipNotice,
-  footer: "If you did not send an enquiry, you can ignore this message.",
+  privacy: "Privacy Policy",
+  smallPrint: "If you did not send an enquiry, you can ignore this message.",
 };

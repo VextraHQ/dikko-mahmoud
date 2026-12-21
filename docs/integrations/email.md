@@ -27,6 +27,7 @@ services into `sendEnquiry` (`lib/email/send-enquiry.ts`), which:
 | Spam, flood or a broken check     | Failure message, entries kept         | Nothing           |
 | Provider rejects the notification | Failure message, entries kept         | Nothing           |
 | Provider too slow, then a retry   | "Couldn't confirm", then confirmation | One notification  |
+| Provider too slow, retry refused  | "Couldn't confirm" both times         | One notification  |
 | Same submission sent twice        | Confirmation each time                | One notification  |
 | A new submission, same words      | Confirmation each time                | Two notifications |
 | Only the receipt fails            | Confirmation                          | One notification  |
@@ -55,11 +56,16 @@ The first arrival time is kept per key, so a retry is the same email.
 
 ### Uncertain delivery
 
-A refusal from the provider means nothing was sent: the form says "We
-couldn't send your enquiry." Silence for 8 seconds, or a lost connection, means
-it may have been sent: the form says "We couldn't confirm your enquiry was
-sent", explains that trying again will not send a second copy, and offers the
-firm's email. Both keep every entry.
+Only the provider's own refusal (`DeliveryRejected`), or a problem before the
+email was handed over, means nothing was sent: the form says "We couldn't send
+your enquiry." Silence for 8 seconds, a lost connection or any other error
+means it may have been sent: the form says "We couldn't confirm your enquiry
+was sent", explains that trying again will not send a second copy, and offers
+the firm's email. Both keep every entry.
+
+Once one attempt is uncertain, the submission stays uncertain until it is
+confirmed (`failureAfter` in `lib/enquiry.ts`). A later rate limit, spam refusal
+or rejection says nothing about the attempt that may already have arrived.
 
 ## The two emails
 
@@ -73,32 +79,35 @@ firm's email. Both keep every entry.
   form to send their own words to a stranger.
 - The receipt promises no reply, review or next step. All of its wording is a
   draft for the firm to approve.
-- Both share one letterhead (`email-shell.tsx`), built like the site's own
-  pages: the white logo, a small pale-blue label and a large white serif title
-  in one navy opening, a white body, and a deep-navy close naming the firm in
-  text. The small print sits below it. On phones the email fills the screen.
-- Titles are Georgia and body text is Arial. The site's Newsreader and Manrope
-  are web fonts, which many mail apps block. There is no photograph: Outlook
-  handles background images badly and many readers have images off.
-- The notification's title is always "New enquiry", with the arrival time
-  (Nigerian time) beneath it. What it is about and who sent it sit side by
-  side (stacked on phones), then the message in the largest body text, then a
-  pale-blue panel with the email, phone and a "Reply by email" button. The
-  button opens a reply to the sender under the same subject, so it still works
-  from a forwarded copy. The plain-text version leaves the button out, because
-  the address is already there.
-- The receipt opens with "Enquiry received", a tick and the thank-you title,
-  then the acknowledgement in serif, and the confidentiality and relationship
-  notes together in one pale-blue panel. The wording is unchanged.
-- Emails load no web fonts or trackers, only the logo. With images off, the
-  logo's alt text, the signature (and, in the receipt, the first sentence)
-  still name the firm.
+- The two look different on purpose. The receipt is a letter from the firm; the
+  notification is a work item for its staff. They share only the page they sit
+  on, the text styles and the line of small print (`email-shell.tsx`).
+- **Receipt:** centred like letterhead. The white logo, "Enquiry received" and
+  a large white serif title share one navy opening; the acknowledgement,
+  confidentiality and relationship wording follow, unchanged. The foot lists
+  the firm's name and offices, then the email address and Privacy Policy, on
+  white: law firms' own footers are office directories with quiet legal links.
+  Office details come from `content/contact.ts`, so they await the same
+  confirmation as the site's footer. Phone numbers are left out.
+- **Notification:** no logo or images, so nothing is blocked. "New enquiry" and
+  the arrival time (Nigerian time) sit beside a "Reply by email" button, which
+  comes first because a long message would push it off the screen. Then the
+  reason (with the area of law or topic), the sender (with their organisation),
+  the message, and their email and phone. The button opens a reply to the
+  sender under the same subject, so it also works from a forwarded copy. The
+  plain-text version leaves it out, because the address is already there.
+- Titles are Georgia (receipt) or Arial (notification) and body text is Arial.
+  The site's Newsreader and Manrope are web fonts, which many mail apps block.
+  There is no photograph: Outlook handles background images badly and many
+  readers have images off.
+- Emails load no web fonts or trackers; only the receipt loads an image, the
+  logo. With images off, both still name the firm in text.
 - Dark mode: the emails declare themselves light, so Apple Mail and iOS Mail
   should show them as designed. For apps that swap light and dark themselves,
-  only the logo's band is protected (its colour is also a background image), so
-  the white logo stays readable. The title and closing bands are left to swap
-  background and text together: they turn pale with dark text, which is
-  plainer but readable. This was checked with a simulation, not in real apps.
+  only the receipt's logo band is protected (its colour is also a background
+  image), so the white logo stays readable. The title's band is left to swap
+  background and text together: it turns pale with dark text, which is plainer
+  but readable. This was checked with a simulation, not in real apps.
 
 ## Where the code lives
 
@@ -121,8 +130,8 @@ supported, so the components come from `react-email` 6.
 
 `pnpm email:dev` opens both emails at `http://localhost:3030`, with phone,
 dark-mode and plain-text views. Samples cover a full enquiry, required fields
-only, "Something else", the longest allowed text and images off. **Don't press
-"Send" or use the Resend tab there**: they contact an outside service.
+only, "Something else", the longest allowed text and the receipt with images
+off. **Don't press "Send" or use the Resend tab there**: they contact an outside service.
 
 On the Contact form, these sender addresses trigger a problem in the simulation:
 
@@ -142,9 +151,11 @@ Replace `simulatedServices()` with real services of the same shape
 (`EnquiryServices`). Each has something to check with the provider:
 
 - **Resend:** pass the key as its idempotency key and confirm how long keys
-  last (Resend documents 24 hours) and what a second request returns while the
-  first is running. That answer must count as "uncertain", never as a
-  refusal, or the form would say nothing was sent when it was.
+  last (Resend documents 24 hours). Throw `DeliveryRejected` only when Resend
+  answers that it will not send the email; let every other error through.
+  Check what a second request returns while the first is running. That answer
+  must count as "uncertain", never as a refusal, or the form would say nothing
+  was sent when it was.
 - **Turnstile:** the form needs its widget, and the token joins the spam check.
   A token works once, so a retry needs a new one.
 - **Upstash:** holds the rate limit and the first arrival time, shared by every
@@ -174,7 +185,7 @@ content policy in `next.config.ts`.
 - A real enquiry reaches the firm's inbox and the sender gets a receipt.
 - A failed send shows the form's failure message with entries kept.
 - A bot filling the hidden field, or a flood from one address, sends nothing.
-- Tests cover the action's three results: received, invalid, failed.
+- Tests cover the action's results: received, invalid, failed, uncertain.
 - The "Preview only" badge and toast wording are removed.
 
 ## Account ownership

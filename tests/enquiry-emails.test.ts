@@ -3,7 +3,11 @@ import { describe, expect, it } from "vitest";
 import { EnquiryNotification } from "@/components/email/enquiry-notification";
 import { EnquiryReceipt } from "@/components/email/enquiry-receipt";
 import { enquiryReasons } from "@/content/contact-page";
-import { notificationEmail, receiptEmail } from "@/content/enquiry-emails";
+import {
+  emailBrand,
+  notificationEmail,
+  receiptEmail,
+} from "@/content/enquiry-emails";
 import {
   enquiryOverview,
   enquirySubject,
@@ -11,6 +15,7 @@ import {
 } from "@/lib/email/enquiry-details";
 import { renderEmail } from "@/lib/email/render";
 import { enquirySchema, type Enquiry } from "@/lib/enquiry";
+import { keepTogether } from "@/lib/typography";
 import {
   fullEnquiry,
   longEnquiry,
@@ -136,6 +141,12 @@ describe("firm notification", () => {
     expect(text).not.toContain("<");
   });
 
+  it("needs no images and names the firm in text", async () => {
+    const { html, text } = await notification(fullEnquiry);
+    expect(html).not.toContain("<img");
+    expect(text).toContain(emailBrand.name);
+  });
+
   it("shows the reply button in HTML and leaves its link out of plain text", async () => {
     const { html, text } = await notification(fullEnquiry);
     expect(html).toContain(notificationEmail.reply);
@@ -183,5 +194,14 @@ describe("visitor receipt", () => {
     const { html, text } = await renderEmail(createElement(EnquiryReceipt));
     expect(html).toContain('alt="Dikko &amp; Mahmoud"');
     expect(text).toContain("Dikko & Mahmoud\n\nSolicitors and Advocates");
+  });
+
+  it("lists every office at the foot, and says which is a liaison office", async () => {
+    const { text } = await renderEmail(createElement(EnquiryReceipt));
+    for (const { city, address, note } of emailBrand.offices) {
+      expect(text).toContain(city);
+      expect(text).toContain(keepTogether(address));
+      if (note) expect(text).toContain(note);
+    }
   });
 });
