@@ -88,7 +88,7 @@ describe("enquiry overview", () => {
         },
         { label: "Phone", value: "+234 000 000 0000" },
       ],
-      received: "20 December 2026 at 10:30 (Nigerian time)",
+      received: { day: "20 Dec", time: "2026 at 10:30" },
     });
   });
 

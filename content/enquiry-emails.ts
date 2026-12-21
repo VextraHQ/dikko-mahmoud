@@ -16,10 +16,10 @@ export const emailBrand = {
 const unbrokenName = firmBrand.name.replaceAll(" ", "\u00a0");
 
 export const notificationEmail = {
-  label: "Website enquiry",
   heading: "New enquiry",
   preview: (name: string) => `New enquiry from ${name}`,
-  received: (time: string) => `Received ${time}`,
+  received: "Received",
+  timeZone: "Nigerian time",
   reply: "Reply by email",
   about: "About",
   practice: "Area of law",

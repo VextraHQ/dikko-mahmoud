@@ -297,3 +297,22 @@ only; nothing is sent.
 - **Remaining gates:** Codex's re-review, Hassan's approval of both designs,
   and the firm's approval of the wording and office details. The combined
   integration branch waits for that review.
+
+## 2026-12-21 — Internal enquiry email: case-file design
+
+Hassan found the plain notification too simple. Local only; nothing is sent.
+
+- The notification is now laid out like the cover of a case file: navy title
+  block with a date panel, a pale-blue band with the reason, sender and reply
+  button, and the message in serif. Still no images. Content and reading order
+  are unchanged; `enquiryOverview` now returns the date and time separately.
+- The visitor's receipt is unchanged. Lighter versions of its office list were
+  drawn for discussion only; Hassan's choice is open.
+- Files: `components/email/enquiry-notification.tsx`,
+  `content/enquiry-emails.ts`, `lib/email/enquiry-details.ts`,
+  `tests/enquiry-emails.test.ts`, `docs/integrations/email.md`.
+- **Local verification:** `pnpm format:check`, `pnpm lint`, `pnpm typecheck`,
+  `pnpm test` (265 tests), `pnpm knip`, `pnpm build` and `git diff --check`
+  passed. Rendered at 640, 390 and 320px with long text, required fields only,
+  "Something else", simulated dark mode and plain text.
+- **Not verified:** real mail apps and their dark modes.

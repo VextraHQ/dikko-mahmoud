@@ -89,14 +89,17 @@ or rejection says nothing about the attempt that may already have arrived.
   white: law firms' own footers are office directories with quiet legal links.
   Office details come from `content/contact.ts`, so they await the same
   confirmation as the site's footer. Phone numbers are left out.
-- **Notification:** no logo or images, so nothing is blocked. "New enquiry" and
-  the arrival time (Nigerian time) sit beside a "Reply by email" button, which
-  comes first because a long message would push it off the screen. Then the
-  reason (with the area of law or topic), the sender (with their organisation),
-  the message, and their email and phone. The button opens a reply to the
-  sender under the same subject, so it also works from a forwarded copy. The
-  plain-text version leaves it out, because the address is already there.
-- Titles are Georgia (receipt) or Arial (notification) and body text is Arial.
+- **Notification:** laid out like the cover of a case file, with no logo or
+  images, so nothing is blocked. A navy title block holds "New enquiry" and a
+  panel with the date received (Nigerian time). A pale-blue band shows the
+  reason (with the area of law or topic) and the sender (with their
+  organisation) side by side, then the "Reply by email" button, which comes
+  before the message because a long one would push it off the screen. The
+  message is set in serif like a letter, with their email and phone beneath.
+  The button opens a reply to the sender under the same subject, so it also
+  works from a forwarded copy. The plain-text version leaves it out, because
+  the address is already there.
+- Titles and the sender's message are Georgia; other text is Arial.
   The site's Newsreader and Manrope are web fonts, which many mail apps block.
   There is no photograph: Outlook handles background images badly and many
   readers have images off.

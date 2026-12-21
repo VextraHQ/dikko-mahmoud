@@ -27,12 +27,15 @@ export function replyLink(enquiry: Enquiry) {
 
 /** Nigerian time, whatever the server's own time zone is. */
 function formatReceivedAt(receivedAt: Date) {
-  const text = new Intl.DateTimeFormat("en-GB", {
-    dateStyle: "long",
-    timeStyle: "short",
-    timeZone: "Africa/Lagos",
-  }).format(receivedAt);
-  return `${text} (Nigerian time)`;
+  const format = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat("en-GB", {
+      ...options,
+      timeZone: "Africa/Lagos",
+    }).format(receivedAt);
+  return {
+    day: format({ day: "numeric", month: "short" }),
+    time: `${format({ year: "numeric" })} at ${format({ timeStyle: "short" })}`,
+  };
 }
 
 /**
