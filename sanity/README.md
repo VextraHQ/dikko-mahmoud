@@ -131,6 +131,12 @@ shows or links to them:
 So a person never points at a practice page that doesn't exist, and the
 People Office filter never offers an office missing from Contact.
 
+Insights chooses versions by the same rule (`addressedRecords`): in the
+preview a draft replaces the published article only if it keeps the published
+address. An article also needs a title, type, date, text, an author and no
+broken reference or image. Until a draft has them all, the preview keeps showing
+the published article; an unfinished article that was never published stays out.
+
 [`tests/editor-pages.test.ts`](../tests/editor-pages.test.ts) writes today's
 contact details, FAQs, Firm and SME copy as editor documents and gets the same
 content back, then checks blank, draft, approved and withheld records.

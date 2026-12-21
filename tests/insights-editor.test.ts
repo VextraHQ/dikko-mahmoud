@@ -156,10 +156,73 @@ describe("Insights editor fixture", () => {
     expect(live.download).toBeUndefined();
 
     const changedSlug = { ...draft, slug: { current: "different-slug" } };
-    expect(project([published, changedSlug]).index).toEqual([]);
+    expect(project([published, changedSlug]).index).toMatchObject([
+      { id: slug, title: published.title },
+    ]);
     expect(project([published, changedSlug], publicRead).index[0].id).toBe(
       slug,
     );
+  });
+
+  it("keeps the published article in the preview while its draft is unfinished", () => {
+    const draft = {
+      ...fixture,
+      authors: published.authors,
+      title: "Changed in draft",
+    };
+    const unfinished: InsightEditorDocument[] = [
+      { _id: fixture._id },
+      { ...draft, slug: undefined },
+      { ...draft, slug: null },
+      { ...draft, slug: {} },
+      { ...draft, slug: { current: "Not An Address" } },
+      { ...draft, title: undefined },
+      { ...draft, type: undefined },
+      { ...draft, publishedAt: undefined },
+      { ...draft, body: undefined },
+      { ...draft, body: [] },
+      { ...draft, authors: undefined },
+      { ...draft, practices: [null] },
+    ];
+    for (const record of unfinished) {
+      expect(project([record]).index).toEqual([]);
+      for (const documents of [
+        [published, record],
+        [record, published],
+      ]) {
+        const data = project(documents);
+        expect(data.index).toMatchObject([
+          { id: slug, title: published.title },
+        ]);
+        expect(resolveInsight(slug, preview, data)?.title).toBe(
+          published.title,
+        );
+      }
+    }
+  });
+
+  it("previews a draft whose optional fields are still blank", () => {
+    const data = project([
+      {
+        ...fixture,
+        excerpt: undefined,
+        keywords: undefined,
+        references: undefined,
+        practices: undefined,
+      },
+    ]);
+    expect(selectInsightPage(archive, preview, data).items).toHaveLength(1);
+    expect(resolveInsight(slug, preview, data)?.references).toEqual([]);
+  });
+
+  it("lets a withheld draft hide the article in the preview only", () => {
+    const withheld = {
+      ...fixture,
+      authors: published.authors,
+      publicationStatus: "withheld" as const,
+    };
+    expect(project([published, withheld]).index).toEqual([]);
+    expect(project([published, withheld], publicRead).index).toHaveLength(1);
   });
 
   it("excludes drafts, unapproved, scheduled, release and demo records from public reads", () => {

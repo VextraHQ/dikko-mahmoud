@@ -1,8 +1,13 @@
-import type { Rule, SlugValue } from "sanity";
-import { stableInsightSlug } from "@/lib/insights/editor-data";
+import type { Rule } from "sanity";
 import { insightTypes } from "@/types/insights";
 import { approverOnly } from "./approval";
-import { existingRecord, required, requiredText } from "./fields";
+import {
+  existingRecord,
+  keepPublishedAddress,
+  permanentKey,
+  required,
+  requiredText,
+} from "./fields";
 
 const safeUrl = (rule: Rule) =>
   rule.required().uri({ scheme: ["https", "http"] });
@@ -227,24 +232,6 @@ const articleBody = [
   },
 ];
 
-function validateSlug(rule: Rule) {
-  return rule.required().custom<SlugValue>(async (slug, context) => {
-    const current = slug?.current ?? "";
-    if (!stableInsightSlug(current))
-      return "Use lowercase words separated by hyphens.";
-    const id = context.document?._id?.replace(/^drafts\./, "");
-    if (!id) return true;
-    const published = await context
-      .getClient({ apiVersion: "2025-02-19" })
-      .withConfig({ perspective: "published", useCdn: false })
-      .fetch<string | null>("*[_id == $id][0].slug.current", { id });
-    return (
-      stableInsightSlug(current, published ?? undefined) ||
-      "Keep the published slug. Agree a redirect before changing this address."
-    );
-  });
-}
-
 export const insightDocument = {
   name: "insight",
   title: "Insight article",
@@ -276,7 +263,7 @@ export const insightDocument = {
       description:
         "Generate from the title before publishing. Keep the address when the title changes.",
       options: { source: "title", maxLength: 96 },
-      validation: validateSlug,
+      validation: permanentKey(keepPublishedAddress),
     },
     {
       name: "excerpt",

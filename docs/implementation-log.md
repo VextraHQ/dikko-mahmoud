@@ -495,3 +495,30 @@ project, dataset or network was used.
   Studio, and the site reading Sanity (the site still reads `content/`).
 - **Remaining gates:** Codex's re-review, the phase 4 Studio walkthrough with
   the firm's account, and the firm's confirmation of fields and wording.
+
+## 2026-12-21 — Insights drafts follow the shared version rules
+
+Codex's re-review of the CMS branch, to resolve before phase 6. Local and
+fixture-only.
+
+- **Before:** an Insights draft without an address crashed the preview, and a
+  draft that tried to change its address removed the published article from it.
+- **After:** `lib/insights/editor-data.ts` uses `addressedRecords`, the rule
+  People and the other records use, instead of its own copy. Unfinished
+  documents (no title, type, date, text or author, or a broken reference or
+  image) are set aside before versions are chosen, so the published article
+  stays. A finished draft marked Withheld still hides the article in the
+  preview. Public reads are unchanged for finished articles.
+- Studio's Insight address check now uses the shared `permanentKey` too;
+  `stableInsightSlug` is gone.
+- Files: `lib/insights/editor-data.ts`, `sanity/insights-schema.ts`,
+  `tests/insights-editor.test.ts`, `sanity/README.md`,
+  `docs/integrations/sanity.md`, `docs/handover-checklist.md`.
+- **Local verification:** `pnpm format:check`, `pnpm lint`, `pnpm typecheck`,
+  `pnpm test` (328 tests), `pnpm knip`, `pnpm build`, `sanity schema validate`
+  and `git diff --check` passed. Built browser files hold no draft biography or
+  pending matter text. New tests cover drafts with no, blank or invalid address,
+  each missing field, an attempted address change, blank optional fields and a
+  withheld draft.
+- **Not verified:** a signed-in Studio and a real Sanity preview.
+- **Remaining gates:** Codex's re-review and the phase 4 Studio walkthrough.

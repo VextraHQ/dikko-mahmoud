@@ -34,7 +34,7 @@ Sanity changes that file and nothing above it.
 The Insights repository reads local records and returns the types in
 `types/insights.ts`. The fixture goes through `lib/insights/editor-data.ts`
 to resolve references, keep media details and decide which version may
-render. People follow the same pattern through `lib/people/editor-data.ts`.
+render, by the same version and address rules as every other record. People follow the same pattern through `lib/people/editor-data.ts`.
 Every other kind has one file in `lib/editor/`, which shares the version,
 address, reference and image rules in `lib/editor/records.ts`. Blank, deleted
 and malformed references drop rather than fail, and practices and offices are

@@ -1,10 +1,19 @@
-import { referenceId, type References } from "@/lib/editor/records";
-import { validInsightImage } from "@/lib/insights/article";
-import { isPublishable, type PublicationStatus } from "@/lib/publication";
-import type {
-  InsightDownload,
-  InsightImage,
-  InsightSource,
+import { hasText } from "@/lib/content";
+import {
+  addressedRecords,
+  referenceId,
+  referenceKeys,
+  resolveReferences,
+  type AddressedDocument,
+  type References,
+} from "@/lib/editor/records";
+import { articlePlainText, validInsightImage } from "@/lib/insights/article";
+import type { PreviewOptions } from "@/lib/publication";
+import {
+  insightTypes,
+  type InsightDownload,
+  type InsightImage,
+  type InsightSource,
 } from "@/types/insights";
 import type { InsightContent, InsightData } from "@/lib/insights/repository";
 
@@ -25,17 +34,19 @@ type EditorFile = {
   } | null;
 };
 
-/** Fields needed after an Insights document and its assets are read. */
-export type InsightEditorDocument = Omit<
-  InsightSource,
-  "id" | "authorIds" | "practiceIds" | "image" | "heroImage" | "demoOnly"
-> &
-  Pick<InsightContent, "body" | "references"> & {
-    _id: string;
-    slug: { current: string };
-    publicationStatus?: PublicationStatus;
-    demoOnly?: boolean;
-    authors: References;
+/**
+ * Fields needed after an Insights document and its assets are read. A draft
+ * can be saved half finished, so any of them may be missing.
+ */
+export type InsightEditorDocument = AddressedDocument &
+  Partial<
+    Omit<
+      InsightSource,
+      "id" | "authorIds" | "practiceIds" | "image" | "heroImage"
+    > &
+      Pick<InsightContent, "body" | "references">
+  > & {
+    authors?: References;
     practices?: References;
     image?: EditorImage | null;
     heroImage?: EditorImage | null;
@@ -92,108 +103,95 @@ function normalizeImage(image: EditorImage | null | undefined) {
   });
 }
 
-/** A list that is not a list counts as empty. */
-function referenceList(references: unknown): readonly unknown[] {
-  return Array.isArray(references) ? references : [];
+/** Every row resolves. A blank, malformed or deleted one does not. */
+function allResolve(references: unknown, ids: ReadonlyMap<string, string>) {
+  const list: unknown[] = Array.isArray(references) ? references : [];
+  return list.every((reference) => ids.has(referenceId(reference) ?? ""));
 }
 
-/** Resolved IDs only; a blank or malformed reference simply doesn't resolve. */
-function resolveReferences(
-  references: unknown,
-  ids: ReadonlyMap<string, string>,
-) {
-  return referenceList(references).flatMap((reference) => {
-    const id = ids.get(referenceId(reference) ?? "");
-    return id ? [id] : [];
-  });
-}
-
-/** A draft and its published document share an identity and one public slug. */
-function documentId(id: string) {
-  return id.replace(/^drafts\./, "");
-}
-
-export function stableInsightSlug(current: string, published?: string) {
-  return (
-    /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(current) &&
-    (!published || current === published)
-  );
-}
-
-export function projectInsightEditorData(
+/**
+ * The article's fields once everything it needs is filled in, or null while it
+ * is unfinished: a title, type, date, text, at least one author, and no
+ * broken reference or image.
+ */
+function finishedArticle(
+  document: InsightEditorDocument,
   input: InsightEditorData,
-  { allowPreview }: { allowPreview: boolean },
-): InsightData & { homeIds: string[] } {
-  const published = new Map<string, InsightEditorDocument>();
-  const drafts = new Map<string, InsightEditorDocument>();
-  for (const document of input.documents) {
-    if (document._id.startsWith("versions.")) continue;
-    const id = documentId(document._id);
-    (document._id === id ? published : drafts).set(id, document);
-  }
-  const versions = allowPreview
-    ? new Map([...published, ...drafts])
-    : published;
-  const slugCounts = new Map<string, number>();
-  for (const { slug } of versions.values())
-    slugCounts.set(slug.current, (slugCounts.get(slug.current) ?? 0) + 1);
-  const articleIds = new Map<string, string>();
-  const index: InsightSource[] = [];
-  const bodies: InsightData["bodies"] = {};
+) {
+  const { title, type, publishedAt, body, authors, practices } = document;
+  const authorIds = resolveReferences(authors, input.authorIds);
+  const image = normalizeImage(document.image);
+  const heroImage = normalizeImage(document.heroImage);
+  if (
+    !hasText(title) ||
+    !insightTypes.some(({ value }) => value === type) ||
+    !type ||
+    !publishedAt ||
+    !Number.isFinite(Date.parse(publishedAt)) ||
+    !Array.isArray(body) ||
+    !hasText(articlePlainText(body)) ||
+    !authorIds.length ||
+    !allResolve(authors, input.authorIds) ||
+    !allResolve(practices, input.practiceIds) ||
+    (document.image && !image) ||
+    (document.heroImage && !heroImage)
+  )
+    return null;
 
-  for (const [id, document] of versions) {
-    const slug = document.slug.current;
-    if (
-      !isPublishable(document.publicationStatus, { allowPreview }) ||
-      (!allowPreview && document.demoOnly) ||
-      !stableInsightSlug(slug, published.get(id)?.slug.current) ||
-      slugCounts.get(slug) !== 1
-    )
-      continue;
-
-    const authors = referenceList(document.authors);
-    const practices = referenceList(document.practices);
-    const authorIds = resolveReferences(authors, input.authorIds);
-    const practiceIds = resolveReferences(practices, input.practiceIds);
-    if (
-      !authorIds.length ||
-      authorIds.length !== authors.length ||
-      practiceIds.length !== practices.length
-    )
-      continue;
-
-    const image = normalizeImage(document.image);
-    const heroImage = normalizeImage(document.heroImage);
-    if ((document.image && !image) || (document.heroImage && !heroImage))
-      continue;
-
-    index.push({
-      id: slug,
-      title: document.title,
-      excerpt: document.excerpt,
-      type: document.type,
+  return {
+    source: {
+      title,
+      excerpt: document.excerpt ?? "",
+      type,
       authorIds,
-      practiceIds,
-      publishedAt: document.publishedAt,
+      practiceIds: resolveReferences(practices, input.practiceIds),
+      publishedAt,
       revisedAt: document.revisedAt,
-      keywords: document.keywords,
+      keywords: document.keywords ?? [],
       demoOnly: document.demoOnly === true,
       image,
       heroImage: heroImage ?? undefined,
       readTimeOverride: document.readTimeOverride,
       relatedIds: document.relatedIds,
       seo: document.seo,
-    });
-    bodies[slug] = {
-      body: document.body,
-      references: document.references,
+    },
+    content: {
+      body,
+      references: document.references ?? [],
       download: normalizeDownload(document.attachment),
-    };
-    articleIds.set(id, slug);
-  }
+    },
+  };
+}
+
+/**
+ * Articles that may render, by the version rules People and the other editor
+ * records use (`addressedRecords`). Unfinished documents are set aside first,
+ * so an unfinished draft, like one that tries to change its address, leaves
+ * the published article in the preview.
+ */
+export function projectInsightEditorData(
+  input: InsightEditorData,
+  options: PreviewOptions,
+): InsightData & { homeIds: string[] } {
+  const articles = new Map(
+    input.documents.flatMap((document) => {
+      const article = finishedArticle(document, input);
+      return article ? [[document, article] as const] : [];
+    }),
+  );
+  const records = addressedRecords([...articles.keys()], options).flatMap(
+    ({ id, slug, document }) => {
+      const article = articles.get(document);
+      return article && (options.allowPreview || !article.source.demoOnly)
+        ? [{ id, slug, ...article }]
+        : [];
+    },
+  );
   return {
-    index,
-    bodies,
-    homeIds: resolveReferences(input.homeArticles, articleIds),
+    index: records.map(({ slug, source }) => ({ id: slug, ...source })),
+    bodies: Object.fromEntries(
+      records.map(({ slug, content }) => [slug, content]),
+    ),
+    homeIds: resolveReferences(input.homeArticles, referenceKeys(records)),
   };
 }

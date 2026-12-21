@@ -271,6 +271,9 @@ with preview fixtures while the firm prepares final content.
       references safe, list practices and offices by one rule everywhere and add
       optional practice-page FAQs (the
       [21 December entry](implementation-log.md#2026-12-21--cms-reference-safety-listing-rules-and-practice-faqs)).
+      Insights now follows the same version rules, so an unfinished draft or an
+      attempted address change keeps the published article in the preview (the
+      [Insights entry](implementation-log.md#2026-12-21--insights-drafts-follow-the-shared-version-rules)).
       All of this is checked locally with fixtures only; Codex's re-review, the
       live Studio and firm confirmation of the fields are open.
 - [ ] (Phases 4–7) In the authorised CMS environment, verify designated editors
