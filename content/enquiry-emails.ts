@@ -18,8 +18,6 @@ const unbrokenName = firmBrand.name.replaceAll(" ", "\u00a0");
 export const notificationEmail = {
   heading: "New enquiry",
   preview: (name: string) => `New enquiry from ${name}`,
-  received: "Received",
-  timeZone: "Nigerian time",
   reply: "Reply by email",
   about: "About",
   practice: "Area of law",
@@ -29,8 +27,8 @@ export const notificationEmail = {
   message: "Message",
   email: "Email",
   phone: "Phone",
-  smallPrint:
-    "Sent by the website’s contact form. Reply to this email to answer the sender.",
+  smallPrint: (received: string) =>
+    `Sent by the website’s contact form on ${received}. Reply to answer the sender.`,
 };
 
 export const receiptEmail = {

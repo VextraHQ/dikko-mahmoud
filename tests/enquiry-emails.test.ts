@@ -15,7 +15,6 @@ import {
 } from "@/lib/email/enquiry-details";
 import { renderEmail } from "@/lib/email/render";
 import { enquirySchema, type Enquiry } from "@/lib/enquiry";
-import { keepTogether } from "@/lib/typography";
 import {
   fullEnquiry,
   longEnquiry,
@@ -88,7 +87,7 @@ describe("enquiry overview", () => {
         },
         { label: "Phone", value: "+234 000 000 0000" },
       ],
-      received: { day: "20 Dec", time: "2026 at 10:30" },
+      received: "20 December 2026 at 10:30 (Nigerian time)",
     });
   });
 
@@ -147,6 +146,11 @@ describe("firm notification", () => {
     expect(text).toContain(emailBrand.name);
   });
 
+  it("says when it arrived, in the small print", async () => {
+    const { text } = await notification(fullEnquiry);
+    expect(text).toContain("20 December 2026 at 10:30 (Nigerian time)");
+  });
+
   it("shows the reply button in HTML and leaves its link out of plain text", async () => {
     const { html, text } = await notification(fullEnquiry);
     expect(html).toContain(notificationEmail.reply);
@@ -197,10 +201,11 @@ describe("visitor receipt", () => {
   });
 
   it("lists every office at the foot, and says which is a liaison office", async () => {
-    const { text } = await renderEmail(createElement(EnquiryReceipt));
+    const { text: rendered } = await renderEmail(createElement(EnquiryReceipt));
+    const text = rendered.replaceAll("\u00a0", " ");
     for (const { city, address, note } of emailBrand.offices) {
       expect(text).toContain(city);
-      expect(text).toContain(keepTogether(address));
+      expect(text).toContain(address);
       if (note) expect(text).toContain(note);
     }
   });

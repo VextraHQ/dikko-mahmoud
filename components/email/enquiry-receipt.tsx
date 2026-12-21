@@ -1,4 +1,4 @@
-import { Column, Heading, Img, Link, Row, Section, Text } from "react-email";
+import { Heading, Img, Link, Section, Text } from "react-email";
 import {
   EmailShell,
   emailColors,
@@ -10,6 +10,12 @@ import { routes } from "@/lib/routes";
 import { keepTogether } from "@/lib/typography";
 
 const { navy, sky } = emailColors;
+
+/** One line per office; "Wuse II" and "No. 10" never split. */
+function officeLine(address: string, note?: string) {
+  const line = keepTogether(address).replace(/ (?=[IVX]+$)/, "\u00a0");
+  return note ? `${line} (${note.replaceAll(" ", "\u00a0")})` : line;
+}
 
 /**
  * What the visitor receives: a letter from the firm, centred like letterhead,
@@ -115,29 +121,14 @@ export function EnquiryReceipt({
             {emailBrand.name}
           </Text>
           <Text style={emailStyles.small}>{emailBrand.descriptor}</Text>
-          <Row style={{ marginTop: "24px" }}>
+          <Section style={{ marginTop: "20px" }}>
             {emailBrand.offices.map(({ id, city, address, note }) => (
-              <Column
-                key={id}
-                className="email-stack"
-                style={{
-                  width: "33.33%",
-                  textAlign: "center",
-                  verticalAlign: "top",
-                }}
-              >
-                <Text
-                  style={{ ...emailStyles.small, color: navy, fontWeight: 700 }}
-                >
-                  {city}
-                </Text>
-                <Text style={{ ...emailStyles.small, padding: "0 10px" }}>
-                  {keepTogether(address)}
-                </Text>
-                {note && <Text style={emailStyles.small}>{note}</Text>}
-              </Column>
+              <Text key={id} style={{ ...emailStyles.small, marginTop: "4px" }}>
+                <strong style={{ color: navy }}>{city}</strong>&nbsp;{" "}
+                {officeLine(address, note)}
+              </Text>
             ))}
-          </Row>
+          </Section>
           <Text style={{ ...emailStyles.small, marginTop: "24px" }}>
             <Link
               href={`mailto:${emailBrand.address}`}

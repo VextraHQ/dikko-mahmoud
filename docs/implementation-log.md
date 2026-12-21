@@ -316,3 +316,23 @@ Hassan found the plain notification too simple. Local only; nothing is sent.
   passed. Rendered at 640, 390 and 320px with long text, required fields only,
   "Something else", simulated dark mode and plain text.
 - **Not verified:** real mail apps and their dark modes.
+
+## 2026-12-21 — Enquiry emails: compact offices, no header date
+
+Hassan chose one line per office for the receipt, which keeps every address and
+shortens the footer on phones, and questioned the date in the internal header.
+
+- The receipt lists each office on its own line, with Lagos marked as the
+  liaison office. No address was shortened.
+- The notification's date panel is gone. The arrival time moved to the small
+  print, and the reply button took its place in the title block.
+- Files: `components/email/enquiry-receipt.tsx`, `enquiry-notification.tsx`,
+  `content/enquiry-emails.ts`, `lib/email/enquiry-details.ts`,
+  `tests/enquiry-emails.test.ts`, `docs/integrations/email.md`.
+- **Local verification:** `pnpm format:check`, `pnpm lint`, `pnpm typecheck`,
+  `pnpm test` (266 tests), `pnpm knip`, `pnpm build` and `git diff --check`
+  passed. Both emails rendered at 640, 390 and 320px, with long text, required
+  fields only and simulated dark mode.
+- **Not verified:** real mail apps and their dark modes.
+- **Remaining gates:** Codex's re-review and the firm's approval of the wording
+  and office details.

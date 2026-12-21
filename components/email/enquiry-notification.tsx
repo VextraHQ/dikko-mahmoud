@@ -40,10 +40,10 @@ function Fact({
 
 /**
  * What the firm receives, laid out like the cover of a case file: a navy title
- * block with the date received, who sent it and what it is about, the message
+ * block with the reply button, what it is about and who sent it, the message
  * set like a letter, then how to reach them. No logo or images, so nothing is
- * blocked. The reply button comes before the message, because a long one would
- * push it off the screen.
+ * blocked. The button sits at the top because a long message would push it off
+ * the screen. The arrival time is in the small print: mail apps show it too.
  */
 export function EnquiryNotification({
   enquiry,
@@ -56,7 +56,7 @@ export function EnquiryNotification({
   return (
     <EmailShell
       preview={copy.preview(enquiry.name)}
-      smallPrint={copy.smallPrint}
+      smallPrint={copy.smallPrint(overview.received)}
     >
       <Section
         className="email-pad"
@@ -68,7 +68,7 @@ export function EnquiryNotification({
         }}
       >
         <Row>
-          <Column style={{ verticalAlign: "bottom" }}>
+          <Column className="email-stack" style={{ verticalAlign: "bottom" }}>
             <Text style={{ ...emailStyles.quiet, color: sky }}>
               {emailBrand.name}
             </Text>
@@ -87,31 +87,27 @@ export function EnquiryNotification({
             </Heading>
           </Column>
           <Column
-            style={{
-              width: "112px",
-              borderLeft: "1px solid #3f6085",
-              paddingLeft: "20px",
-              verticalAlign: "bottom",
-            }}
+            align="right"
+            className="email-stack"
+            style={{ verticalAlign: "bottom" }}
           >
-            <Text style={{ ...emailStyles.small, color: sky }}>
-              {copy.received}
-              <br />
-              <span
-                style={{
-                  ...emailStyles.serif,
-                  color: "#fff",
-                  fontSize: "24px",
-                  lineHeight: "32px",
-                }}
-              >
-                {overview.received.day}
-              </span>
-              <br />
-              {overview.received.time}
-              <br />
-              {copy.timeZone}
-            </Text>
+            <Button
+              href={replyLink(enquiry)}
+              data-skip-in-text={true}
+              style={{
+                ...emailStyles.text,
+                borderRadius: "999px",
+                background: "#fff",
+                padding: "11px 24px",
+                color: navy,
+                fontSize: "15px",
+                fontWeight: 700,
+                lineHeight: "22px",
+                textDecoration: "none",
+              }}
+            >
+              {copy.reply}
+            </Button>
           </Column>
         </Row>
       </Section>
@@ -146,24 +142,6 @@ export function EnquiryNotification({
             />
           </Column>
         </Row>
-        <Button
-          href={replyLink(enquiry)}
-          data-skip-in-text={true}
-          style={{
-            ...emailStyles.text,
-            marginTop: "24px",
-            borderRadius: "999px",
-            background: navy,
-            padding: "12px 26px",
-            color: "#fff",
-            fontSize: "15px",
-            fontWeight: 700,
-            lineHeight: "22px",
-            textDecoration: "none",
-          }}
-        >
-          {copy.reply}
-        </Button>
       </Section>
 
       <Section className="email-pad" style={{ padding: "36px 40px 40px" }}>
