@@ -406,3 +406,7 @@ Local reference paths (read only): iProduce `types/blog.ts`,
   (`components/insights/filter-sheet.tsx`) holds practice area, type and sort
   as plain choices that apply at once. Before hydration and on desktop the
   inline filters stay (I1).
+
+## Connected review
+
+Connected review mode reads published Insights through the shared verified snapshot and uses authenticated Draft Mode for editor preview. The sample published article, share image, file and sitemap were checked locally against the private dataset. Hosted publish-triggered refresh remains open.

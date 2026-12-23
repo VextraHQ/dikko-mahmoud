@@ -11,6 +11,7 @@ import { contactFaqIntro, contactFaqs } from "@/content/faqs";
 import { createPageMetadata } from "@/lib/metadata";
 import { routes } from "@/lib/routes";
 import { submitEnquiry } from "./actions";
+import { readSiteContent } from "@/lib/editor/site-content";
 
 export const metadata: Metadata = createPageMetadata({
   title: "Contact",
@@ -19,7 +20,16 @@ export const metadata: Metadata = createPageMetadata({
   path: routes.contact,
 });
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const review = await readSiteContent();
+  const published = await readSiteContent(true);
+  const practiceOptions = published?.practices.map((practice) => ({
+    value: practice.slug,
+    label: practice.title,
+  }));
+  const firmEmail = published
+    ? (published.settings?.contact.email ?? "")
+    : undefined;
   return (
     <>
       <ContactHeroSection />
@@ -43,17 +53,30 @@ export default function ContactPage() {
                 the practice a visitor came from. */}
             <Suspense
               fallback={
-                <EnquiryForm practice="" submitAction={submitEnquiry} />
+                <EnquiryForm
+                  practice=""
+                  submitAction={submitEnquiry}
+                  practiceOptions={practiceOptions}
+                  firmEmail={firmEmail}
+                />
               }
             >
-              <EnquiryArrival submitAction={submitEnquiry} />
+              <EnquiryArrival
+                submitAction={submitEnquiry}
+                practiceOptions={practiceOptions}
+                firmEmail={firmEmail}
+              />
             </Suspense>
           </div>
           <ContactPanel />
         </div>
       </section>
       <ContactOfficesSection />
-      <FaqSection intro={contactFaqIntro} items={contactFaqs} askFirm={false} />
+      <FaqSection
+        intro={contactFaqIntro}
+        items={review ? review.faqs("contact") : contactFaqs}
+        askFirm={false}
+      />
     </>
   );
 }

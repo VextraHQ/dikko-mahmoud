@@ -26,6 +26,7 @@ export function ExperienceListingSection({
           <li key={item.matterId}>
             <SiteLink
               href={routes.matter(item.matterId)}
+              available
               className="group/experience border-border ease-editorial hover:border-primary hover:bg-primary focus-visible:border-primary focus-visible:bg-primary focus-visible:outline-primary flex h-full flex-col rounded-xl border bg-slate-50 p-6 transition-colors duration-500 hover:text-white focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-4 motion-reduce:transition-none sm:p-8"
             >
               <span className="text-primary text-[11px]/5 font-bold tracking-widest uppercase group-hover/experience:text-sky-200 group-focus-visible/experience:text-sky-200">

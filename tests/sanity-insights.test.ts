@@ -15,12 +15,17 @@ const author = {
   _id: "sample-author",
   slug: { current: "sample-author" },
   name: "Sample author",
+  role: "Sample role",
+  seniority: "partner",
+  initials: "SA",
 };
 const practice = {
   _type: "practice",
   _id: "sample-practice",
   slug: { current: "sample-practice" },
   title: "Sample practice",
+  summary: "Sample practice summary",
+  category: "Advisory",
 };
 const article = {
   _type: "insight",

@@ -1,14 +1,25 @@
 import { LegalPageLayout } from "@/components/legal/legal-page-layout";
 import { getLegalDocument } from "@/content/legal";
+import { readSiteContent } from "@/lib/editor/site-content";
 import { createPageMetadata } from "@/lib/metadata";
 const document = getLegalDocument("terms");
 
-export const metadata = createPageMetadata({
-  title: document.title,
-  description: document.description,
-  path: document.path,
-});
+export async function generateMetadata() {
+  const review = await readSiteContent();
+  const selected =
+    review?.legal.find((item) => item.key === "terms") ?? document;
+  return createPageMetadata({
+    title: selected.title,
+    description: selected.description,
+    path: selected.path,
+  });
+}
 
-export default function Page() {
-  return <LegalPageLayout document={document} />;
+export default async function Page() {
+  const review = await readSiteContent();
+  return (
+    <LegalPageLayout
+      document={review?.legal.find((item) => item.key === "terms") ?? document}
+    />
+  );
 }

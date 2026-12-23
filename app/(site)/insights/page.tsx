@@ -12,6 +12,7 @@ import {
 import { getInsightListing } from "@/lib/insights/repository";
 import { insightListingMetadata } from "@/lib/insights/metadata";
 import { routes } from "@/lib/routes";
+import { readSiteContent } from "@/lib/editor/site-content";
 
 export async function generateMetadata({
   searchParams,
@@ -27,6 +28,7 @@ export default async function InsightsPage({
   searchParams: Promise<RawInsightQuery>;
 }) {
   const raw = await searchParams;
+  const review = await readSiteContent();
   const data = await getInsightListing(raw);
   const query = normalizeInsightQuery(raw);
   if (data.page !== query.page)
@@ -37,7 +39,10 @@ export default async function InsightsPage({
     <>
       <InsightsHeroSection featured={data.featured} />
       <InsightListingSection data={data} />
-      <FaqSection items={insightsFaqs} intro={insightsFaqIntro} />
+      <FaqSection
+        items={review ? review.faqs("insights") : insightsFaqs}
+        intro={insightsFaqIntro}
+      />
       <EnquiryCta />
     </>
   );

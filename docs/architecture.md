@@ -161,8 +161,10 @@ Sections read ready-made lists from content (`visiblePracticeAreas`,
 `homeInsights`, `visibleFaqs()`), built with `hasText`/`uniqueById` from
 `lib/content.ts`. A component may still check an optional field before
 showing it (a role line, for example); deciding whether a whole record is
-publishable belongs to content. This is also where a future Sanity adapter
-plugs in. Use `formatIndex`/`formatCount` from `lib/format.ts` for "01"-style
+publishable belongs to content. In connected review mode, server components
+read `lib/editor/site-content.ts` and the Insights repository. Both share
+`lib/editor/sanity-review.ts`, which checks approval evidence before projecting
+references and media. Use `formatIndex`/`formatCount` from `lib/format.ts` for "01"-style
 labels and `initialsFrom` for avatar initials.
 
 Current hooks: `useMediaQuery`, `useMediaQueryChange`, `useScrolledPast`,
@@ -309,8 +311,8 @@ image position and safe links. Search/filter/pagination runs server-side;
 `use-insight-filters` owns only URL/draft navigation. `ReadingExperience` receives
 server-rendered prose as children and slim contents/practice data. One hook owns
 body-scoped progress and active contents; sharing reuses Sonner and `useCopyLink`.
-Home selects its four cards through this same repository. The Sanity integration
-will supply published and authenticated draft projections to this boundary.
+Home selects its four cards through this same repository. The Sanity review integration
+supplies published and authenticated draft projections to this boundary.
 See `routes/insights.md`.
 
 ## FAQ, enquiry CTA and footer
@@ -405,7 +407,7 @@ enquiry form: `lib/enquiry.ts` owns the one schema used by the client form
 `lib/email/` with simulated services and sends nothing; its templates are React
 Email components in `components/email/`. See `docs/integrations/email.md`.
 `@portabletext/react` and `@portabletext/types` own rich article rendering and
-typed portable blocks; there is no active Sanity SDK or schema deployment.
+typed portable blocks; Sanity Studio at `/admin` uses the private review dataset. The connected review reads and authenticated preview use server-only tokens.
 Portrait cards use Next Image.
 The responsive practice explorer remains a dedicated master/detail composition,
 with its approved desktop/mobile selection contract.

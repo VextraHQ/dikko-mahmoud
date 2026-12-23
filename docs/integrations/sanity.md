@@ -6,8 +6,8 @@ draft preview and signature-checked refresh work locally. Hosted review
 verification and restricted editor tests remain open.** The [local walkthrough](../../sanity/README.md)
 covers the Studio, the Insights editor model (one preview article with a
 sample download) and the People, Office and Practice model behind the
-directory filters, all checked with tests. The Phase 8 models still need
-their live website reads.
+directory filters, all checked with tests. The Phase 8 review-mode server
+reads are implemented; the remaining live editor walkthroughs are open.
 
 This file is the one Sanity plan: decisions, phases, Studio design and content
 scope. Other documents link here and keep only their own job:
@@ -204,7 +204,7 @@ the exact revision that is approved.
   that the event comes from the expected dataset. Refresh the article, Home,
   listing, practice, share-card and sitemap reads on publish, update,
   withdrawal and deletion, including Home selection, author and practice
-  changes.
+  changes. The review webhook setup is documented in [environment.md](../environment.md#review-refresh-webhook).
 - **Proof:** a request with a bad signature, or for the wrong environment, is
   rejected and changes nothing. A new article and a changed image reach the
   site without a redeploy; a withdrawn article and its file disappear.
@@ -218,14 +218,14 @@ the exact revision that is approved.
 1. **People, Offices and Practices.** Connect the existing directory model,
    then add profile text, portraits, positions and practice detail fields in
    small steps. Office assignments stay empty until confirmed. _Local models
-   built on 20 December 2026, for review; nothing is connected._
+   built on 20 December 2026; review-mode server reads are wired on 23 December. Live editor verification remains open._
 2. **Settings and page content.** Site settings, office contact details,
    featured People and Practices on Home, Firm and SME copy, FAQs and approved
    legal text. One office record, referenced in order from Settings and Home.
-   _Local models built on 20 December 2026, for review; nothing is connected._
+   _Local models built on 20 December 2026; review-mode server reads are wired on 23 December. Live editor verification remains open._
 3. **Consent-gated records.** Matters and clients keep their visibility rules
    and item-by-item consent. Careers and Awards stay on hold. _Local models built
-   on 20 December 2026, for review; nothing is connected._
+   on 20 December 2026; review-mode server reads are wired on 23 December. Live editor verification remains open._
 
 - **Proof per batch:** one editor walkthrough, one record traced to every page
   that shows it, and tests for empty, draft, approved and withheld cases. Note
@@ -324,7 +324,7 @@ Since batch 8.2 the `office` document also holds the address, phone, note and ma
 position, and Site settings holds the hours, the general email and an ordered
 list of office references. An office exists once, and renaming it never breaks
 people's references or `?office=` links. Home's own sections list no offices, so
-only Site settings orders them. The site still reads `content/contact.ts`.
+only Site settings orders them. Local mode reads `content/contact.ts`; connected review mode reads the verified Site settings and office documents.
 
 ### Fields
 

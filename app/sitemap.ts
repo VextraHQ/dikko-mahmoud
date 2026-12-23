@@ -1,14 +1,37 @@
 import type { MetadataRoute } from "next";
 import { getSiteUrl } from "@/lib/metadata";
 import { getSiteSitemapEntries } from "@/lib/insights/repository";
+import { readSiteContent } from "@/lib/editor/site-content";
 import { launchedRoutes, routes } from "@/lib/routes";
 
 // Lists only live pages, so it grows automatically as pages launch.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = getSiteUrl();
   const lastModified = new Date();
+  const review = await readSiteContent(true);
+  const paths = review
+    ? [
+        ...launchedRoutes.filter(
+          (path) =>
+            !path.startsWith(routes.practiceAreas + "/") &&
+            path !== routes.people &&
+            !path.startsWith(routes.people + "/") &&
+            path !== routes.experience &&
+            !path.startsWith(routes.experience + "/"),
+        ),
+        ...review.practices.map((practice) =>
+          routes.practiceArea(practice.slug),
+        ),
+        ...(review.people.length ? [routes.people] : []),
+        ...review.profiles.manifest.map((profile) =>
+          routes.person(profile.personId),
+        ),
+        ...(review.matters.matters.length ? [routes.experience] : []),
+        ...review.matters.matters.map((matter) => routes.matter(matter.id)),
+      ]
+    : launchedRoutes;
   return [
-    ...launchedRoutes.map((path) => ({
+    ...paths.map((path) => ({
       url: `${siteUrl}${path === routes.home ? "" : path}`,
       lastModified,
       changeFrequency: "monthly" as const,

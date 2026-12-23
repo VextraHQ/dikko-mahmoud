@@ -5,7 +5,7 @@ import { keepTogether } from "@/lib/typography";
 import { EditorialCover } from "@/components/shared/editorial-cover";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { firmPeople as content } from "@/content/firm";
-import { advisoryGroups, getPerson } from "@/content/people";
+import { advisoryGroups, getPerson, type Person } from "@/content/people";
 import { formatIndex } from "@/lib/format";
 
 // Stable ids per placeholder, so keys don't depend on render position.
@@ -16,8 +16,22 @@ function pendingSlots(groupId: string, count: number) {
   });
 }
 
-export function FirmPeopleSection() {
-  const founder = getPerson(content.founderId);
+export function FirmPeopleSection({
+  people,
+}: {
+  people?: (Person & { profileAvailable: boolean })[];
+}) {
+  const findPerson = (id: string) =>
+    people ? people.find((person) => person.id === id) : getPerson(id);
+  const founder = findPerson(content.founderId);
+  if (
+    people &&
+    !founder &&
+    !advisoryGroups.some((group) =>
+      group.personIds.some((id) => findPerson(id)),
+    )
+  )
+    return null;
   return (
     <section
       id="firm-people"
@@ -82,7 +96,7 @@ export function FirmPeopleSection() {
               <h3 className="type-subsection font-serif">{group.name}</h3>
               <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-3 lg:gap-x-10">
                 {group.personIds.flatMap((id) => {
-                  const person = getPerson(id);
+                  const person = findPerson(id);
                   return person
                     ? [
                         <li key={id} className="min-w-0">

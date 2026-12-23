@@ -47,6 +47,14 @@ function heldOptions(
  * repeated IDs drop; the person stays listed.
  */
 export function toDirectoryPerson(person: Person): DirectoryPerson {
+  return projectDirectoryPerson(person, practiceOptions, officeOptions);
+}
+
+export function projectDirectoryPerson(
+  person: Person,
+  availablePractices: readonly DirectoryOption[],
+  availableOffices: readonly DirectoryOption[],
+): DirectoryPerson {
   const { id, slug, name, role, initials, portrait, seniority } = person;
   return {
     id,
@@ -56,8 +64,8 @@ export function toDirectoryPerson(person: Person): DirectoryPerson {
     initials,
     portrait,
     seniority,
-    practices: resolveOptions(person.practiceIds, practiceOptions),
-    offices: resolveOptions(person.officeIds, officeOptions),
+    practices: resolveOptions(person.practiceIds, availablePractices),
+    offices: resolveOptions(person.officeIds, availableOffices),
   };
 }
 
@@ -70,15 +78,17 @@ export function toDirectoryPerson(person: Person): DirectoryPerson {
  */
 export function peopleDirectoryData(
   options: PreviewOptions,
-  people: readonly DirectoryPerson[] = directoryPeople(options).map(
-    toDirectoryPerson,
+  people: readonly DirectoryPerson[] = directoryPeople(options).map((person) =>
+    toDirectoryPerson(person),
   ),
+  availablePractices: readonly DirectoryOption[] = practiceOptions,
+  availableOffices: readonly DirectoryOption[] = officeOptions,
 ) {
   const roles = seniorityGroups.filter((group) =>
     people.some((person) => person.seniority === group.id),
   );
-  const practices = heldOptions(practiceOptions, (p) => p.practices, people);
-  const offices = heldOptions(officeOptions, (p) => p.offices, people);
+  const practices = heldOptions(availablePractices, (p) => p.practices, people);
+  const offices = heldOptions(availableOffices, (p) => p.offices, people);
   // The toolbar also shows during the no-index preview (see showDirectoryToolbar).
   return { people, roles, practices, offices, preview: options.allowPreview };
 }

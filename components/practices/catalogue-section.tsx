@@ -9,13 +9,23 @@ import {
   practiceFilters,
   practiceCopy as copy,
   type PracticeFilter,
+  type Practice,
 } from "@/content/practice-catalogue";
 import { routes } from "@/lib/routes";
 import { formatIndex } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-export function CatalogueSection({ filter }: { filter: PracticeFilter }) {
-  const practices = filterPractices(filter);
+export function CatalogueSection({
+  filter,
+  catalogue,
+}: {
+  filter: PracticeFilter;
+  catalogue?: readonly Practice[];
+}) {
+  const allPractices = catalogue ?? filterPractices("All areas");
+  const practices = allPractices.filter(
+    (practice) => filter === "All areas" || practice.category === filter,
+  );
   return (
     <section
       id="practices"
@@ -79,9 +89,7 @@ export function CatalogueSection({ filter }: { filter: PracticeFilter }) {
               <article className="border-border hover:border-primary/50 ease-editorial row-span-4 grid grid-rows-subgrid rounded-xl border p-6 transition-colors duration-500">
                 <div className="flex items-center justify-between gap-4">
                   <span className="font-serif text-3xl/9">
-                    {formatIndex(
-                      filterPractices("All areas").indexOf(practice),
-                    )}
+                    {formatIndex(allPractices.indexOf(practice))}
                   </span>
                   <span className="text-muted-foreground text-[11px]/5 font-bold tracking-wider">
                     {practice.category}
@@ -114,6 +122,7 @@ export function CatalogueSection({ filter }: { filter: PracticeFilter }) {
                   </details>
                   <SiteLink
                     href={routes.practiceArea(practice.slug)}
+                    available={catalogue ? true : undefined}
                     className="text-primary group/explore mt-1 inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-semibold underline-offset-4 hover:underline"
                   >
                     {copy.exploreAction}

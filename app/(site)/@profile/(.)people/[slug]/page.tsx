@@ -7,13 +7,16 @@ import {
   profileDocumentMeta,
   profileMetadata,
 } from "@/lib/people/profile-metadata";
-import { profileSlugs, resolveProfile } from "@/lib/people/profiles";
+import { profileSlugs } from "@/lib/people/profiles";
+import { getSiteProfile } from "@/lib/people/site-data";
+import { reviewContentEnabled } from "@/lib/editor/sanity-review";
 import { previewOptions } from "@/lib/preview";
 import { routes } from "@/lib/routes";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
+  if (reviewContentEnabled()) return [];
   return profileSlugs(previewOptions).map((slug) => ({ slug }));
 }
 
@@ -27,7 +30,7 @@ export function generateMetadata({ params }: Props): Promise<Metadata> {
 // loads, refreshes and no-JS visits get app/(site)/people/[slug] instead.
 export default async function ProfileOverlay({ params }: Props) {
   const { slug } = await params;
-  const resolved = resolveProfile(slug, previewOptions);
+  const resolved = await getSiteProfile(slug);
   if (!resolved) notFound();
   return (
     <ProfileDialog

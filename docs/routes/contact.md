@@ -174,3 +174,7 @@ The email there is only the public address; it doesn't set where enquiries go.
 
 Built locally with fixtures; the page still reads `content/`. Field ownership is in
 [`sanity/README.md`](../../sanity/README.md#local-home-site-settings-and-page-models).
+
+## Connected review
+
+Connected review mode reads Site settings, office records and Contact FAQs from Sanity. The enquiry form uses the published practice catalogue, including server validation, while delivery remains simulated. The temporary Resend key is kept in the local environment.

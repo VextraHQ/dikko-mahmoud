@@ -63,6 +63,7 @@ export function ReadingExperience({
                     <li key={practice.slug}>
                       <SiteLink
                         href={routes.practiceArea(practice.slug)}
+                        available
                         className="text-primary inline-flex min-h-11 items-center gap-3 rounded-sm py-2 text-sm/6 underline-offset-4 hover:underline"
                       >
                         {practice.title}

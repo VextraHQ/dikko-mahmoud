@@ -12,6 +12,7 @@ import { FaqSection } from "@/components/shared/faq-section";
 import { EnquiryCta } from "@/components/shared/enquiry-cta";
 import { firmFaqIntro, firmFaqs } from "@/content/faqs";
 import { createPageMetadata } from "@/lib/metadata";
+import { readSiteContent } from "@/lib/editor/site-content";
 import { routes } from "@/lib/routes";
 
 export const metadata: Metadata = createPageMetadata({
@@ -21,19 +22,49 @@ export const metadata: Metadata = createPageMetadata({
   path: routes.firm,
 });
 
-export default function TheFirmPage() {
+export default async function TheFirmPage() {
+  const review = await readSiteContent();
+  const firm = review?.firm;
   return (
     <>
-      <FirmHeroSection />
-      <FirmStorySection />
+      {(!review || firm?.hero) && (
+        <FirmHeroSection copy={firm?.hero ?? undefined} />
+      )}
+      {(!review || firm?.story) && (
+        <FirmStorySection copy={firm?.story ?? undefined} />
+      )}
       <FirmFactsSection surface="pale" />
-      <JourneySection />
-      <ValuesSection />
+      {(!review || firm?.journey) && (
+        <JourneySection
+          copy={firm?.journey ?? undefined}
+          people={review?.people}
+        />
+      )}
+      {(!review || firm?.values) && (
+        <ValuesSection copy={firm?.values ?? undefined} />
+      )}
       <AwardsSection />
-      <ProcessSection />
-      <FirmPeopleSection />
-      <PresenceSection />
-      <FaqSection intro={firmFaqIntro} items={firmFaqs} />
+      {(!review || firm?.process) && (
+        <ProcessSection copy={firm?.process ?? undefined} />
+      )}
+      <FirmPeopleSection
+        people={review?.people.map((person) => ({
+          ...person,
+          profileAvailable: review.profiles.manifest.some(
+            (record) => record.personId === person.id,
+          ),
+        }))}
+      />
+      {(!review || firm?.presence) && (
+        <PresenceSection
+          copy={firm?.presence ?? undefined}
+          details={review ? (review.settings?.contact ?? null) : undefined}
+        />
+      )}
+      <FaqSection
+        intro={firmFaqIntro}
+        items={review?.faqs("firm") ?? firmFaqs}
+      />
       <EnquiryCta />
     </>
   );

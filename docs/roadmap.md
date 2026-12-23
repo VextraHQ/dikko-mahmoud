@@ -33,7 +33,12 @@ integration. Published Insights and the authenticated Website preview tool
 work locally with the sample article. The six Sanity settings are in the
 protected Vercel branch environment, and its exact origin is allowed in
 Sanity. The temporary Resend sending-access key is saved locally; delivery
-remains simulated. See the [live connection entry](implementation-log.md#2026-12-23--protected-review-integration).
+remains simulated. The first Vercel Preview deployment is Ready and protected.
+The remaining model reads are implemented and verified with local checks and
+the connected sample records. The actual hosted editor walkthrough, role
+checks, and webhook registration and delivery are still open. See the
+[live connection entry](implementation-log.md#2026-12-23--protected-review-integration)
+and [review content entry](implementation-log.md#2026-12-23--review-content-batches).
 
 **24 November meeting update:** design finalised with Mustapha; the partners'
 written approval is still outstanding. Careers and Awards are on hold at the

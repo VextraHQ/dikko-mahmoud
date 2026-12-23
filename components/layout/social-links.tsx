@@ -11,9 +11,11 @@ import { cn } from "@/lib/utils";
 export function SocialLinks({
   className,
   itemClassName,
+  links = footer.socialLinks,
 }: {
   className?: string;
   itemClassName?: string;
+  links?: typeof footer.socialLinks;
 }) {
   const item = cn(
     "flex size-11 items-center justify-center rounded-full text-sm font-bold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-offset-2",
@@ -21,7 +23,7 @@ export function SocialLinks({
   );
   return (
     <ul className={cn("flex flex-wrap gap-3", className)}>
-      {footer.socialLinks.map((social) => (
+      {links.map((social) => (
         <li key={social.label}>
           {social.href ? (
             <a href={social.href} aria-label={social.label} className={item}>

@@ -9,6 +9,7 @@ export type DirectoryPerson = Pick<
   Person,
   "id" | "slug" | "name" | "role" | "initials" | "portrait" | "seniority"
 > & {
+  profileAvailable?: boolean;
   practices: readonly DirectoryOption[];
   offices: readonly DirectoryOption[];
 };

@@ -9,12 +9,12 @@ import { FaqSection } from "@/components/shared/faq-section";
 import { EnquiryCta } from "@/components/shared/enquiry-cta";
 import { ServicesSection } from "@/components/practices/services-section";
 import { PracticeInsightsSection } from "@/components/practices/insights-section";
-// import { ExperienceSection } from "@/components/practices/experience-section";
+import { ExperienceSection } from "@/components/practices/experience-section";
 import { EnquiryButton } from "@/components/shared/enquiry-button";
 import {
   practiceCopy as copy,
   getPracticeSections,
-  // getPracticeExperience,
+  getPracticeExperience,
   type Practice,
 } from "@/content/practice-catalogue";
 import { getNextPractice } from "@/content/practice-index";
@@ -32,21 +32,34 @@ import { DetailHero } from "@/components/shared/detail-hero";
 export function PracticeDetailPage({
   practice,
   insights,
+  practices,
+  people,
 }: {
   practice: Practice;
   insights: InsightCard[];
+  practices?: readonly Practice[];
+  people?: readonly (Person & { profileAvailable?: boolean })[];
 }) {
   const detail = practice.detail;
-  const person = detail?.contactId ? getPerson(detail.contactId) : undefined;
-  // Experience carousel is hidden until clients consent to named matters.
-  // It was shown only for design review. To bring the preview back, uncomment
-  // the imports, these two lines and the <ExperienceSection> block below, and
-  // pass `experienceOptions` to getPracticeSections. Without options, only
-  // approved records count, so no "Selected experience" link appears.
-  // const experienceOptions = { includePending: !siteConfig.indexable };
-  // const experience = getPracticeExperience(practice, experienceOptions);
-  const sections = getPracticeSections(practice);
-  const next = getNextPractice(practice.slug);
+  const findPerson = (id: string) =>
+    people ? people.find((person) => person.id === id) : getPerson(id);
+  const person = detail?.contactId ? findPerson(detail.contactId) : undefined;
+  // The connected adapter has already applied the consent decision.
+  const experience = practices
+    ? getPracticeExperience(practice, { includePending: true })
+    : [];
+  const sections = getPracticeSections(practice, {
+    includePending: !!practices,
+  }).filter((section) => section.id !== "experience" || experience.length > 0);
+  const nextIndex =
+    practices &&
+    (practices.findIndex((item) => item.slug === practice.slug) + 1) %
+      practices.length;
+  const next = practices
+    ? practices.length > 1 && nextIndex !== undefined
+      ? { practice: practices[nextIndex], index: nextIndex }
+      : undefined
+    : getNextPractice(practice.slug);
   return (
     <>
       <div className="mx-auto w-full max-w-360 px-4 pt-6 sm:px-8 sm:pt-10 lg:pt-36 xl:px-20">
@@ -142,15 +155,14 @@ export function PracticeDetailPage({
               )}
             </section>
             {detail && <ServicesSection services={detail.services} />}
-            {/* Hidden pending client consent; see the note at the top.
-            {detail && (
+            {experience.length > 0 && (
               <ExperienceSection
                 items={experience}
                 preview={experience.some(
                   (item) => item.publicationStatus === "pending",
                 )}
               />
-            )} */}
+            )}
             {person && (
               <div className="border-border mb-12 rounded-xl border bg-slate-50 p-5 lg:hidden">
                 <PracticeContact person={person} practice={practice.slug} />
@@ -171,7 +183,7 @@ export function PracticeDetailPage({
                 </h2>
                 <ul className="mt-8 grid grid-cols-2 gap-6 sm:grid-cols-3">
                   {detail.peopleIds.map((id) => {
-                    const member = getPerson(id);
+                    const member = findPerson(id);
                     return member ? (
                       <li key={id}>
                         <PersonCard
@@ -229,6 +241,7 @@ export function PracticeDetailPage({
               >
                 <SiteLink
                   href={routes.practiceArea(next.practice.slug)}
+                  available={practices ? true : undefined}
                   className="group/next ease-editorial -mx-4 flex items-center justify-between gap-6 rounded-xl px-4 py-4 transition-colors duration-300 hover:bg-slate-50 motion-reduce:transition-none"
                 >
                   <span className="min-w-0">

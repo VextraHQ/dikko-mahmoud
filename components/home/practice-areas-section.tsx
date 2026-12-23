@@ -7,9 +7,26 @@ import {
 } from "@/content/practice-areas";
 import { SiteLink } from "@/components/layout/site-link";
 import { routes } from "@/lib/routes";
+import { readSiteContent } from "@/lib/editor/site-content";
 
-export function PracticeAreasSection() {
-  if (!areas.length) return null;
+export async function PracticeAreasSection() {
+  const review = await readSiteContent();
+  const selected = review
+    ? review.home.practiceIds.flatMap((id) => {
+        const practice = review.practices.find((record) => record.slug === id);
+        return practice
+          ? [
+              {
+                id,
+                title: practice.title,
+                summary: practice.summary,
+                image: practice.image ?? null,
+              },
+            ]
+          : [];
+      })
+    : areas;
+  if (!selected.length) return null;
   return (
     <section
       data-header-dark
@@ -18,7 +35,10 @@ export function PracticeAreasSection() {
       className="bg-primary py-12 text-white lg:py-24"
     >
       <div className="mx-auto w-full max-w-360 px-4 sm:px-8 xl:px-20">
-        <PracticeAreaExplorer areas={areas}>
+        <PracticeAreaExplorer
+          areas={selected}
+          available={review ? true : undefined}
+        >
           <Eyebrow className="text-white/75">{intro.eyebrow}</Eyebrow>
           <h2
             id="practice-areas-heading"

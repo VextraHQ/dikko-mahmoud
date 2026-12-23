@@ -4,12 +4,27 @@ import {
   type JourneyItem,
 } from "@/components/firm/journey-explorer";
 import { Eyebrow } from "@/components/ui/eyebrow";
-import { firmJourney, journeyIntro as content } from "@/content/firm";
-import { getPerson } from "@/content/people";
+import {
+  firmJourney,
+  journeyIntro as localContent,
+  type FirmMilestone,
+} from "@/content/firm";
+import { type Person, getPerson } from "@/content/people";
 
-export function JourneySection() {
-  const items: JourneyItem[] = firmJourney.map((item) => {
-    const person = item.personId ? getPerson(item.personId) : undefined;
+export function JourneySection({
+  copy,
+  people,
+}: {
+  copy?: { heading: string; description: string; milestones: FirmMilestone[] };
+  people?: Person[];
+}) {
+  const content = { ...localContent, ...copy };
+  const items: JourneyItem[] = (copy?.milestones ?? firmJourney).map((item) => {
+    const person = item.personId
+      ? people
+        ? people.find((person) => person.id === item.personId)
+        : getPerson(item.personId)
+      : undefined;
     const milestone = person?.milestones?.find(
       (m) => m.year === item.personMilestoneYear,
     );

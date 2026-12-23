@@ -149,3 +149,7 @@ pages read today. The page itself still reads `content/`.
 The two stored experience records have their own `practiceExample` form and their
 own approval. They stay hidden on the page until the clients consent. Details are
 in [`sanity/README.md`](../../sanity/README.md#local-matters-and-clients-models).
+
+## Connected review
+
+Connected review mode reads the approved practice catalogue, detail, people references, optional FAQs and consent-gated examples from Sanity. The same published catalogue is used for enquiry choices and the share image. The live sample practice opened successfully.

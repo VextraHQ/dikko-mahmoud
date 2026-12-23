@@ -1,6 +1,5 @@
 // SERVER ONLY: pages/tests/server components only.
 import { cache } from "react";
-import { draftMode } from "next/headers";
 import {
   demoInsightAuthors,
   demoInsightIndex,
@@ -29,7 +28,11 @@ import {
   normalizeInsightQuery,
   type RawInsightQuery,
 } from "@/lib/insights/query";
-import { readSanityInsights, reviewContentEnabled } from "./sanity-data";
+import { readSanityInsights } from "./sanity-data";
+import {
+  reviewContentEnabled,
+  reviewPreview,
+} from "@/lib/editor/sanity-review";
 import {
   insightTypes,
   type InsightArticle,
@@ -221,10 +224,8 @@ export function resolveInsight(
     body: content.body,
     references,
     download: content.download,
-    practices: (data.practices ?? practiceIndex).filter(
-      (practice) =>
-        source.practiceIds.includes(practice.slug) &&
-        practiceIndex.some((entry) => entry.slug === practice.slug),
+    practices: (data.practices ?? practiceIndex).filter((practice) =>
+      source.practiceIds.includes(practice.slug),
     ),
     seo: source.seo,
   };
@@ -295,7 +296,7 @@ export function selectInsightPage(
 /** Bounded read-model interface. Future CMS adapter returns only this page. */
 const readData = cache(async (publishedOnly = false) => {
   if (reviewContentEnabled()) {
-    const preview = !publishedOnly && (await draftMode()).isEnabled;
+    const preview = !publishedOnly && (await reviewPreview());
     return {
       data: await readSanityInsights(preview),
       options: { allowPreview: preview },

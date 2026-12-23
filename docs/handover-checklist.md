@@ -303,8 +303,11 @@ with preview fixtures while the firm prepares final content.
       [safety entry](implementation-log.md#2026-12-21--safe-insights-text-and-downloads-protected-addresses)).
       Codex accepted this local work on 21 December (the
       [acceptance entry](implementation-log.md#2026-12-21--combined-cms-and-enquiry-branch-accepted)).
-      It is checked with fixtures only; the live Studio and firm confirmation of
-      the fields are open.
+      The review-mode site now reads these models through the same verified
+      snapshot as Insights. Both builds and 384 tests pass; the connected
+      local build displayed the sample person, practice and article. The
+      remaining model-specific live walkthroughs, sample records, and firm
+      confirmation of fields and content are open.
 - [ ] (Phases 4–7) In the authorised CMS environment, verify designated editors
       can create, preview, approve through the agreed workflow, publish, feature
       and unpublish an article. Verify authenticated draft preview, server-only
@@ -314,7 +317,12 @@ with preview fixtures while the firm prepares final content.
       Published Insights, the article download, share image, sitemap, draft
       preview, unsigned preview rejection and signed webhook guards were
       exercised locally on 23 December. The hosted phase and publication-triggered
-      webhook delivery remain open; see the [live connection entry](implementation-log.md#2026-12-23--protected-review-integration).
+      webhook delivery remain open. The branch-specific Vercel preview
+      deployment is Ready and redirects signed-out requests to authentication.
+      The webhook requires a dedicated Vercel automation bypass credential
+      (approval pending) and a signed-in Sanity administrator to register it.
+      See the [live connection entry](implementation-log.md#2026-12-23--protected-review-integration)
+      and [review content entry](implementation-log.md#2026-12-23--review-content-batches).
 - [ ] (Phase 9) Migrate agreed final content: nine practices (pending
       acknowledgement), up to 30 profiles, up to five final Insights and up to
       six approved matters, plus core firm and office/contact content. These are

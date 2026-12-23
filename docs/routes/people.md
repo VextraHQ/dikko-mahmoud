@@ -589,3 +589,7 @@ filters, a pasted URL, Clear filters and Back/Forward. Details are in the
 **Open.** Confirmed office and practice assignments for the real roster; the
 position taxonomy; registering the schemas in an authorised Studio with editor
 roles; moving profiles, portraits and office contact details into the CMS.
+
+## Connected review
+
+The connected review mode uses the verified Sanity snapshot for the directory, both profile presentations and related cards. The office and practice options come from eligible CMS documents, while local mode retains the fixture data. The live complete-profile and office-filter walkthrough is pending.

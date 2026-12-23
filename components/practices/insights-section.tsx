@@ -24,7 +24,7 @@ export function PracticeInsightsSection({
   insights: InsightCard[];
 }) {
   if (!insights.length) return null;
-  const archiveHref = `${routes.insights}${insightQueryString(normalizeInsightQuery({ practice: practice.slug }))}`;
+  const archiveHref = `${routes.insights}${insightQueryString(normalizeInsightQuery({ practice: practice.slug }, [practice]))}`;
 
   return (
     <section

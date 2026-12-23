@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { firmBrand } from "@/content/firm";
-import { resolveProfile, type ResolvedProfile } from "@/lib/people/profiles";
+import type { ResolvedProfile } from "@/lib/people/profiles";
+import { getSiteProfile } from "@/lib/people/site-data";
 import { createPageMetadata, getSiteUrl, pageTitle } from "@/lib/metadata";
-import { previewOptions } from "@/lib/preview";
 import { routes } from "@/lib/routes";
 
 /** Plain values shared by the page metadata and the popup's document sync. */
@@ -27,7 +27,7 @@ export async function profileMetadata(
   params: Promise<{ slug: string }>,
 ): Promise<Metadata> {
   const { slug } = await params;
-  const resolved = resolveProfile(slug, previewOptions);
+  const resolved = await getSiteProfile(slug);
   if (!resolved) notFound();
   const meta = profileDocumentMeta(resolved);
   return createPageMetadata({

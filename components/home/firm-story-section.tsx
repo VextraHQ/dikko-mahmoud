@@ -2,11 +2,28 @@ import { FirmImage } from "@/components/home/firm-image";
 import { RevealGroup } from "@/components/shared/reveal-group";
 import { ArrowButton } from "@/components/ui/arrow-button";
 import { Eyebrow } from "@/components/ui/eyebrow";
-import { firmHomePreview as story } from "@/content/firm";
+import { firmHomePreview as localStory } from "@/content/firm";
 import { SiteLink } from "@/components/layout/site-link";
+import { readSiteContent } from "@/lib/editor/site-content";
 import { routes } from "@/lib/routes";
 
-export function FirmStorySection() {
+export async function FirmStorySection() {
+  const review = await readSiteContent();
+  const founder = review?.people.find((person) => person.id === "ab-mahmoud");
+  const story = review
+    ? {
+        ...localStory,
+        person: founder ? { name: founder.name, role: founder.role } : null,
+        media: {
+          office: review.firm?.presence?.media ?? localStory.media.office,
+          portrait: {
+            src: founder?.portrait?.src ?? null,
+            alt: founder?.portrait?.alt ?? "",
+            initials: founder?.initials ?? "",
+          },
+        },
+      }
+    : localStory;
   return (
     <section
       aria-labelledby="firm-story-heading"
@@ -71,14 +88,16 @@ export function FirmStorySection() {
                 aria-hidden="true"
                 className="from-navy-deep/90 absolute inset-0 bg-linear-to-t via-transparent to-transparent"
               />
-              <figcaption className="absolute inset-x-4 bottom-4 text-white">
-                <p className="font-serif text-xl/6 font-bold">
-                  {story.person.name}
-                </p>
-                <p className="mt-1 text-xs/5 text-white/85">
-                  {story.person.role}
-                </p>
-              </figcaption>
+              {story.person && (
+                <figcaption className="absolute inset-x-4 bottom-4 text-white">
+                  <p className="font-serif text-xl/6 font-bold">
+                    {story.person.name}
+                  </p>
+                  <p className="mt-1 text-xs/5 text-white/85">
+                    {story.person.role}
+                  </p>
+                </figcaption>
+              )}
             </figure>
             <div className="self-start xl:self-center">
               <ArrowButton asChild>

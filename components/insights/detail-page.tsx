@@ -55,7 +55,7 @@ export function InsightDetailPage({
             {
               label: article.category,
               href: primaryPractice
-                ? `${routes.insights}${insightQueryString(normalizeInsightQuery({ practice: primaryPractice.slug }))}`
+                ? `${routes.insights}${insightQueryString(normalizeInsightQuery({ practice: primaryPractice.slug }, [primaryPractice]))}`
                 : undefined,
             },
             { label: article.title },

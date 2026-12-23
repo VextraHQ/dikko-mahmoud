@@ -1,13 +1,29 @@
 import { RevealGroup } from "@/components/shared/reveal-group";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { firmFacts, firmHomePreview } from "@/content/firm";
+import { readSiteContent } from "@/lib/editor/site-content";
 import { cn } from "@/lib/utils";
 
-export function FirmFactsSection({
+export async function FirmFactsSection({
   surface = "white",
 }: {
   surface?: "white" | "pale";
 }) {
+  const review = await readSiteContent();
+  const facts = review
+    ? firmFacts.flatMap<{
+        value: string;
+        label: string;
+        detail: string;
+        compact?: boolean;
+      }>((fact) =>
+        "compact" in fact
+          ? review.settings
+            ? [{ ...fact, value: review.settings.contact.officeSummary }]
+            : []
+          : [fact],
+      )
+    : firmFacts;
   return (
     <section
       aria-labelledby="firm-facts-heading"
@@ -26,7 +42,7 @@ export function FirmFactsSection({
         </Eyebrow>
         <RevealGroup className="mt-8">
           <dl className="grid gap-6 sm:grid-cols-2 sm:gap-8 xl:grid-cols-4 xl:gap-x-0">
-            {firmFacts.map((fact, index) => (
+            {facts.map((fact, index) => (
               <div
                 key={fact.label}
                 data-reveal

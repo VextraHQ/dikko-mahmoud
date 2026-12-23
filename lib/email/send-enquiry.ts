@@ -3,7 +3,7 @@ import { z } from "zod";
 import { receiptEmail } from "@/content/enquiry-emails";
 import { enquirySubject } from "@/lib/email/enquiry-details";
 import { guardEnquiry, type GuardServices } from "@/lib/email/guard";
-import { enquirySchema, type Enquiry } from "@/lib/enquiry";
+import { createEnquirySchema, type Enquiry } from "@/lib/enquiry";
 import { withTimeout } from "@/lib/with-timeout";
 
 type EmailBody = { html: string; text: string };
@@ -27,7 +27,11 @@ export type EnquiryServices = GuardServices & {
 };
 
 export type EnquiryTemplates = {
-  notification: (enquiry: Enquiry, receivedAt: Date) => Promise<EmailBody>;
+  notification: (
+    enquiry: Enquiry,
+    receivedAt: Date,
+    practiceLabel?: string,
+  ) => Promise<EmailBody>;
   receipt: () => Promise<EmailBody>;
 };
 
@@ -97,6 +101,7 @@ export async function sendEnquiry({
   firmEmail,
   services,
   templates,
+  practiceOptions,
 }: {
   input: unknown;
   submissionId: unknown;
@@ -104,11 +109,17 @@ export async function sendEnquiry({
   firmEmail: string;
   services: EnquiryServices;
   templates: EnquiryTemplates;
+  practiceOptions?: { value: string; label: string }[];
 }): Promise<EnquiryOutcome> {
-  const parsed = enquirySchema.safeParse(input);
+  const parsed = createEnquirySchema(
+    practiceOptions?.map((option) => option.value),
+  ).safeParse(input);
   const submission = submissionIdSchema.safeParse(submissionId);
   if (!parsed.success || !submission.success) return { status: "invalid" };
   const enquiry = parsed.data;
+  const practiceLabel = practiceOptions?.find(
+    (option) => option.value === enquiry.practice,
+  )?.label;
 
   const guard = await guardEnquiry({ enquiry, address }, services);
   if (guard !== "allowed") return { status: "refused", reason: guard };
@@ -120,8 +131,8 @@ export async function sendEnquiry({
     return {
       to: firmEmail,
       replyTo: enquiry.email,
-      subject: enquirySubject(enquiry),
-      ...(await templates.notification(enquiry, receivedAt)),
+      subject: enquirySubject(enquiry, practiceLabel),
+      ...(await templates.notification(enquiry, receivedAt, practiceLabel)),
     };
   }
 

@@ -3,12 +3,19 @@ import { ArrowButton } from "@/components/ui/arrow-button";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import {
   selectedMatters as content,
-  visibleMatters as matters,
+  visibleMatters as localMatters,
+  publishableMatters,
 } from "@/content/matters";
 import { SiteLink } from "@/components/layout/site-link";
 import { routes } from "@/lib/routes";
 
-export function SelectedMattersSection() {
+import { readSiteContent } from "@/lib/editor/site-content";
+
+export async function SelectedMattersSection() {
+  const review = await readSiteContent();
+  const matters = review
+    ? publishableMatters(review.matters.matters)
+    : localMatters;
   if (!matters.length) return null;
   return (
     <section
@@ -36,11 +43,16 @@ export function SelectedMattersSection() {
               {content.description}
             </p>
             <ArrowButton asChild size="sm" className="mt-6">
-              <SiteLink href={routes.experience}>{content.action}</SiteLink>
+              <SiteLink
+                href={routes.experience}
+                available={review ? true : undefined}
+              >
+                {content.action}
+              </SiteLink>
             </ArrowButton>
           </div>
         </div>
-        <MatterExplorer matters={matters} />
+        <MatterExplorer matters={matters} connected={!!review} />
       </div>
     </section>
   );

@@ -19,6 +19,7 @@ export function EnquiryReceived({
   ref,
   enquiry,
   onStartAgain,
+  practiceLabel,
 }: {
   ref?: Ref<HTMLDivElement>;
   enquiry: {
@@ -30,11 +31,19 @@ export function EnquiryReceived({
     message: string;
   };
   onStartAgain: () => void;
+  practiceLabel?: string;
 }) {
   const rows = [
     [copy.about, reasonCopy(enquiry.reason).label],
     ...(enquiry.reason === "legal"
-      ? [[copy.practice, practiceTitle(enquiry.practice) ?? copy.practiceNone]]
+      ? [
+          [
+            copy.practice,
+            practiceLabel ??
+              practiceTitle(enquiry.practice) ??
+              copy.practiceNone,
+          ],
+        ]
       : []),
     ...(enquiry.reason === "other" ? [[copy.topic, enquiry.topic]] : []),
     [copy.email, enquiry.email],

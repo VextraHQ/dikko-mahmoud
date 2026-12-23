@@ -955,3 +955,35 @@ remains pending.
 - The 381 tests, lint, typecheck, Knip and the local-mode production build
   passed. The preview delivery and actual Sanity webhook event still need the
   hosted checks. The live connections still use disposable review content.
+
+## 2026-12-23 — Review content batches
+
+- The Preview deployment of `851ba5f` is Ready on Vercel. The branch is
+  protected by Vercel Authentication; an unauthenticated request redirected
+  to sign-in. The branch origin is in the Sanity CORS list. The application
+  webhook receives and validates signed requests locally. Vercel's dedicated
+  automation bypass is awaiting Hassan's approval, and the Sanity CLI needs
+  an administrator sign-in before the webhook can be registered.
+- Connected the existing editor models to the review site's server reads in
+  `lib/editor/site-content.ts` and `lib/editor/sanity-review.ts`. All
+  adapters verify approval before adding media fields. People, profiles,
+  practice catalogue and detail, Home selections, page FAQs, Site settings,
+  office details, Firm and SME sections, Privacy and Terms, matters, clients
+  and practice examples use the same snapshot. Local fixture mode and the
+  original publication gates remain available. The practice enquiry picker
+  and server validation use the published catalogue; email delivery is still
+  simulated.
+- The 384 tests passed, including shared approval and reference checks and
+  connected practice enquiry validation. TypeScript, ESLint and both local
+  fixture and review production builds passed. The connected production
+  build returned HTTP 200 for Home, the sample practice and its share image,
+  People, Insights, the article and its download, Contact, Firm, SME and both
+  legal routes. The sitemap contained the sample practice and article.
+  Neither the demo article nor the incomplete sample profile resolved.
+  Selected matters returned 404 because no approved sample matters exist.
+- Still to verify in the signed-in hosted review: all actual editor screens,
+  role restrictions, the Home sample selection, complete profile, office
+  details, FAQs, Firm/SME copy, legal pages, consent-gated matters and client
+  records, and publication-triggered refresh. The Studio tutorial and editor
+  handover stay on the checklist. The private review dataset contains only
+  disposable sample data; production setup and launch remain gated.

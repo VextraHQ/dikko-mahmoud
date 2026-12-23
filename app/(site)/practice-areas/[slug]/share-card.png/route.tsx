@@ -1,6 +1,6 @@
 import { renderShareCard } from "@/components/system/share-card";
 import { firmBrand } from "@/content/firm";
-import { getPractice } from "@/content/practice-catalogue";
+import { getSitePractice } from "@/lib/editor/site-content";
 import { practiceCopy } from "@/content/practice-index";
 
 // The practice area's branded share image.
@@ -8,7 +8,7 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ slug: string }> },
 ) {
-  const practice = getPractice((await params).slug);
+  const practice = await getSitePractice((await params).slug);
   if (!practice) return new Response("Not found", { status: 404 });
 
   return renderShareCard({

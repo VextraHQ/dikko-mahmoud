@@ -19,11 +19,17 @@ import { emptyFilters } from "@/lib/people/directory";
  * directory sits in Suspense; its fallback is the same view with no filters,
  * which is what the static HTML (and a reader without JavaScript) gets.
  */
-export function DirectorySection({ data }: { data: PeopleDirectoryData }) {
-  const featured = peopleDirectoryLeadership(
-    { allowPreview: data.preview },
-    data.people,
-  );
+export function DirectorySection({
+  data,
+  feature,
+}: {
+  data: PeopleDirectoryData;
+  feature?: ReturnType<typeof peopleDirectoryLeadership>;
+}) {
+  const featured =
+    feature === undefined
+      ? peopleDirectoryLeadership({ allowPreview: data.preview }, data.people)
+      : feature;
   const leadership = featured ? (
     <DirectoryLeadershipSection {...featured} />
   ) : null;

@@ -11,8 +11,11 @@ function oneLine(text: string) {
 }
 
 /** Reason, then the area of law or topic, then the name. */
-export function enquirySubject(enquiry: Enquiry) {
-  const about = practiceTitle(enquiry.practice) ?? enquiry.topic;
+export function enquirySubject(
+  enquiry: Enquiry,
+  practiceLabel = practiceTitle(enquiry.practice),
+) {
+  const about = practiceLabel ?? enquiry.topic;
   return [reasonCopy(enquiry.reason).label, about, enquiry.name]
     .filter(Boolean)
     .map(oneLine)
@@ -20,8 +23,10 @@ export function enquirySubject(enquiry: Enquiry) {
 }
 
 /** Opens a reply to the sender, under the same subject. */
-export function replyLink(enquiry: Enquiry) {
-  const subject = encodeURIComponent(`Re: ${enquirySubject(enquiry)}`);
+export function replyLink(enquiry: Enquiry, practiceLabel?: string) {
+  const subject = encodeURIComponent(
+    `Re: ${enquirySubject(enquiry, practiceLabel)}`,
+  );
   return `mailto:${enquiry.email}?subject=${subject}`;
 }
 
@@ -38,11 +43,15 @@ function formatReceivedAt(receivedAt: Date) {
  * The notification in reading order: what the enquiry is about, who sent it,
  * then how to reach them. Blank optional fields are left out.
  */
-export function enquiryOverview(enquiry: Enquiry, receivedAt: Date) {
-  const { reason, practice, topic, name, email, phone, organisation } = enquiry;
+export function enquiryOverview(
+  enquiry: Enquiry,
+  receivedAt: Date,
+  practiceLabel = practiceTitle(enquiry.practice),
+) {
+  const { reason, topic, name, email, phone, organisation } = enquiry;
   const detail =
     reason === "legal"
-      ? `${copy.practice}: ${practiceTitle(practice) ?? copy.practiceNone}`
+      ? `${copy.practice}: ${practiceLabel ?? copy.practiceNone}`
       : reason === "other"
         ? `${copy.topic}: ${topic}`
         : "";

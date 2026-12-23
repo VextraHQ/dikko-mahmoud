@@ -11,7 +11,7 @@ import { routes } from "@/lib/routes";
 type PersonCardData = Pick<
   Person,
   "slug" | "name" | "role" | "initials" | "portrait"
->;
+> & { profileAvailable?: boolean };
 
 export function PersonCard({
   person,
@@ -86,6 +86,7 @@ export function PersonCard({
   return (
     <SiteLink
       href={routes.person(person.slug)}
+      available={person.profileAvailable}
       scroll={false}
       fullPageLoad={fullPageLoad}
       className={cardClassName}

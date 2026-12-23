@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { EnquiryForm } from "@/components/contact/enquiry-form";
-import { practiceTitle } from "@/content/practice-index";
+import { practiceEnquiryOptions } from "@/content/practice-index";
 import { practiceFromQuery, type EnquiryResult } from "@/lib/enquiry";
 
 /**
@@ -15,7 +15,11 @@ import { practiceFromQuery, type EnquiryResult } from "@/lib/enquiry";
  */
 export function EnquiryArrival({
   submitAction,
+  practiceOptions = practiceEnquiryOptions,
+  firmEmail,
 }: {
+  practiceOptions?: typeof practiceEnquiryOptions;
+  firmEmail?: string;
   submitAction: (
     values: unknown,
     submissionId: string,
@@ -23,12 +27,17 @@ export function EnquiryArrival({
 }) {
   const practice = practiceFromQuery(
     useSearchParams().get("practice") ?? undefined,
+    practiceOptions.map((option) => option.value),
   );
   return (
     <EnquiryForm
       key={practice}
       practice={practice}
-      arrivalLabel={practiceTitle(practice)}
+      arrivalLabel={
+        practiceOptions.find((option) => option.value === practice)?.label
+      }
+      practiceOptions={practiceOptions}
+      firmEmail={firmEmail}
       submitAction={submitAction}
     />
   );

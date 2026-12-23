@@ -5,7 +5,7 @@ import {
   reviewContentEnabled,
   reviewContentTag,
   reviewSettings,
-} from "@/lib/insights/sanity-data";
+} from "@/lib/editor/sanity-review";
 
 type ContentChange = {
   dataset?: string;

@@ -47,10 +47,14 @@ const reasonChoices = enquiryReasons.map((reason) => ({
 export function EnquiryForm({
   practice,
   arrivalLabel,
+  practiceOptions = practiceEnquiryOptions,
+  firmEmail = contact.email,
   submitAction,
 }: {
   practice: string;
   arrivalLabel?: string;
+  practiceOptions?: typeof practiceEnquiryOptions;
+  firmEmail?: string;
   submitAction: (
     values: unknown,
     submissionId: string,
@@ -65,7 +69,11 @@ export function EnquiryForm({
     onSubmit,
     chooseReason,
     startAgain,
-  } = useEnquiryForm({ practice, submit: submitAction });
+  } = useEnquiryForm({
+    practice,
+    submit: submitAction,
+    practiceSlugs: practiceOptions.map((option) => option.value),
+  });
   const [reason, chosenPractice, message] = useWatch({
     control: form.control,
     name: ["reason", "practice", "message"],
@@ -80,6 +88,10 @@ export function EnquiryForm({
       <EnquiryReceived
         ref={confirmationRef}
         enquiry={sent}
+        practiceLabel={
+          practiceOptions.find((option) => option.value === sent.practice)
+            ?.label
+        }
         onStartAgain={startAgain}
       />
     );
@@ -122,7 +134,7 @@ export function EnquiryForm({
           )}
         />
 
-        {reason === "legal" && (
+        {reason === "legal" && practiceOptions.length > 0 && (
           <Controller
             control={form.control}
             name="practice"
@@ -152,7 +164,7 @@ export function EnquiryForm({
                     ) : undefined
                   }
                   hint={copy.practiceHint}
-                  choices={practiceEnquiryOptions}
+                  choices={practiceOptions}
                   value={field.value}
                   onChange={field.onChange}
                   placeholder={copy.practicePlaceholder}
@@ -242,12 +254,14 @@ export function EnquiryForm({
             </p>
             <p>
               {failed === "uncertain" ? copy.uncertainText : copy.failedText}{" "}
-              <a
-                href={`mailto:${contact.email}`}
-                className="underline underline-offset-4"
-              >
-                {contact.email}
-              </a>
+              {firmEmail && (
+                <a
+                  href={`mailto:${firmEmail}`}
+                  className="underline underline-offset-4"
+                >
+                  {firmEmail}
+                </a>
+              )}
               .
             </p>
           </div>

@@ -9,20 +9,54 @@ import { cn } from "@/lib/utils";
 import { contact } from "@/content/contact";
 import { firmBrand } from "@/content/firm";
 import { footer } from "@/content/footer";
+import { readSiteContent } from "@/lib/editor/site-content";
 
 // Footer links brighten and draw their underline in on hover or focus.
 const footerLinkClass =
   "group/underline inline-flex min-h-11 items-center gap-1.5 rounded-sm text-sm/6 text-sky-200 transition-colors duration-200 ease-editorial motion-reduce:transition-none hover:text-white focus-visible:text-white focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none sm:min-h-9";
 
-function FooterLink({ label, href }: { label: string; href: string }) {
+function FooterLink({
+  label,
+  href,
+  available,
+}: {
+  label: string;
+  href: string;
+  available?: boolean;
+}) {
   return (
-    <SiteLink href={href} className={footerLinkClass}>
+    <SiteLink href={href} available={available} className={footerLinkClass}>
       <span className={drawnUnderlineClass}>{label}</span>
     </SiteLink>
   );
 }
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const review = await readSiteContent();
+  const details = review ? review.settings?.contact : contact;
+  const description = review
+    ? review.settings?.footer.description
+    : footer.description;
+  const socials = review
+    ? (review.settings?.footer.socialLinks ?? [])
+    : footer.socialLinks;
+  const linkGroups = footer.linkGroups.map((group) => ({
+    ...group,
+    links:
+      review && group.title === "Practice areas"
+        ? review.practices.map((practice) => ({
+            label: practice.title,
+            href: routes.practiceArea(practice.slug),
+            available: true,
+          }))
+        : group.links.map((link) => ({
+            ...link,
+            available:
+              review && link.href === routes.people
+                ? !!review.people.length
+                : undefined,
+          })),
+  }));
   return (
     <footer
       id="site-footer"
@@ -33,14 +67,18 @@ export function SiteFooter() {
         <div className="grid gap-10 lg:grid-cols-[1fr_2fr] lg:gap-16 xl:grid-cols-[1.1fr_2.5fr]">
           <div className="min-w-0">
             <BrandLogo />
-            <p className="mt-5 max-w-sm text-sm/6 text-white/75">
-              {footer.description}
-            </p>
-            <h2 className="mt-6 text-sm/6 text-white/65">
-              {footer.officesHeading}
-            </h2>
+            {description && (
+              <p className="mt-5 max-w-sm text-sm/6 text-white/75">
+                {description}
+              </p>
+            )}
+            {!!details?.offices.length && (
+              <h2 className="mt-6 text-sm/6 text-white/65">
+                {footer.officesHeading}
+              </h2>
+            )}
             <address className="mt-3 space-y-4 text-sm/6 text-white/80 not-italic">
-              {contact.offices.map((office) => (
+              {details?.offices.map((office) => (
                 <div key={office.city}>
                   <p>
                     <span className="font-medium text-white">
@@ -90,14 +128,16 @@ export function SiteFooter() {
                 </div>
               ))}
             </address>
-            <p className="mt-5 text-xs/5 text-white/65">{contact.hours}</p>
+            {details?.hours && (
+              <p className="mt-5 text-xs/5 text-white/65">{details.hours}</p>
+            )}
           </div>
           <div className="min-w-0">
             <nav
               aria-label="Footer"
               className="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-3"
             >
-              {footer.linkGroups.map((group) => (
+              {linkGroups.map((group) => (
                 <div
                   key={group.title}
                   className={
@@ -120,35 +160,43 @@ export function SiteFooter() {
               ))}
             </nav>
             <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:mt-12 lg:grid-cols-3 lg:gap-6">
-              <div>
-                <h2 className="text-sm/6 text-white/65">
-                  {footer.socialHeading}
-                </h2>
-                <SocialLinks
-                  className="mt-3"
-                  itemClassName="text-navy-deep bg-white hover:bg-sky-100"
-                />
-              </div>
-              <div className="min-w-0">
-                <h2 className="text-sm/6 text-white/65">
-                  {footer.contactHeading}
-                </h2>
-                <a
-                  href={`mailto:${contact.email}`}
-                  className={cn(footerLinkClass, "mt-3 max-w-full gap-2")}
-                >
-                  <Mail
-                    aria-hidden="true"
-                    strokeWidth={1.5}
-                    className="size-4 shrink-0"
+              {!!socials.length && (
+                <div>
+                  <h2 className="text-sm/6 text-white/65">
+                    {footer.socialHeading}
+                  </h2>
+                  <SocialLinks
+                    links={socials}
+                    className="mt-3"
+                    itemClassName="text-navy-deep bg-white hover:bg-sky-100"
                   />
-                  <span
-                    className={cn(drawnUnderlineClass, "min-w-0 wrap-anywhere")}
+                </div>
+              )}
+              {details?.email && (
+                <div className="min-w-0">
+                  <h2 className="text-sm/6 text-white/65">
+                    {footer.contactHeading}
+                  </h2>
+                  <a
+                    href={`mailto:${details.email}`}
+                    className={cn(footerLinkClass, "mt-3 max-w-full gap-2")}
                   >
-                    {contact.email}
-                  </span>
-                </a>
-              </div>
+                    <Mail
+                      aria-hidden="true"
+                      strokeWidth={1.5}
+                      className="size-4 shrink-0"
+                    />
+                    <span
+                      className={cn(
+                        drawnUnderlineClass,
+                        "min-w-0 wrap-anywhere",
+                      )}
+                    >
+                      {details.email}
+                    </span>
+                  </a>
+                </div>
+              )}
               <div className="sm:col-span-2 lg:col-span-1 lg:self-end">
                 <SiteLink
                   href={routes.contact}
@@ -169,7 +217,7 @@ export function SiteFooter() {
           <p>
             © {new Date().getFullYear()} {firmBrand.name}
           </p>
-          <p>{footer.locations}</p>
+          {details?.officeSummary && <p>{details.officeSummary}</p>}
         </div>
       </div>
     </footer>

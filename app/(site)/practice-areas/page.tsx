@@ -7,6 +7,7 @@ import { getPracticeFilter, practiceCopy } from "@/content/practice-catalogue";
 import { faqIntro } from "@/content/faqs";
 import { createPageMetadata } from "@/lib/metadata";
 import { routes } from "@/lib/routes";
+import { readSiteContent } from "@/lib/editor/site-content";
 
 export const metadata = createPageMetadata({
   title: "Practice areas",
@@ -20,13 +21,17 @@ export default async function PracticesPage({
   searchParams: Promise<{ category?: string }>;
 }) {
   const { category } = await searchParams;
+  const review = await readSiteContent();
   return (
     <>
       <PracticesHeroSection />
-      <CatalogueSection filter={getPracticeFilter(category)} />
+      <CatalogueSection
+        filter={getPracticeFilter(category)}
+        catalogue={review?.practices}
+      />
       <FaqSection
         intro={{ ...faqIntro, ...practiceHubFaq }}
-        items={practiceHubFaq.items}
+        items={review ? review.faqs("practice-areas") : practiceHubFaq.items}
       />
       <EnquiryCta />
     </>

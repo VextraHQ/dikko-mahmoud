@@ -18,9 +18,11 @@ import { routes } from "@/lib/routes";
 
 export function PracticeAreaExplorer({
   areas,
+  available,
   children,
 }: {
   areas: PracticeArea[];
+  available?: boolean;
   children: ReactNode;
 }) {
   const [selected, setSelected] = useState<number | null>(null);
@@ -128,7 +130,10 @@ export function PracticeAreaExplorer({
                         className="mt-5"
                         aria-label={`${intro.detailAction}: ${area.title}`}
                       >
-                        <SiteLink href={routes.practiceArea(area.id)}>
+                        <SiteLink
+                          href={routes.practiceArea(area.id)}
+                          available={available}
+                        >
                           {intro.detailAction}
                         </SiteLink>
                       </ArrowButton>

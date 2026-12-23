@@ -5,13 +5,19 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 import { contact } from "@/content/contact";
 import { contactOffices as copy } from "@/content/contact-page";
 import { directionsUrl, mapEmbedUrl } from "@/lib/maps";
+import { readSiteContent } from "@/lib/editor/site-content";
 
 /**
  * "Find us": one card per office with a map, address, phone and directions.
  * Each map loads when the visitor asks for it. Until the firm confirms each
  * pin, maps search by address (docs/routes/contact.md).
  */
-export function ContactOfficesSection() {
+export async function ContactOfficesSection() {
+  const review = await readSiteContent();
+  const offices = review
+    ? (review.settings?.contact.offices ?? [])
+    : contact.offices;
+  if (!offices.length) return null;
   return (
     <section
       aria-labelledby="offices-heading"
@@ -33,7 +39,7 @@ export function ContactOfficesSection() {
           {copy.description}
         </p>
         <ul className="mt-10 grid gap-5 md:grid-cols-3 lg:gap-6">
-          {contact.offices.map((office, index) => (
+          {offices.map((office, index) => (
             <li
               key={office.city}
               data-reveal={index < 3 || undefined}

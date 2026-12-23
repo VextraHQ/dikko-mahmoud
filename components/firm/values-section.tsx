@@ -1,8 +1,17 @@
 import { RevealGroup } from "@/components/shared/reveal-group";
 import { Eyebrow } from "@/components/ui/eyebrow";
-import { coreValues as content } from "@/content/firm";
+import { coreValues as localContent } from "@/content/firm";
 
-export function ValuesSection() {
+export function ValuesSection({
+  copy,
+}: {
+  copy?: {
+    heading: readonly string[];
+    description: string;
+    items: readonly { title: string; description: string }[];
+  };
+}) {
+  const content = { ...localContent, ...copy };
   return (
     <section aria-labelledby="values-heading" className="py-12 lg:py-24">
       <RevealGroup className="mx-auto grid w-full max-w-360 gap-10 px-4 sm:px-8 lg:grid-cols-[1fr_1.2fr] lg:gap-20 xl:px-20">

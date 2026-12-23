@@ -21,10 +21,7 @@ import {
 } from "@/components/ui/accordion";
 import { usePracticeMenu } from "@/hooks/use-practice-menu";
 import { navigation } from "@/content/navigation";
-import {
-  practiceIndex as practiceCatalogue,
-  practiceCopy,
-} from "@/content/practice-index";
+import { practiceIndex, practiceCopy } from "@/content/practice-index";
 import { isActivePath } from "@/lib/navigation";
 import { isRouteAvailable, routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
@@ -37,14 +34,27 @@ const desktopNavigation = navigation.filter(
 export function SiteNavigation({
   mobile = false,
   onNavigate,
+  practices,
+  hasPeople,
+  hasMatters,
 }: {
   mobile?: boolean;
   onNavigate?: () => void;
+  practices?: readonly { slug: string; title: string }[];
+  hasPeople?: boolean;
+  hasMatters?: boolean;
 }) {
+  const practiceCatalogue = practices ?? practiceIndex;
+  const available = (href: string) =>
+    href === routes.people
+      ? hasPeople
+      : href === routes.experience
+        ? hasMatters
+        : undefined;
   const pathname = useSitePathname();
   const menu = usePracticeMenu(onNavigate);
   const isActive = (href: string) =>
-    isRouteAvailable(href) && isActivePath(pathname, href);
+    (available(href) ?? isRouteAvailable(href)) && isActivePath(pathname, href);
   // Hover and the open menu share one tint; the active pill keeps its own
   // colours so an open menu never washes it out on either header tone.
   const itemClass = (href: string) =>
@@ -111,6 +121,7 @@ export function SiteNavigation({
                           <li key={practice.slug}>
                             <SiteLink
                               href={routes.practiceArea(practice.slug)}
+                              available={practices ? true : undefined}
                               onNavigate={onNavigate}
                               aria-current={
                                 pathname === routes.practiceArea(practice.slug)
@@ -133,6 +144,7 @@ export function SiteNavigation({
               ) : (
                 <SiteLink
                   href={item.href}
+                  available={available(item.href)}
                   onNavigate={onNavigate}
                   aria-current={pathname === item.href ? "page" : undefined}
                   className={rowClass}
@@ -187,6 +199,7 @@ export function SiteNavigation({
                   <PracticeMenuPanel
                     onNavigate={menu.navigate}
                     pathname={pathname}
+                    practices={practices}
                   />
                 </NavigationMenuContent>
               </>
@@ -194,6 +207,7 @@ export function SiteNavigation({
               <NavigationMenuLink asChild>
                 <SiteLink
                   href={item.href}
+                  available={available(item.href)}
                   onNavigate={menu.navigate}
                   aria-current={pathname === item.href ? "page" : undefined}
                   className={itemClass(item.href)}

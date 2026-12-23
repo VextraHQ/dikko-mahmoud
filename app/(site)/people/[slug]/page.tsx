@@ -5,16 +5,15 @@ import { EnquiryCta } from "@/components/shared/enquiry-cta";
 import { PersonCard } from "@/components/shared/person-card";
 import { profileCopy } from "@/content/profiles";
 import { profileMetadata } from "@/lib/people/profile-metadata";
-import {
-  profileSlugs,
-  relatedProfiles,
-  resolveProfile,
-} from "@/lib/people/profiles";
+import { profileSlugs } from "@/lib/people/profiles";
+import { getSiteProfile, getSiteRelatedProfiles } from "@/lib/people/site-data";
+import { reviewContentEnabled } from "@/lib/editor/sanity-review";
 import { previewOptions } from "@/lib/preview";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
+  if (reviewContentEnabled()) return [];
   return profileSlugs(previewOptions).map((slug) => ({ slug }));
 }
 
@@ -27,9 +26,9 @@ export function generateMetadata({ params }: Props): Promise<Metadata> {
 // new tabs and no-JS.
 export default async function PersonPage({ params }: Props) {
   const { slug } = await params;
-  const resolved = resolveProfile(slug, previewOptions);
+  const resolved = await getSiteProfile(slug);
   if (!resolved) notFound();
-  const related = relatedProfiles(slug, previewOptions);
+  const related = await getSiteRelatedProfiles(slug);
   return (
     <>
       <ProfileBody resolved={resolved} variant="page" />

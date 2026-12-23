@@ -3,6 +3,8 @@ import { matterManifest, matterStatus } from "@/content/matter-manifest";
 import { matterRecords } from "@/content/matters";
 import { practiceIndex } from "@/content/practice-index";
 import { hasText } from "@/lib/content";
+import { previewOptions } from "@/lib/preview";
+import { readSiteContent } from "@/lib/editor/site-content";
 import { isPublishable, type PreviewOptions } from "@/lib/publication";
 
 // SERVER ONLY: reads the draft instruction bodies in content/experience.ts.
@@ -28,6 +30,7 @@ export function resolveExperience(
   records = experienceRecords,
   manifest = matterManifest,
   matters = matterRecords,
+  practices = practiceIndex,
 ) {
   const status = matterStatus(id, manifest);
   if (!isPublishable(status, options)) return null;
@@ -39,7 +42,7 @@ export function resolveExperience(
     ...record,
     organisation: matter.organisation,
     preview: status === "pending",
-    practices: practiceIndex.filter((practice) =>
+    practices: practices.filter((practice) =>
       record.practiceSlugs.includes(practice.slug),
     ),
   };
@@ -53,3 +56,20 @@ export function getExperiences(options: PreviewOptions) {
 }
 
 export type Experience = NonNullable<ReturnType<typeof resolveExperience>>;
+
+export async function getSiteExperiences() {
+  const content = await readSiteContent();
+  if (!content) return getExperiences(previewOptions);
+  const { experiences, manifest, matters } = content.matters;
+  return experiences.flatMap((record) => {
+    const experience = resolveExperience(
+      record.matterId,
+      content.options,
+      experiences,
+      manifest,
+      matters,
+      content.practices,
+    );
+    return experience ? [experience] : [];
+  });
+}

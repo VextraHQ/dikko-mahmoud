@@ -48,11 +48,13 @@ function Fact({
 export function EnquiryNotification({
   enquiry,
   receivedAt,
+  practiceLabel,
 }: {
   enquiry: Enquiry;
   receivedAt: Date;
+  practiceLabel?: string;
 }) {
-  const overview = enquiryOverview(enquiry, receivedAt);
+  const overview = enquiryOverview(enquiry, receivedAt, practiceLabel);
   return (
     <EmailShell preview={copy.preview(enquiry.name)}>
       <Section
@@ -164,7 +166,7 @@ export function EnquiryNotification({
           </Row>
         </Section>
         <Button
-          href={replyLink(enquiry)}
+          href={replyLink(enquiry, practiceLabel)}
           data-skip-in-text={true}
           style={{
             ...emailStyles.text,

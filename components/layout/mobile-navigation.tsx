@@ -23,7 +23,17 @@ import { contact } from "@/content/contact";
 import { firmBrand } from "@/content/firm";
 import { mobileMenuFooter } from "@/content/navigation";
 
-export function MobileNavigation() {
+export function MobileNavigation({
+  practices,
+  hasPeople,
+  hasMatters,
+  officeSummary = contact.officeSummary,
+}: {
+  practices?: readonly { slug: string; title: string }[];
+  hasPeople?: boolean;
+  hasMatters?: boolean;
+  officeSummary?: string;
+} = {}) {
   const [open, setOpen] = useState(false);
   const action = useHeaderAction();
   const { contentProps, triggerProps } = useQuietFocusReturn();
@@ -66,7 +76,13 @@ export function MobileNavigation() {
               </Button>
             </SheetClose>
           </div>
-          <SiteNavigation mobile onNavigate={() => setOpen(false)} />
+          <SiteNavigation
+            mobile
+            onNavigate={() => setOpen(false)}
+            practices={practices}
+            hasPeople={hasPeople}
+            hasMatters={hasMatters}
+          />
           <ArrowButton
             asChild
             variant="inverse"
@@ -91,7 +107,7 @@ export function MobileNavigation() {
               {mobileMenuFooter.eyebrow}
             </p>
             <p className="short:mt-2 short:text-lg/7 mt-3 max-w-sm font-serif text-xl/8 text-white/85">
-              {contact.officeSummary}
+              {officeSummary}
             </p>
           </footer>
         </SheetContent>

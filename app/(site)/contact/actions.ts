@@ -9,13 +9,20 @@ import { visitorAddress } from "@/lib/email/guard";
 import { renderEmail } from "@/lib/email/render";
 import { sendEnquiry, type EnquiryTemplates } from "@/lib/email/send-enquiry";
 import { simulatedServices } from "@/lib/email/simulated-services";
+import { readSiteContent } from "@/lib/editor/site-content";
 import type { EnquiryResult } from "@/lib/enquiry";
 
 const services = simulatedServices();
 
 const templates: EnquiryTemplates = {
-  notification: (enquiry, receivedAt) =>
-    renderEmail(createElement(EnquiryNotification, { enquiry, receivedAt })),
+  notification: (enquiry, receivedAt, practiceLabel) =>
+    renderEmail(
+      createElement(EnquiryNotification, {
+        enquiry,
+        receivedAt,
+        practiceLabel,
+      }),
+    ),
   receipt: () => renderEmail(createElement(EnquiryReceipt)),
 };
 
@@ -28,11 +35,16 @@ export async function submitEnquiry(
   input: unknown,
   submissionId: unknown,
 ): Promise<EnquiryResult> {
+  const published = await readSiteContent(true);
   const outcome = await sendEnquiry({
     input,
     submissionId,
     address: visitorAddress(await headers()),
-    firmEmail: contact.email,
+    firmEmail: published?.settings?.contact.email ?? contact.email,
+    practiceOptions: published?.practices.map((practice) => ({
+      value: practice.slug,
+      label: practice.title,
+    })),
     services,
     templates,
   });

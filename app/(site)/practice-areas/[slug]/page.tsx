@@ -1,11 +1,14 @@
 import { notFound } from "next/navigation";
 import { PracticeDetailPage } from "@/components/practices/detail-page";
-import { practiceCatalogue, getPractice } from "@/content/practice-catalogue";
+import { practiceCatalogue } from "@/content/practice-catalogue";
+import { getSitePractice, readSiteContent } from "@/lib/editor/site-content";
+import { reviewContentEnabled } from "@/lib/editor/sanity-review";
 import { getSitePracticeInsights } from "@/lib/insights/repository";
 import { createPageMetadata, shareCardImage } from "@/lib/metadata";
 import { routes } from "@/lib/routes";
 
 export function generateStaticParams() {
+  if (reviewContentEnabled()) return [];
   return practiceCatalogue.map((practice) => ({ slug: practice.slug }));
 }
 
@@ -15,7 +18,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const practice = getPractice(slug);
+  const practice = await getSitePractice(slug);
   if (!practice) notFound();
   return createPageMetadata({
     title: practice.title,
@@ -31,12 +34,20 @@ export default async function PracticePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const practice = getPractice(slug);
+  const practice = await getSitePractice(slug);
   if (!practice) notFound();
+  const review = await readSiteContent();
   return (
     <PracticeDetailPage
       practice={practice}
       insights={await getSitePracticeInsights(practice.slug)}
+      practices={review?.practices}
+      people={review?.people.map((person) => ({
+        ...person,
+        profileAvailable: review.profiles.manifest.some(
+          (entry) => entry.personId === person.id,
+        ),
+      }))}
     />
   );
 }

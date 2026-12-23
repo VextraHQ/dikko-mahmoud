@@ -1,8 +1,17 @@
 import { VideoPoster } from "@/components/firm/video-poster";
 import { Eyebrow } from "@/components/ui/eyebrow";
-import { firmHero as content } from "@/content/firm";
+import { firmHero as localContent } from "@/content/firm";
 
-export function FirmHeroSection() {
+export function FirmHeroSection({
+  copy,
+}: {
+  copy?: {
+    heading: readonly string[];
+    description: string;
+    poster: { src: string; alt: string };
+  };
+}) {
+  const content = { ...localContent, ...copy };
   return (
     <section
       id="firm-hero"

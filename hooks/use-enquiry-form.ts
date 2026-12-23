@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { enquiryForm as copy } from "@/content/contact-page";
 import {
   emptyEnquiry,
-  enquirySchema,
+  createEnquirySchema,
   failureAfter,
   type Enquiry,
   type EnquiryFailure,
@@ -39,12 +39,14 @@ const fieldOrder: (keyof EnquiryValues)[] = [
 export function useEnquiryForm({
   practice,
   submit,
+  practiceSlugs,
 }: {
   practice: string;
+  practiceSlugs?: string[];
   submit: (values: Enquiry, submissionId: string) => Promise<EnquiryResult>;
 }) {
   const form = useForm<EnquiryValues, unknown, Enquiry>({
-    resolver: zodResolver(enquirySchema),
+    resolver: zodResolver(createEnquirySchema(practiceSlugs)),
     defaultValues: emptyEnquiry(practice),
     mode: "onTouched",
     shouldFocusError: false,

@@ -3,7 +3,7 @@ import { defineEnableDraftMode } from "next-sanity/draft-mode";
 import {
   reviewContentEnabled,
   reviewSettings,
-} from "@/lib/insights/sanity-data";
+} from "@/lib/editor/sanity-review";
 
 export async function GET(request: Request) {
   if (!reviewContentEnabled() || !process.env.SANITY_API_PREVIEW_TOKEN)

@@ -3,12 +3,16 @@ import { ReviewNote } from "@/components/shared/review-note";
 import { practiceCopy } from "@/content/practice-index";
 import { EnquiryButton } from "@/components/shared/enquiry-button";
 import { EnquiryCta } from "@/components/shared/enquiry-cta";
-import { smeRetainer as copy } from "@/content/sme";
+import { smeRetainer } from "@/content/sme";
 import { routes } from "@/lib/routes";
 import { formatIndex } from "@/lib/format";
 import { PageTrail } from "@/components/shared/page-trail";
 
-export function RetainerSection() {
+export function RetainerSection({
+  copy = smeRetainer,
+}: {
+  copy?: typeof smeRetainer;
+}) {
   return (
     <>
       <section

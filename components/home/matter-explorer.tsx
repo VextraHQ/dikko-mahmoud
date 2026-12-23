@@ -12,7 +12,13 @@ import { formatIndex } from "@/lib/format";
 import { SiteLink } from "@/components/layout/site-link";
 import { routes } from "@/lib/routes";
 
-export function MatterExplorer({ matters }: { matters: SelectedMatter[] }) {
+export function MatterExplorer({
+  matters,
+  connected = false,
+}: {
+  matters: SelectedMatter[];
+  connected?: boolean;
+}) {
   const { selected, select } = useMatterSelection(matters, content.defaultId);
   const isDesktop = useMediaQuery(mediaQueries.desktop);
   const { ref: featureRef, bringIntoView } = useBringIntoView<HTMLElement>();
@@ -78,6 +84,7 @@ export function MatterExplorer({ matters }: { matters: SelectedMatter[] }) {
                 </p>
                 <SiteLink
                   href={routes.matter(matter.id)}
+                  available={connected ? true : undefined}
                   className="mt-8 inline-flex items-center gap-2 rounded-sm text-xs/5 font-semibold text-white underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-sky-200 focus-visible:outline-none sm:mt-10"
                 >
                   {content.readMore}

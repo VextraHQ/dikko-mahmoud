@@ -4,10 +4,22 @@ import { keepTogether } from "@/lib/typography";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { ImageWithFallback } from "@/components/shared/image-with-fallback";
 import { EditorialCover } from "@/components/shared/editorial-cover";
-import { firmPresence as content } from "@/content/firm";
-import { contact } from "@/content/contact";
+import { firmPresence as localContent } from "@/content/firm";
+import { contact as localContact, type Office } from "@/content/contact";
 
-export function PresenceSection() {
+export function PresenceSection({
+  copy,
+  details,
+}: {
+  copy?: {
+    heading: readonly string[];
+    description: string;
+    media: { src: string; alt: string };
+  };
+  details?: { hours: string; email: string; offices: readonly Office[] } | null;
+}) {
+  const content = { ...localContent, ...copy };
+  const contact = details === undefined ? localContact : details;
   return (
     <section aria-labelledby="presence-heading" className="py-12 lg:py-24">
       <RevealGroup className="mx-auto w-full max-w-360 px-4 sm:px-8 xl:px-20">
@@ -24,7 +36,7 @@ export function PresenceSection() {
             <p className="text-muted-foreground mt-8 text-base/7">
               {content.description}
             </p>
-            <p className="text-primary mt-6 text-sm/6">{contact.hours}</p>
+            <p className="text-primary mt-6 text-sm/6">{contact?.hours}</p>
           </div>
           <div
             data-reveal
@@ -42,7 +54,7 @@ export function PresenceSection() {
           </div>
         </div>
         <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:mt-12 lg:grid-cols-3">
-          {contact.offices.map((office, index) => (
+          {contact?.offices.map((office, index) => (
             <li
               key={office.city}
               data-reveal={index < 3 || undefined}

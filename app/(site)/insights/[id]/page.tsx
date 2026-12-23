@@ -5,7 +5,7 @@ import {
   getInsightSlugs,
   getSiteRelatedInsights,
 } from "@/lib/insights/repository";
-import { reviewContentEnabled } from "@/lib/insights/sanity-data";
+import { reviewContentEnabled } from "@/lib/editor/sanity-review";
 import {
   insightArticleMetadata,
   insightStructuredData,

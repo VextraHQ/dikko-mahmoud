@@ -44,7 +44,7 @@ remaining settings are added in the
 | Webhook to the review address   | Sanity project settings (API › Webhooks) | No                  | Phase 7  |
 
 The review dataset comes first; production values are added in phase 9.
-The website switches its Insights reads to the review dataset only with
+The website switches its CMS-backed reads to the review dataset only with
 `SANITY_CONTENT_MODE=review`. The published-only Viewer token is separate
 from the draft-capable Viewer token, which is used only after successful
 Draft Mode authentication. The Vercel configuration is restricted to the
@@ -60,6 +60,36 @@ The old `/studio` address redirects to `/admin`. The allowed local origin is
 still `http://localhost:3000` because CORS uses the origin rather than the path.
 Values are handed over through a secure channel, never written in this repo.
 
+### Review refresh webhook
+
+The Vercel Preview deployment requires authentication. For Sanity's automated
+POST to reach it, a project automation bypass secret must be separately
+approved and generated in Vercel. Keep it private and put it in the Sanity
+webhook's `x-vercel-protection-bypass` header. The signed webhook uses its own
+`SANITY_REVALIDATE_SECRET`, which the server verifies with the dataset and
+project identifiers before refreshing content.
+
+In Sanity's API › Webhooks, use the protected branch origin followed by
+`/api/sanity/revalidate`. Select `review` and document create, update and delete
+events. Leave draft and release-version events disabled. The filter is:
+
+```groq
+_type in ["insight", "person", "practice", "office", "homePage", "siteSettings",
+  "firmPage", "smePage", "faq", "legalDocument", "matter", "client",
+  "practiceExample", "sanity.imageAsset", "sanity.fileAsset"]
+```
+
+The projection is:
+
+```groq
+{_id, _type, "projectId": sanity::projectId(), "dataset": sanity::dataset()}
+```
+
+Verify the delivery attempt after publishing a disposable record, then confirm
+the protected site reflects the change. See
+[Vercel automation bypass](https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/protection-bypass-automation)
+and [Sanity webhook projections](https://www.sanity.io/docs/developer-guides/projections-in-groq-powered-webhooks).
+
 ## Security headers
 
 Set for every page in `next.config.ts`.
@@ -68,7 +98,7 @@ Set for every page in `next.config.ts`.
 | ------------------------------------- | -------------------------------------------------------------- |
 | `Strict-Transport-Security`           | Returning browsers only use HTTPS                              |
 | `X-Content-Type-Options`              | Files are never guessed to be a different type                 |
-| `X-Frame-Options`                     | Other sites cannot show this site in a frame                   |
+| `X-Frame-Options`                     | Only same-origin frames are allowed (for Studio preview)       |
 | `Referrer-Policy`                     | Other sites learn the domain a visitor came from, not the page |
 | `Permissions-Policy`                  | Camera, microphone and location are switched off               |
 | `Content-Security-Policy-Report-Only` | Lists what the site may load; reports, does not block yet      |

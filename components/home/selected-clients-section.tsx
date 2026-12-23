@@ -3,7 +3,8 @@ import { Marquee } from "@/components/ui/marquee";
 import { ClientLogoMarquee } from "@/components/home/client-logo-marquee";
 import {
   selectedClients as content,
-  visibleClients as clients,
+  visibleClients as localClients,
+  publishableClients,
 } from "@/content/clients";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { formatIndex } from "@/lib/format";
@@ -41,7 +42,11 @@ function LogoSlot({ client, index }: { client: Client; index: number }) {
   );
 }
 
-export function SelectedClientsSection() {
+import { readSiteContent } from "@/lib/editor/site-content";
+
+export async function SelectedClientsSection() {
+  const review = await readSiteContent();
+  const clients = review ? publishableClients(review.clients) : localClients;
   if (!clients.length) return null;
   return (
     <section

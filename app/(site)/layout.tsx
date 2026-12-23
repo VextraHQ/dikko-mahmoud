@@ -3,7 +3,7 @@ import { draftMode } from "next/headers";
 import Link from "next/link";
 import { VisualEditing } from "next-sanity/visual-editing";
 import { SiteShell } from "@/components/layout/site-shell";
-import { reviewContentEnabled } from "@/lib/insights/sanity-data";
+import { reviewContentEnabled } from "@/lib/editor/sanity-review";
 
 // `profile` is the parallel slot for intercepted /people/[slug] overlays. It is
 // null everywhere else, so an overlay never outlives its route.

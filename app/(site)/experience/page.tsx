@@ -3,8 +3,8 @@ import { ExperienceHeroSection } from "@/components/experience/hero-section";
 import { ExperienceListingSection } from "@/components/experience/listing-section";
 import { EnquiryCta } from "@/components/shared/enquiry-cta";
 import { experienceCopy } from "@/content/experience";
-import { getExperiences } from "@/lib/experience";
-import { previewOptions } from "@/lib/preview";
+import { getSiteExperiences } from "@/lib/experience";
+
 import { createPageMetadata } from "@/lib/metadata";
 import { routes } from "@/lib/routes";
 
@@ -14,8 +14,8 @@ export const metadata = createPageMetadata({
   path: routes.experience,
 });
 
-export default function ExperiencePage() {
-  const items = getExperiences(previewOptions);
+export default async function ExperiencePage() {
+  const items = await getSiteExperiences();
   if (!items.length) notFound();
   return (
     <>

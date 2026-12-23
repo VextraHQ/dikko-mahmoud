@@ -5,9 +5,26 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 import { homePeople as people, peopleHome as content } from "@/content/people";
 import { SiteLink } from "@/components/layout/site-link";
 import { routes } from "@/lib/routes";
+import { readSiteContent } from "@/lib/editor/site-content";
 
-export function PeopleSection() {
-  if (!people.length) return null;
+export async function PeopleSection() {
+  const review = await readSiteContent();
+  const featured = review
+    ? review.home.personIds.flatMap((id) => {
+        const person = review.people.find((entry) => entry.id === id);
+        return person
+          ? [
+              {
+                ...person,
+                profileAvailable: review.profiles.manifest.some(
+                  (entry) => entry.personId === id,
+                ),
+              },
+            ]
+          : [];
+      })
+    : people;
+  if (!featured.length) return null;
 
   return (
     <section
@@ -31,12 +48,17 @@ export function PeopleSection() {
               {content.description}
             </p>
             <ArrowButton asChild size="sm" className="mt-6">
-              <SiteLink href={routes.people}>{content.action}</SiteLink>
+              <SiteLink
+                href={routes.people}
+                available={review ? true : undefined}
+              >
+                {content.action}
+              </SiteLink>
             </ArrowButton>
           </div>
         </div>
         <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:mt-12 lg:grid-cols-4">
-          {people.map((person, index) => (
+          {featured.map((person, index) => (
             <li
               key={person.id}
               data-reveal

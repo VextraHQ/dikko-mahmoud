@@ -1,9 +1,14 @@
 import { RevealGroup } from "@/components/shared/reveal-group";
 import { cn } from "@/lib/utils";
 import { Eyebrow } from "@/components/ui/eyebrow";
-import { firmStory as content } from "@/content/firm";
+import { firmStory as localContent } from "@/content/firm";
 
-export function FirmStorySection() {
+export function FirmStorySection({
+  copy,
+}: {
+  copy?: { heading: readonly string[]; paragraphs: readonly string[] };
+}) {
+  const content = { ...localContent, ...copy };
   return (
     <section aria-labelledby="firm-story-heading" className="py-12 lg:py-24">
       <RevealGroup className="mx-auto grid w-full max-w-360 gap-8 px-4 sm:px-8 lg:grid-cols-[1fr_1.2fr] lg:gap-20 xl:px-20">

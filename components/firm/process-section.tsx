@@ -1,9 +1,19 @@
 import { RevealGroup } from "@/components/shared/reveal-group";
 import { Eyebrow, eyebrowClass } from "@/components/ui/eyebrow";
-import { workingWithUs as content } from "@/content/firm";
+import { workingWithUs as localContent } from "@/content/firm";
 import { formatIndex } from "@/lib/format";
 
-export function ProcessSection() {
+export function ProcessSection({
+  copy,
+}: {
+  copy?: {
+    heading: readonly string[];
+    introduction: string;
+    description: string;
+    steps: readonly { label: string; title: string; description: string }[];
+  };
+}) {
+  const content = { ...localContent, ...copy };
   return (
     <section aria-labelledby="process-heading" className="py-12 lg:py-24">
       <RevealGroup className="mx-auto w-full max-w-360 px-4 sm:px-8 xl:px-20">
