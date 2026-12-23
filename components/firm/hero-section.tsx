@@ -9,8 +9,27 @@ export function FirmHeroSection({
     heading: readonly string[];
     description: string;
     poster: { src: string; alt: string };
-  };
+  } | null;
 }) {
+  // The header overlays the hero on desktop. Keep a page heading and its
+  // clearance even when the review dataset has no approved hero content.
+  if (copy === null) {
+    return (
+      <section
+        id="firm-hero"
+        data-header-dark
+        aria-labelledby="firm-heading"
+        className="bg-navy-deep pb-12 text-white lg:pt-40 lg:pb-20"
+      >
+        <div className="mx-auto w-full max-w-360 px-4 pt-8 sm:px-8 lg:pt-0 xl:px-20">
+          <h1 id="firm-heading" className="type-title font-serif">
+            The Firm
+          </h1>
+        </div>
+      </section>
+    );
+  }
+
   const content = { ...localContent, ...copy };
   return (
     <section

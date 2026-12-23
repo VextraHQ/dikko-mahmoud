@@ -27,9 +27,7 @@ export default async function TheFirmPage() {
   const firm = review?.firm;
   return (
     <>
-      {(!review || firm?.hero) && (
-        <FirmHeroSection copy={firm?.hero ?? undefined} />
-      )}
+      <FirmHeroSection copy={review ? (firm?.hero ?? null) : undefined} />
       {(!review || firm?.story) && (
         <FirmStorySection copy={firm?.story ?? undefined} />
       )}

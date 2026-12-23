@@ -987,3 +987,14 @@ remains pending.
   records, and publication-triggered refresh. The Studio tutorial and editor
   handover stay on the checklist. The private review dataset contains only
   disposable sample data; production setup and launch remain gated.
+
+## 2026-12-23 — Empty Firm page heading
+
+Hassan's hosted screenshot showed the header overlapping the facts section
+because the review dataset had no approved Firm hero. The Firm page retains
+a compact navy page heading and normal header clearance when the hero is
+unavailable. Complete approved hero content restores the existing layout.
+The other unpublished sections continue to be omitted. Formatting, lint,
+TypeScript, all 385 tests and the review-mode build passed. The generated
+Firm page has one heading and the desktop header clearance; the updated
+hosted appearance still needs a visual check.

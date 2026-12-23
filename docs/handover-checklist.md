@@ -307,7 +307,8 @@ with preview fixtures while the firm prepares final content.
       snapshot as Insights. Both builds and 384 tests pass; the connected
       local build displayed the sample person, practice and article. The
       remaining model-specific live walkthroughs, sample records, and firm
-      confirmation of fields and content are open.
+      confirmation of fields and content are open. The empty Firm page now
+      keeps its heading and header clearance, verified in the review build.
 - [ ] (Phases 4–7) In the authorised CMS environment, verify designated editors
       can create, preview, approve through the agreed workflow, publish, feature
       and unpublish an article. Verify authenticated draft preview, server-only
