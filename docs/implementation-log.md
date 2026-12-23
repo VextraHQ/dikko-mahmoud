@@ -1020,3 +1020,49 @@ hosted appearance still needs a visual check.
   pages, and added page-location links for the Studio documents. The
   corrected build and the actual create, revision and withdrawal walkthrough
   are to be verified on the new deployment.
+
+## 2026-12-23 — Hosted Sanity publication and model proof
+
+- The rendered sitemap continued serving a cached XML page even after path
+  invalidation. Changed the connected review sitemap to request-time rendering
+  while preserving the shared tagged Sanity data cache and the static
+  presentation sitemap. The corrected deployment passed the real lifecycle.
+- A new disposable article remained absent while Pending. Changing the saved
+  draft after approval made the stale publish action fail with HTTP 409.
+  Fresh approval and publish produced a real Sanity webhook HTTP 200, and the
+  article appeared at its new URL in the listing and sitemap. A pending
+  revision left the original live. Reapproval and publish delivered another
+  200, displaying the revision at the same URL. Unpublishing delivered 200,
+  returned 404 on the article page, and removed its listing and sitemap
+  links. The disposable document was deleted after the test.
+- Hosted authenticated preview displayed pending Article C while the ordinary
+  hosted page showed approved Article B. People, Firm, SME, Contact, Privacy
+  and Terms all opened in draft mode. An external destination was refused;
+  leaving preview cleared the draft cookie. The temporary preview-secret
+  document was removed.
+- Temporarily created and approved synthetic records for People/profile,
+  Practice, Office, Site settings, Home selection, FAQs, Firm, SME, both
+  legal documents, matters, clients and practice examples. The hosted
+  routes rendered their markers, including the Home article, person,
+  practice, client, matter and FAQ selections. The sitemap added the new
+  profile, practice and matter addresses. Restored Home and removed all
+  temporary test records, then verified the protected site no longer showed
+  them.
+- Formatting, lint, typecheck, Knip and all 393 tests passed, and the local
+  fixture and connected review builds passed. A separate restricted Editor
+  account and UI role walkthrough remain open. Only the administrator
+  session was exercised against the real provider; the Studio permission
+  restriction is still to be demonstrated independently.
+- The full original presentation is kept as a separate protected branch
+  `review/presentation`, using the existing local fixture source. The
+  six Sanity settings apply only to `feat/sanity-cms`. This preserves the
+  complete prior preview for design review while the CMS review is used
+  for workflow testing. The firm's final content and production setup
+  remain subject to their existing approvals.
+
+- The separate fixture-backed deployment at `c600415` is Ready. Anonymous
+  access redirects to Vercel authentication. An authenticated check returned
+  HTTP 200 across Home, Firm, People/profile, Practices/detail,
+  Insights/article, Experience, Contact, SME, Privacy, Terms, sitemap
+  and the disconnected Studio setup screen. The existing content markers
+  matched, and disposable CMS markers were absent.

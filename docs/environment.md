@@ -47,8 +47,9 @@ The review dataset comes first; production values are added in phase 9.
 The website switches its CMS-backed reads to the review dataset only with
 `SANITY_CONTENT_MODE=review`. The published-only Viewer token is separate
 from the draft-capable Viewer token, which is used only after successful
-Draft Mode authentication. The Vercel configuration is restricted to the
-`feat/sanity-cms` Preview environment.
+Draft Mode authentication. The six Sanity settings are restricted to the
+`feat/sanity-cms` Preview environment. The `review/presentation` branch uses
+the existing, disconnected local content mode for the full presentation.
 The Studio at `/admin` reads the two `NEXT_PUBLIC_SANITY_*` values in
 `sanity/env.ts`. Without a project ID, or with any dataset other than `review`, it
 shows a setup screen instead. They are read as plain
@@ -59,6 +60,12 @@ before the policy is enforced.
 The old `/studio` address redirects to `/admin`. The allowed local origin is
 still `http://localhost:3000` because CORS uses the origin rather than the path.
 Values are handed over through a secure channel, never written in this repo.
+
+The protected [CMS review](https://dikko-mahmoud-git-feat-sanity-cms-hassan-umar-hassans-projects.vercel.app)
+and [full presentation](https://dikko-mahmoud-git-review-pr-86dca8-hassan-umar-hassans-projects.vercel.app)
+are both Ready and redirect signed-out visitors to Vercel authentication.
+The presentation branch has the original fixture copy and layouts and no
+Sanity dataset connection. Use the CMS review link to edit or test publishing.
 
 ### Review refresh webhook
 
@@ -86,8 +93,8 @@ The projection is:
 ```
 
 The enabled document webhook is named **Protected review website refresh**.
-Its first actual publish delivered HTTP 200. Verify subsequent revision and
-withdrawal events and the affected site pages before closing the walkthrough. See
+Real publish, revision and unpublish events delivered HTTP 200 on 23 December 2026. Listing, detail and sitemap changes were verified on the hosted
+review site. See
 [Vercel automation bypass](https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/protection-bypass-automation)
 and [Sanity webhook projections](https://www.sanity.io/docs/developer-guides/projections-in-groq-powered-webhooks).
 

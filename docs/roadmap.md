@@ -35,8 +35,13 @@ protected Vercel branch environment, and its exact origin is allowed in
 Sanity. The temporary Resend sending-access key is saved locally; delivery
 remains simulated. The first Vercel Preview deployment is Ready and protected.
 The remaining model reads are implemented and verified with local checks and
-the connected sample records. The actual hosted editor walkthrough, role
-checks, and webhook registration and delivery are still open. See the
+the connected sample records. The hosted signed webhook now passes create,
+revision and unpublish, and authenticated draft preview and all connected
+content page models are verified with disposable samples. The restricted
+Editor pilot and remaining signed-in Studio UI walkthrough stay open. The
+[full presentation preview](https://dikko-mahmoud-git-review-pr-86dca8-hassan-umar-hassans-projects.vercel.app)
+restores the existing fixture content for client design review while the
+connected CMS preview continues to use the private review dataset. See the
 [live connection entry](implementation-log.md#2026-12-23--protected-review-integration)
 and [review content entry](implementation-log.md#2026-12-23--review-content-batches).
 

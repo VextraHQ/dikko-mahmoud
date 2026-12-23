@@ -306,9 +306,14 @@ with preview fixtures while the firm prepares final content.
       The review-mode site now reads these models through the same verified
       snapshot as Insights. Both builds and 384 tests pass; the connected
       local build displayed the sample person, practice and article. The
-      remaining model-specific live walkthroughs, sample records, and firm
-      confirmation of fields and content are open. The empty Firm page now
-      keeps its heading and header clearance, verified in the review build.
+      hosted model walkthrough on 23 December temporarily published approved
+      sample person/profile, practice, office, settings, both legal documents,
+      Firm/SME copy, FAQs, practice example, matter and client records with
+      Home selections. All affected pages and the sitemap returned the
+      expected sample content. Restored Home and removed the temporary
+      records; confirmed cleanup on the hosted site. Firm confirmation of
+      fields and real content, and the separate editor-role walkthrough,
+      remain open. The empty Firm page retains its heading and header clearance.
 - [ ] (Phases 4–7) In the authorised CMS environment, verify designated editors
       can create, preview, approve through the agreed workflow, publish, feature
       and unpublish an article. Verify authenticated draft preview, server-only
@@ -317,13 +322,18 @@ with preview fixtures while the firm prepares final content.
       neither draft records nor restricted attachments.
       Published Insights, the article download, share image, sitemap, draft
       preview, unsigned preview rejection and signed webhook guards were
-      exercised locally on 23 December. The hosted phase and publication-triggered
-      webhook delivery remain open. The branch-specific Vercel preview
-      deployment is Ready and redirects signed-out requests to authentication.
-      Hassan approved the automation credential on 23 December and the enabled
-      review webhook was registered using his administrator account. The first
-      real publish returned HTTP 200, the new article address and listing
-      appeared, and the sitemap refresh correction awaits deployment verification.
+      exercised locally on 23 December. The hosted review endpoint, authenticated
+      draft preview and the real create, revise and unpublish webhook cycle
+      also passed on 23 December. Sanity delivered HTTP 200 for each event.
+      The new article appeared in the listing and sitemap, a pending
+      revision left the previous version visible, and unpublish returned
+      404 and removed the listing and sitemap links. A stale approval/publish
+      request was rejected by Sanity with HTTP 409. The hosted branch
+      redirects signed-out requests to Vercel authentication. The separate
+      restricted Editor account, remaining signed-in Studio UI verification
+      and approved asset-access strategy are still open. The separate
+      protected presentation at `review/presentation` displays the prior
+      fixture content. See the [review handoff](archive/handoffs/sanity-review-2026-12-23.md).
       See the [live connection entry](implementation-log.md#2026-12-23--protected-review-integration)
       and [review content entry](implementation-log.md#2026-12-23--review-content-batches).
 - [ ] (Phase 9) Migrate agreed final content: nine practices (pending

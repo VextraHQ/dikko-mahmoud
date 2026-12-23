@@ -2,8 +2,8 @@
 
 **Status: phases 0 and 1 approved; the Studio at `/admin` is connected to the
 firm-owned private `review` dataset. Published Insights reads, authenticated
-draft preview and signature-checked refresh work locally. Hosted review
-verification and restricted editor tests remain open.** The [local walkthrough](../../sanity/README.md)
+draft preview and signature-checked refresh passed hosted review tests on
+23 December 2026. The restricted Editor and remaining Studio UI tests remain open.** The [local walkthrough](../../sanity/README.md)
 covers the Studio, the Insights editor model (one preview article with a
 sample download) and the People, Office and Practice model behind the
 directory filters, all checked with tests. The Phase 8 review-mode server
