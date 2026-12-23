@@ -320,8 +320,10 @@ with preview fixtures while the firm prepares final content.
       exercised locally on 23 December. The hosted phase and publication-triggered
       webhook delivery remain open. The branch-specific Vercel preview
       deployment is Ready and redirects signed-out requests to authentication.
-      The webhook requires a dedicated Vercel automation bypass credential
-      (approval pending) and a signed-in Sanity administrator to register it.
+      Hassan approved the automation credential on 23 December and the enabled
+      review webhook was registered using his administrator account. The first
+      real publish returned HTTP 200, the new article address and listing
+      appeared, and the sitemap refresh correction awaits deployment verification.
       See the [live connection entry](implementation-log.md#2026-12-23--protected-review-integration)
       and [review content entry](implementation-log.md#2026-12-23--review-content-batches).
 - [ ] (Phase 9) Migrate agreed final content: nine practices (pending

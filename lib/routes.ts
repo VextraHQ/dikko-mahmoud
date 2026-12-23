@@ -69,6 +69,34 @@ export function isRouteAvailable(href: string) {
   );
 }
 
+/** The CMS may open these page routes even before an eligible record exists. */
+export function isReviewPreviewPath(path: string) {
+  return (
+    [
+      routes.home,
+      routes.firm,
+      routes.practiceAreas,
+      routes.people,
+      routes.experience,
+      routes.insights,
+      routes.contact,
+      routes.smeRetainer,
+      routes.privacy,
+      routes.terms,
+    ].some((route) => route === path) ||
+    [
+      routes.insights,
+      routes.people,
+      routes.practiceAreas,
+      routes.experience,
+    ].some(
+      (route) =>
+        path.startsWith(`${route}/`) &&
+        /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(path.slice(route.length + 1)),
+    )
+  );
+}
+
 /**
  * Enquiries go to the Contact page's form once it launches; until then,
  * email. `practice` (a catalogue slug) preselects that area of law.

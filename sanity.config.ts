@@ -6,6 +6,7 @@ import { documentActions, documentBadges } from "./sanity/document-actions";
 import { dataset, projectId } from "./sanity/env";
 import { faqTemplates, isFaqTemplate } from "./sanity/faq-templates";
 import { fixedDocuments } from "./sanity/fixed-documents";
+import { presentationLocations } from "./sanity/presentation-locations";
 import { schemaTypes } from "./sanity/schema";
 import { structure } from "./sanity/structure";
 
@@ -36,6 +37,7 @@ export default defineConfig({
     structureTool({ structure }),
     presentationTool({
       title: "Website preview",
+      resolve: { locations: presentationLocations },
       previewUrl: {
         initial: "/insights",
         previewMode: {

@@ -63,9 +63,9 @@ Values are handed over through a secure channel, never written in this repo.
 ### Review refresh webhook
 
 The Vercel Preview deployment requires authentication. For Sanity's automated
-POST to reach it, a project automation bypass secret must be separately
-approved and generated in Vercel. Keep it private and put it in the Sanity
-webhook's `x-vercel-protection-bypass` header. The signed webhook uses its own
+POST to reach it, Hassan approved a dedicated Vercel automation bypass on
+23 December 2026. It is generated and stored privately in the local environment
+and the Sanity webhook's `x-vercel-protection-bypass` header. The signed webhook uses its own
 `SANITY_REVALIDATE_SECRET`, which the server verifies with the dataset and
 project identifiers before refreshing content.
 
@@ -85,8 +85,9 @@ The projection is:
 {_id, _type, "projectId": sanity::projectId(), "dataset": sanity::dataset()}
 ```
 
-Verify the delivery attempt after publishing a disposable record, then confirm
-the protected site reflects the change. See
+The enabled document webhook is named **Protected review website refresh**.
+Its first actual publish delivered HTTP 200. Verify subsequent revision and
+withdrawal events and the affected site pages before closing the walkthrough. See
 [Vercel automation bypass](https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/protection-bypass-automation)
 and [Sanity webhook projections](https://www.sanity.io/docs/developer-guides/projections-in-groq-powered-webhooks).
 

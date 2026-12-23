@@ -998,3 +998,25 @@ The other unpublished sections continue to be omitted. Formatting, lint,
 TypeScript, all 385 tests and the review-mode build passed. The generated
 Firm page has one heading and the desktop header clearance; the updated
 hosted appearance still needs a visual check.
+
+## 2026-12-23 — Hosted review webhook and editor navigation
+
+- Hassan explicitly approved the project automation credential. Created and
+  stored it privately, and authenticated the Sanity CLI using his named
+  administrator account. Registered the enabled document webhook for the
+  private review dataset. Ordinary unsigned hosted requests still redirect
+  to Vercel authentication.
+- The hosted endpoint accepted a correctly signed review event (200), refused
+  an invalid signature (401), and refused the wrong dataset and project (403
+  each). Hosted Home, People, Practices, Insights, the sample article and
+  download, sitemap and Firm page returned 200 with authorised access.
+- A disposable article was created as Pending, approved, edited, and the
+  stale publish request was refused with HTTP 409 by Sanity. Fresh approval
+  and publish delivered HTTP 200 in Sanity's own webhook log, and its new
+  address and listing appeared on the hosted website. The sitemap remained
+  stale on both attempts. Both disposable records were cleaned up.
+- Explicitly invalidate the rendered sitemap alongside the shared data cache.
+  Expanded the safe draft-preview destinations to cover remaining CMS-owned
+  pages, and added page-location links for the Studio documents. The
+  corrected build and the actual create, revision and withdrawal walkthrough
+  are to be verified on the new deployment.

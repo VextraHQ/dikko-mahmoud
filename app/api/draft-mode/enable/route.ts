@@ -1,5 +1,6 @@
 import { createClient } from "next-sanity";
 import { defineEnableDraftMode } from "next-sanity/draft-mode";
+import { isReviewPreviewPath } from "@/lib/routes";
 import {
   reviewContentEnabled,
   reviewSettings,
@@ -21,9 +22,7 @@ export async function GET(request: Request) {
   const destination = new URL(pathname, address.origin);
   if (
     destination.origin !== address.origin ||
-    !/^\/(?:|insights(?:\/[a-z0-9-]+)?|practice-areas(?:\/[a-z0-9-]+)?)$/.test(
-      destination.pathname,
-    )
+    !isReviewPreviewPath(destination.pathname)
   )
     return new Response("Invalid preview destination", { status: 400 });
 

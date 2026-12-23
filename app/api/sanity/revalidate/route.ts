@@ -1,4 +1,4 @@
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { parseBody } from "next-sanity/webhook";
 import type { NextRequest } from "next/server";
 import {
@@ -35,6 +35,7 @@ export async function POST(request: NextRequest) {
       { status: 403 },
     );
   if (
+    typeof parsed.body._id !== "string" ||
     !parsed.body._id ||
     parsed.body._id.startsWith("drafts.") ||
     parsed.body._id.startsWith("versions.")
@@ -42,5 +43,8 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: "Not a published record" }, { status: 400 });
 
   revalidateTag(reviewContentTag, { expire: 0 });
+  // The metadata route has its own rendered cache on Vercel. Invalidate its
+  // path as well so new and withdrawn addresses reach the sitemap promptly.
+  revalidatePath("/sitemap.xml");
   return Response.json({ refreshed: true });
 }
