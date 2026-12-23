@@ -37,10 +37,11 @@ across the site.
 
 ## Project information
 
-The current website is a presentation preview for review. Final content,
-photography and service connections are still being completed; enquiry submissions
-are simulated and do not send email. The [roadmap](docs/roadmap.md) and
-[handover checklist](docs/handover-checklist.md) record the current delivery status.
+The original presentation and Sanity-connected website are available for
+protected review. The CMS workflow is verified with disposable content.
+Final content, photography, production setup and enquiry delivery remain
+open. The [roadmap](docs/roadmap.md) and [handover checklist](docs/handover-checklist.md)
+record the current delivery status.
 
 ## Technology
 
@@ -65,10 +66,10 @@ pnpm install
 pnpm dev
 ```
 
-Open [localhost:3000](http://localhost:3000). The current preview needs no service
-credentials. Use `pnpm build` to create a production build and `pnpm test` to run
-the tests. Further setup and development guidance is in the
-[documentation](docs/README.md).
+Open [localhost:3000](http://localhost:3000). Fixture mode needs no service
+credentials; the connected review uses the settings in
+[environment.md](docs/environment.md). Use `pnpm build` to create a production
+build and `pnpm test` to run the tests.
 
 The firm's content editor is at [localhost:3000/admin](http://localhost:3000/admin)
 when the review-only Sanity settings are configured.

@@ -1082,3 +1082,29 @@ hosted appearance still needs a visual check.
   remaining signed-in Studio UI checks. Technical review workflow, connected
   reads, preview and webhook are verified; final content, production setup
   and real email delivery remain separate delivery stages.
+
+## 2026-12-23 — CMS handover cleanup
+
+Hassan approved the simpler one-person management hierarchy. The Studio menu
+now gives Home, Insights, People and Practice areas direct access, with Firm
+information and Management groups for less frequent tasks. Collection menus
+list All first and retain Needs firm approval and Withheld shortcuts; the
+separate Approved shortcut was redundant with the all-records view and its
+approval label. Document types, permissions and approval/publish rules stay
+the same.
+
+Replaced the dense Editing guide with four short, clearly headed sections on
+navigation, the edit/approve/publish workflow, content and withdrawal checks,
+and who to ask for help. Reviewed the component in isolated Chrome at a
+desktop width in light mode and a 390px-wide simulated pane in dark mode.
+The signed-in Studio UI walkthrough remains part of firm training.
+
+Consolidated repeated and stale milestone history in the roadmap and the CMS
+checklist, moving readers to the existing log and handoff evidence. Split
+verified technical completion from outstanding firm confirmation, production
+migration, asset access and training checks. Updated the root and Sanity
+READMEs and integration plan to describe the current workflow.
+
+Checks: format, lint, typecheck, Knip, all 394 tests, Sanity schema validation
+(zero errors and warnings), connected review and disconnected fixture builds
+passed. The full presentation remains a separately protected review.

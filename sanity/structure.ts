@@ -8,11 +8,10 @@ import { faqTemplateId } from "./faq-templates";
 
 const statusLists = [
   { id: "pending", title: "Needs firm approval" },
-  { id: "approved", title: "Approved" },
   { id: "withheld", title: "Withheld" },
 ];
 
-/** One list per firm decision, so nothing waits unseen. */
+/** Quick access to records that need a decision or have been withheld. */
 function statusItems(S: StructureBuilder, type: string) {
   return statusLists.map((status) =>
     S.listItem()
@@ -46,9 +45,9 @@ function approvalSection(
         .id(type)
         .title(title)
         .items([
-          ...statusItems(S, type),
-          S.divider(),
           S.documentTypeListItem(type).title(allTitle),
+          S.divider(),
+          ...statusItems(S, type),
         ]),
     );
 }
@@ -91,54 +90,85 @@ const fixedItem = (S: StructureBuilder, id: string) =>
 
 export const structure: StructureResolver = (S) =>
   S.list()
-    .title("Content")
+    .title("Website content")
     .items([
       fixedItem(S, homePageId),
-      S.divider(),
       approvalSection(S, "insight", "Insights", "All articles"),
       approvalSection(S, "person", "People", "All people"),
       approvalSection(S, "practice", "Practice areas", "All practice areas"),
-      S.documentTypeListItem("office").title("Offices"),
+      S.divider(),
       S.listItem()
-        .id("matters-and-clients")
-        .title("Matters and clients")
+        .id("firm-information")
+        .title("Firm information")
         .child(
           S.list()
-            .id("matters-and-clients")
-            .title("Matters and clients")
+            .id("firm-information")
+            .title("Firm information")
             .items([
-              approvalSection(S, "matter", "Selected matters", "All matters"),
-              approvalSection(
-                S,
-                "practiceExample",
-                "Practice page examples",
-                "All examples",
-              ),
-              approvalSection(S, "client", "Selected clients", "All clients"),
+              fixedItem(S, firmPageId),
+              S.listItem()
+                .id("matters-and-clients")
+                .title("Matters and clients")
+                .child(
+                  S.list()
+                    .id("matters-and-clients")
+                    .title("Matters and clients")
+                    .items([
+                      approvalSection(
+                        S,
+                        "matter",
+                        "Selected matters",
+                        "All matters",
+                      ),
+                      approvalSection(
+                        S,
+                        "practiceExample",
+                        "Practice page examples",
+                        "All examples",
+                      ),
+                      approvalSection(
+                        S,
+                        "client",
+                        "Selected clients",
+                        "All clients",
+                      ),
+                    ]),
+                ),
+              fixedItem(S, smePageId),
+              faqSection(S),
+              S.listItem()
+                .id("legal")
+                .title("Privacy and Terms")
+                .child(
+                  S.list()
+                    .id("legal")
+                    .title("Privacy and Terms")
+                    .items([
+                      fixedItem(S, legalDocumentId("privacy")),
+                      fixedItem(S, legalDocumentId("terms")),
+                    ]),
+                ),
             ]),
         ),
-      S.divider(),
-      fixedItem(S, firmPageId),
-      fixedItem(S, smePageId),
-      faqSection(S),
       S.listItem()
-        .id("legal")
-        .title("Privacy and Terms")
+        .id("management")
+        .title("Management")
         .child(
           S.list()
-            .id("legal")
-            .title("Privacy and Terms")
+            .id("management")
+            .title("Management")
             .items([
-              fixedItem(S, legalDocumentId("privacy")),
-              fixedItem(S, legalDocumentId("terms")),
+              S.documentTypeListItem("office").title("Offices"),
+              fixedItem(S, siteSettingsId),
+              S.divider(),
+              S.listItem()
+                .id("editing-guide")
+                .title("Editing guide")
+                .child(
+                  S.component(EditingGuide)
+                    .id("editing-guide")
+                    .title("Editing guide"),
+                ),
             ]),
-        ),
-      S.divider(),
-      fixedItem(S, siteSettingsId),
-      S.listItem()
-        .id("editing-guide")
-        .title("Editing guide")
-        .child(
-          S.component(EditingGuide).id("editing-guide").title("Editing guide"),
         ),
     ]);

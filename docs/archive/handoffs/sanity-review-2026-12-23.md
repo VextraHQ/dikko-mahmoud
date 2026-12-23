@@ -107,6 +107,17 @@ and provider integration remain open. No email delivery has been claimed.
   without website authentication, so only authorised test assets may be
   used until an appropriate restricted-file strategy is agreed.
 
+## CMS handover cleanup
+
+Hassan approved the simplified menu and guide after the hosted proof. The
+four frequently used areas sit at the top level. Firm information contains
+the less frequent material, and Management holds offices, settings and the
+editing guide. All-record views are listed first, with Pending and Withheld
+shortcuts. Approval decisions and fields are unchanged. The guide summarizes
+the navigation, publishing, withdrawal and help. Formatting, lint, typecheck,
+Knip, 394 tests, schema validation and both builds passed. See the
+[cleanup entry](../../implementation-log.md#2026-12-23--cms-handover-cleanup).
+
 ## Remaining work
 
 The technical review integration is functional. The separate restricted

@@ -1,14 +1,11 @@
 # Sanity content plan
 
-**Status: phases 0 and 1 approved; the Studio at `/admin` is connected to the
-firm-owned private `review` dataset. Published Insights reads, authenticated
-draft preview and signature-checked refresh passed hosted review tests on
-23 December 2026. The restricted Editor and remaining Studio UI tests remain open for
-the firm’s training session, as Hassan approved.** The [local walkthrough](../../sanity/README.md)
-covers the Studio, the Insights editor model (one preview article with a
-sample download) and the People, Office and Practice model behind the
-directory filters, all checked with tests. The Phase 8 review-mode server
-reads are implemented; the remaining live editor walkthroughs are open.
+**Status:** The review-only scope and Studio design are approved. Hosted
+published-content reads, authenticated draft preview, signed refresh and the
+Phase 8 content models passed on 23 December 2026. The separate Editor-role
+and remaining Studio UI walkthroughs are scheduled for firm training. The
+[evidence and handoff](../archive/handoffs/sanity-review-2026-12-23.md) record
+the checks and outstanding gates.
 
 This file is the one Sanity plan: decisions, phases, Studio design and content
 scope. Other documents link here and keep only their own job:
@@ -119,8 +116,8 @@ the exact revision that is approved.
     references it. The Studio and the editing guide say which reference to
     remove first.
   - Confirm before Unpublish, in plain words.
-- **Help.** An editing-guide link in the Studio's help menu. The guide covers
-  the approval and withdrawal steps above.
+- **Help.** The Editing guide under Management covers the publication and
+  withdrawal steps in a concise handover reference.
 - **Proof:** Hassan approves the mockup revision and these rules. Permission
   checks with real editor and approver accounts happen in phase 4.
 
@@ -259,9 +256,12 @@ details and Site settings have their own forms (batch 8.2).
 
 Rules for every screen:
 
-- Menu by task: Home page, Insights, People, Practice areas, Offices, Matters
-  and clients, FAQs, Privacy and Terms, Site settings. Careers and Awards show
-  as on hold.
+- Menu by task: Home page, Insights, People and Practice areas are directly
+  accessible. Firm information contains The Firm, Matters and clients, SME
+  retainer, FAQs, Privacy and Terms; Management contains Offices, Site settings
+  and the Editing guide. Collection menus open All first, with Needs firm
+  approval and Withheld shortcuts. Each record still displays its approval
+  state. Careers and Awards are held.
 - Group fields by what the editor sees on the page. Titles, help text and
   previews use plain words, not schema names. Help says where a value appears,
   how to fill it and what happens when it's blank.

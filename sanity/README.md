@@ -17,10 +17,10 @@ People and practices use local reference fixtures during this pass.
    attachment states, reference resolution and the separation between draft and
    approved public reads.
 
-The fixture is available in the existing no-index preview. The Studio below
-has no configured project or CMS credentials yet. Editor access, published
-and authenticated preview reads, asset access and revalidation follow in
-phases 4–7 of [the integration plan](../docs/integrations/sanity.md).
+The fixture is available in the disconnected no-index presentation. The
+connected review Studio uses the private dataset. See the current
+[integration plan](../docs/integrations/sanity.md) and
+[review handoff](../docs/archive/handoffs/sanity-review-2026-12-23.md).
 
 # Local People, Offices and Practices editor models
 
@@ -186,9 +186,10 @@ The previous `/studio` address redirects to `/admin`, including its nested
 editing links.
 
 - **Menu** ([`structure.ts`](structure.ts)): Home page, Insights, People and
-  Practice areas (each with Needs firm approval, Approved, Withheld and All
-  lists), Offices, Matters and clients, The Firm, SME retainer, FAQs, Privacy and Terms, Site settings
-  and an Editing guide.
+  Practice areas are directly accessible. Firm information contains pages,
+  matters and clients, FAQs and legal text. Management contains Offices,
+  Site settings and the Editing guide. Collection menus open All first and
+  keep Needs firm approval and Withheld shortcuts; record approval remains visible.
 - **Firm approval** applies to every record except Home. The rules are in
   [`approval.ts`](approval.ts):
   - Choosing Approved or Withheld stores the status, a SHA-256 fingerprint of
@@ -227,5 +228,6 @@ from any role that may edit. Phase 4 checks what the chosen plan enforces.
 Phase 5 checks the fingerprint again before the site shows a record.
 
 Run `pnpm exec vitest run tests/studio` for these rules. The request tests use
-the real Sanity client against a local stand-in server, so phase 4 still has to
-prove them on the hosted API.
+the real Sanity client against a local stand-in server. Hosted publication and
+revision checks passed on 23 December; see the review handoff for remaining
+role and UI checks.

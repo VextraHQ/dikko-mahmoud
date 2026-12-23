@@ -63,15 +63,68 @@ describe("Studio menu, built by Sanity without a project", () => {
       "Insights",
       "People",
       "Practice areas",
-      "Offices",
-      "Matters and clients",
+      "Firm information",
+      "Management",
+    ]);
+    const firm = items.find(({ title }) => title === "Firm information");
+    expect(firm?.child.items?.map(({ title }) => title)).toEqual([
       "The Firm",
+      "Matters and clients",
       "SME retainer",
       "FAQs",
       "Privacy and Terms",
-      "Site settings",
-      "Editing guide",
     ]);
+    const management = items.find(({ title }) => title === "Management");
+    expect(
+      management?.child.items
+        ?.filter(({ type }) => type !== "divider")
+        .map(({ title }) => title),
+    ).toEqual(["Offices", "Site settings", "Editing guide"]);
+    const matters = firm?.child.items?.find(
+      ({ title }) => title === "Matters and clients",
+    );
+    expect(matters?.child.items?.map(({ title }) => title)).toEqual([
+      "Selected matters",
+      "Practice page examples",
+      "Selected clients",
+    ]);
+    const legal = firm?.child.items?.find(
+      ({ title }) => title === "Privacy and Terms",
+    );
+    expect(legal?.child.items?.map(({ title }) => title)).toEqual([
+      "Privacy Policy",
+      "Terms of Use",
+    ]);
+    const faqs = firm?.child.items?.find(({ title }) => title === "FAQs");
+    expect(
+      faqs?.child.items
+        ?.filter(({ type }) => type !== "divider")
+        .map(({ title }) => title),
+    ).toEqual([
+      "Home",
+      "The Firm",
+      "Practice areas",
+      "Insights",
+      "Contact",
+      "Practice area pages",
+      "Needs firm approval",
+      "Withheld",
+    ]);
+  });
+
+  it("offers all content first, with only the decision and withheld shortcuts", () => {
+    for (const [title, allTitle] of [
+      ["Insights", "All articles"],
+      ["People", "All people"],
+      ["Practice areas", "All practice areas"],
+    ]) {
+      const section = items.find((item) => item.title === title);
+      expect(
+        section?.child.items
+          ?.filter(({ type }) => type !== "divider")
+          .map((item) => item.title),
+      ).toEqual([allTitle, "Needs firm approval", "Withheld"]);
+    }
   });
 
   it("offers only repeatable records in the Create menu", () => {

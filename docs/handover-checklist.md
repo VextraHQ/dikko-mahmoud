@@ -198,157 +198,60 @@ ownership and final client acceptance are not verified by this checklist.
 
 ## 5. Sanity integration and migration
 
-The [Sanity plan](integrations/sanity.md#phases) sets out the phases; these
-items record the proof. Schemas, adapters and editor workflows can be built
-with preview fixtures while the firm prepares final content.
+The [Sanity plan](integrations/sanity.md#phases) owns the implementation
+contract. The [23 December review handoff](archive/handoffs/sanity-review-2026-12-23.md)
+and [hosted proof](implementation-log.md#2026-12-23--hosted-sanity-publication-and-model-proof)
+record completed tests and their limits.
 
-- [x] Approve the plan and the review-only exception (phase 0). On 17
-      December 2026 Hassan approved review-only Studio and `review` dataset
-      work, originally with the Studio at `/studio`. Hassan chose `/admin`
-      as the editor-facing address on 22 December; the old address redirects.
-      See the [admin address entry](implementation-log.md#2026-12-22--website-admin-address).
-      `AGENTS.md` and the workflow rules
-      say the same. See the
-      [phase 0 entry](implementation-log.md#2026-12-17--phase-0-review-only-sanity-work-approved).
-- [x] Approve the Studio design and editing rules (phase 1). On 17 December
-      2026 Hassan approved the eight-board Studio mockup, revision
-      `1797518975-6f49`. Live approval controls, roles and page refresh are
-      still tested in phases 4–7. See the
-      [17 December entry](implementation-log.md#2026-12-17--phase-1-studio-design-approved).
-- [ ] Studio on the review dataset (phase 4). The Studio code is built at
-      `/admin` and checked locally: approval lists, the fixed Home page, the
-      approval-gated Publish button, the reset to Pending and pickers limited
-      to existing records. See the
-      [Studio pass entry](implementation-log.md#2026-12-17--studio-pass-at-studio-for-review).
-      Codex's review findings are fixed: approval evidence, duplicates, the
-      setup guard and withdrawing featured articles (the
-      [19 December entry](implementation-log.md#2026-12-19--studio-review-findings-fixed)).
-      The re-review's two findings are fixed too: Publish names the exact draft
-      revision, and every restored record needs a fresh approval (the
-      [revision-checked publish entry](implementation-log.md#2026-12-19--revision-checked-publish-and-restore)).
-      So are the two edge cases found after that: a decision needs a saved
-      draft, and Withheld is tied to one revision like Approved (the
-      [saved draft entry](implementation-log.md#2026-12-19--decisions-need-a-saved-draft)).
-      Codex accepted the local Studio pass on 19 December 2026 (the
-      [acceptance entry](implementation-log.md#2026-12-19--local-studio-pass-accepted)).
-      The firm's local Studio opened signed in on 22 December; see the
-      [review setup entry](implementation-log.md#2026-12-22--firm-accounts-and-local-review-studio).
-      The first [live walkthrough](implementation-log.md#2026-12-22--first-review-dataset-walkthrough)
-      verified sample author and practice references, approval and publishing,
-      the reset to Pending after an edit, the published article remaining intact,
-      the address lock, image alt text and credit, crop preview, and the optional
-      download and label in the firm's administrator session. The approved
-      revision published at the same address, a Withheld decision needed a saved
-      draft and an edit reset it to Pending. The featured article could not be
-      withdrawn until its Home reference was removed and Home published.
-      Open: separate editor and approver sign-in and role checks, saving crop
-      adjustments, actual unpublish and republish, and the remaining removal
-      actions.
-      Hassan reports that his named Vextra account now has temporary
-      administrator access and the firm's administrator has an individual
-      display name. Both memberships verified on 23 December; test a restricted editor role.
-      Check Studio text contrast, field help and action labels in both light
-      and dark mode before completing the walkthrough.
-      Include an edit made while another person approves or publishes, and
-      restoring an earlier Approved version, an earlier Withheld version and a
-      deleted record.
-- [ ] Agree designated editors/approvers, Studio location, datasets, account
-      ownership, service tier and any recurring cost before activation
-      (phases 2–3).
-      The firm-owned project and private `review` dataset are created, with the
-      localhost origin allowed. The project is on a temporary Growth trial;
-      the unauthenticated review query returned no articles, while the direct
-      sample download URL returned the original file without authentication
-      (see the [live walkthrough](implementation-log.md#2026-12-22--first-review-dataset-walkthrough)).
-      Confirm the ongoing plan and pilot accounts before completing these items.
-- [x] Define the **local Insights editor model** for one article and an ordered
-      Home selection. Check the field groups, editor help, slug validation,
-      Portable Text and media contracts with fixture author and practice
-      references. Verify file-present and no-file cases and preserve crop and
-      hotspot metadata through the site reads.
-- [x] Connect **shared site reads** for Home, Insights listing and detail,
-      related/practice articles, share cards and sitemap. The corporate-decisions
-      fixture uses the same title, author, practice and media across views.
-      Tests verify that feature changes preserve archive membership, draft edits
-      leave the approved published version intact, and public reads omit
-      ineligible records. Local browser checks exercise the existing Home card,
-      filtered archive, mobile article and download. See the
-      [14 December verification](implementation-log.md#2026-12-14--local-insights-editor-and-download).
-- [ ] (Phase 8) Extend schemas/adapters to people/profiles and office/position
-      references, practices, matters/clients, FAQs, legal documents,
-      offices/contact, site settings and approved Firm/SME copy. Add ordered
-      Home people/practice selections. Review named groups and singleton
-      controls for fixed pages. Awards and Careers editor work stays on hold.
-      Local `person`, `office` and `practice` directory fields and references
-      are done, with a server projection and fixture tests (the [15 December
-      implementation](implementation-log.md#2026-12-15--local-people-office-and-practice-references)).
-      Batch 8.1 adds the profile text, portraits, list order, contact links and
-      practice page fields, with firm approval for practices and offices (the
-      [20 December entry](implementation-log.md#2026-12-20--cms-batch-81-people-offices-and-practices)).
-      Batch 8.2 adds office contact details, Site settings, featured people and
-      practices on Home, FAQs by page, and The Firm, SME, Privacy and Terms (the
-      [batch 8.2 entry](implementation-log.md#2026-12-20--cms-batch-82-home-settings-and-pages)).
-      Batch 8.3 adds matters, practice page examples and clients, each with its own
-      consent (the
-      [batch 8.3 entry](implementation-log.md#2026-12-20--cms-batch-83-matters-and-clients)).
-      Codex's corrections (21 December) make blank, null and malformed
-      references safe, list practices and offices by one rule everywhere and add
-      optional practice-page FAQs (the
-      [21 December entry](implementation-log.md#2026-12-21--cms-reference-safety-listing-rules-and-practice-faqs)).
-      Insights now follows the same version rules, so an unfinished draft or an
-      attempted address change keeps the published article in the preview (the
-      [Insights entry](implementation-log.md#2026-12-21--insights-drafts-follow-the-shared-version-rules)).
-      Public reads never open a draft, and half-filled text or downloads are
-      handled safely (the
-      [safety entry](implementation-log.md#2026-12-21--safe-insights-text-and-downloads-protected-addresses)).
-      Codex accepted this local work on 21 December (the
-      [acceptance entry](implementation-log.md#2026-12-21--combined-cms-and-enquiry-branch-accepted)).
-      The review-mode site now reads these models through the same verified
-      snapshot as Insights. Both builds and 384 tests pass; the connected
-      local build displayed the sample person, practice and article. The
-      hosted model walkthrough on 23 December temporarily published approved
-      sample person/profile, practice, office, settings, both legal documents,
-      Firm/SME copy, FAQs, practice example, matter and client records with
-      Home selections. All affected pages and the sitemap returned the
-      expected sample content. Restored Home and removed the temporary
-      records; confirmed cleanup on the hosted site. Firm confirmation of
-      fields and real content, and the separate editor-role walkthrough,
-      remain open. The empty Firm page retains its heading and header clearance.
-- [ ] (Phases 4–7) In the authorised CMS environment, verify designated editors
-      can create, preview, approve through the agreed workflow, publish, feature
-      and unpublish an article. Verify authenticated draft preview, server-only
-      tokens and authenticated revalidation using `SANITY_REVALIDATE_SECRET`.
-      Confirm affected pages and sitemap refresh, and unauthorised reads expose
-      neither draft records nor restricted attachments.
-      Published Insights, the article download, share image, sitemap, draft
-      preview, unsigned preview rejection and signed webhook guards were
-      exercised locally on 23 December. The hosted review endpoint, authenticated
-      draft preview and the real create, revise and unpublish webhook cycle
-      also passed on 23 December. Sanity delivered HTTP 200 for each event.
-      The new article appeared in the listing and sitemap, a pending
-      revision left the previous version visible, and unpublish returned
-      404 and removed the listing and sitemap links. A stale approval/publish
-      request was rejected by Sanity with HTTP 409. The hosted branch
-      redirects signed-out requests to Vercel authentication. The separate
-      restricted Editor account and remaining signed-in Studio UI verification
-      are deferred to the firm’s training session with Hassan’s approval.
-      The approved asset-access strategy remains open. The separate
-      protected presentation at `review/presentation` displays the prior
-      fixture content. See the [review handoff](archive/handoffs/sanity-review-2026-12-23.md).
-      See the [live connection entry](implementation-log.md#2026-12-23--protected-review-integration)
-      and [review content entry](implementation-log.md#2026-12-23--review-content-batches).
-- [ ] (Phase 9) Migrate agreed final content: nine practices (pending
-      acknowledgement), up to 30 profiles, up to five final Insights and up to
-      six approved matters, plus core firm and office/contact content. These are
-      allowances, not counts already received or migrated. The 27 demo articles
-      do not count as firm content.
+- [x] (Phase 0) Approve the plan and review-only exception. Hassan approved
+      review work on 17 December and protected hosting on 23 December.
+      The Studio opens at `/admin`, chosen 22 December; `/studio` redirects.
+- [x] (Phase 1) Approve the Studio design and editing rules. Hassan approved
+      mockup revision `1797518975-6f49` on 17 December. The simplified menu
+      and editing guide are recorded in the [cleanup entry](implementation-log.md#2026-12-23--cms-handover-cleanup).
+- [ ] (Phases 2–3) Confirm named firm editors/approvers, ongoing service plan,
+      dataset and account ownership, recurring costs and trial expiry. The
+      firm-owned private `review` dataset and protected hosting are configured;
+      the read and preview tokens expire on 22 January 2027.
+- [x] (Phase 4, technical) Build the review Studio: approval controls,
+      fixed pages, existing-record pickers, permanent addresses and safe
+      duplicate/withdrawal/restore rules. The administrator walkthrough
+      confirmed publishing, revision approval and address locking, Home
+      reference protection, alt text/credit, crop preview and sample download.
+      See the [first walkthrough](implementation-log.md#2026-12-22--first-review-dataset-walkthrough).
+- [ ] (Phase 4, training) Verify separate restricted Editor/approver accounts.
+      Check saving crop/hotspot adjustments, unpublish and republish, restore
+      of Approved/Withheld/deleted records, other removal actions, simultaneous
+      editing during decisions/publish, and light/dark Studio labels and help.
+      Hassan deferred the independent role and remaining signed-in UI
+      walkthrough to the firm's training session.
+- [x] (Phases 5–7, technical) Verify approved Insights across Home, listing,
+      detail, related/practice articles, share images, download and sitemap;
+      authenticated draft preview with server-only tokens; signed refresh.
+      Actual create, revise and unpublish events delivered HTTP 200.
+      A pending revision stayed private, stale publish was refused with 409,
+      and withdrawing removed the article, listing and sitemap entry.
+      Invalid signatures and wrong project/dataset were refused. The
+      protected presentation remains available with original fixtures.
+- [x] (Phase 8, technical) Build and connect the remaining editor models:
+      People/profile, Practice, Office, Site settings, Home selections,
+      FAQs, Firm/SME, Privacy/Terms, practice examples, matters and clients.
+      Verified all affected routes and sitemap using disposable approved
+      records, then restored Home and removed the test records. Awards and
+      Careers editor work remains held.
+- [ ] (Phases 8–9) Confirm firm field ownership and actual content and consent.
+      Migrate the agreed nine practices (pending acknowledgement), up to
+      30 profiles, five final Insights and six approved matters, plus core
+      firm and office/contact content. These are allowances, with the 27 demo
+      articles excluded from firm content.
 - [ ] (Phase 9) Retire the demo catalogue from service-backed reads. Verify
       missing/deleted references, empty and larger collections, invalid slugs
       and provider failures against the connected CMS.
-- [ ] (Phases 5 and 9) Verify real image hotspot/crop/file delivery and
-      pagination/query limits with the CMS data, including when editors archive
-      a record. Use an authorised asset strategy for restricted uploads and
-      verify the direct file URL follows the intended access rules.
+- [ ] (Phases 5 and 9) Verify final image hotspot/crop/file delivery and
+      pagination/query limits, including archive actions. The private dataset
+      hides documents from unauthenticated queries; direct sample file URLs
+      were publicly accessible. Agree a restricted-asset strategy before
+      uploading sensitive material and verify it matches the intended access.
 
 ## 6. Enquiry delivery and email
 
@@ -480,15 +383,14 @@ test has passed yet.
 
 ## Recommended order from here
 
-1. Done locally: the CMS models, enquiry templates and submission outcomes,
-   accepted on 21 December.
-2. Collect account access, sender details, approved content, photography, the
-   website-domain decision and old-site handover from the firm.
-3. Verify the approved services when access and DNS are available. Migrate
-   approved records and media as they arrive, then verify redirects and run
-   the staged checks with real content.
-4. Obtain written release approval, launch, train the editors and complete the
-   handover. Careers and Awards remain deferred unless the firm resumes them.
+1. Complete the approved enquiry service integration: sender, recipient,
+   DNS, delivery and abuse checks.
+2. Obtain the firm's final copy, photographs, permissions, website-domain
+   decision and old-site handover.
+3. Configure production and migrate approved records/media. Verify redirects,
+   recovery, accessibility, SEO and the final integrated release.
+4. Obtain written release approval, launch, record the tutorial and train
+   the editors. Careers and Awards stay deferred unless the firm resumes them.
 
 ## Verification evidence
 
