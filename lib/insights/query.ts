@@ -5,7 +5,10 @@ export const insightPageSize = 9;
 
 export type RawInsightQuery = Record<string, string | string[] | undefined>;
 
-export function normalizeInsightQuery(raw: RawInsightQuery): InsightQuery {
+export function normalizeInsightQuery(
+  raw: RawInsightQuery,
+  practices: readonly { slug: string }[] = practiceIndex,
+): InsightQuery {
   const first = (key: string) =>
     (Array.isArray(raw[key]) ? raw[key][0] : raw[key]) ?? "";
   const page = first("page");
@@ -14,7 +17,7 @@ export function normalizeInsightQuery(raw: RawInsightQuery): InsightQuery {
     type: insightTypes.some((item) => item.value === first("type"))
       ? first("type")
       : "",
-    practice: practiceIndex.some((item) => item.slug === first("practice"))
+    practice: practices.some((item) => item.slug === first("practice"))
       ? first("practice")
       : "",
     sort: first("sort") === "oldest" ? "oldest" : "newest",

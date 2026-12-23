@@ -104,6 +104,13 @@ const ApprovalBadge: DocumentBadgeComponent = ({ draft, published }) => {
   const document = draft ?? published;
   if (!document) return null;
   const state = approvalState(document);
+  if (draft && published) {
+    return {
+      label: `Draft: ${approvalLabels[state]}`,
+      title: `Published version: ${approvalLabels[approvalState(published)]}`,
+      color: colors[state],
+    };
+  }
   return { label: approvalLabels[state], color: colors[state] };
 };
 

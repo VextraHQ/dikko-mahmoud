@@ -12,6 +12,29 @@ work, now together on `feat/sanity-cms`. `main` stays at its earlier reviewed
 checkpoint. Next is connecting and testing the firm's accounts, once the firm
 confirms them and each connection is approved.
 
+**22 December development update:** The firm has Sanity and Resend accounts.
+The local Studio at `/admin` opens signed in against the private `review` dataset.
+The previous `/studio` address redirects there. The
+Sanity pilot roles and walkthrough still need verification, and the Resend
+sending domain and DNS operator need confirmation before the email connection.
+
+**Next review-environment goal:** complete the CMS walkthrough, including
+legibility in light and dark mode, verify a restricted editor account, and
+work through phases 5–8 in order once the respective scopes are approved.
+Use only disposable review content. The target is a protected hosted review
+site with approved-content reads, authenticated draft preview and verified
+refresh on publishing. Prepare the temporary Resend sending key separately
+while domain verification is pending. Phase 9, real content and public release
+require the firm's remaining decisions. Record the CMS tutorial and deliver
+the editing guide and training session before handover (checklist §8).
+
+**23 December development update:** Hassan approved the hosted review
+integration. Published Insights and the authenticated Website preview tool
+work locally with the sample article. The six Sanity settings are in the
+protected Vercel branch environment, and its exact origin is allowed in
+Sanity. The temporary Resend sending-access key is saved locally; delivery
+remains simulated. See the [live connection entry](implementation-log.md#2026-12-23--protected-review-integration).
+
 **24 November meeting update:** design finalised with Mustapha; the partners'
 written approval is still outstanding. Careers and Awards are on hold at the
 firm's request and are not launch dependencies unless explicitly resumed.

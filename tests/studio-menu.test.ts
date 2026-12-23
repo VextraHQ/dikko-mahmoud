@@ -20,10 +20,10 @@ let studio: Source;
 let items: MenuItem[];
 
 beforeAll(async () => {
-  const [{ schema, document }] = [config].flat();
+  const [{ schema, document, basePath }] = [config].flat();
   studio = await createSourceFromConfig({
     name: "default",
-    basePath: "/studio",
+    basePath,
     projectId: "offline",
     dataset: "review",
     schema,
@@ -53,6 +53,10 @@ beforeAll(async () => {
 });
 
 describe("Studio menu, built by Sanity without a project", () => {
+  it("uses the firm's admin address", () => {
+    expect([config].flat()[0].basePath).toBe("/admin");
+  });
+
   it("lists content by task", () => {
     expect(items.map(({ title }) => title)).toEqual([
       "Home page",

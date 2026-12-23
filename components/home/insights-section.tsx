@@ -8,7 +8,7 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 import { insightsHome as content } from "@/content/insights";
 import { SiteLink } from "@/components/layout/site-link";
 import { routes } from "@/lib/routes";
-import { getHomeInsights } from "@/lib/insights/repository";
+import { getSiteHomeInsights } from "@/lib/insights/repository";
 import { imagePosition } from "@/lib/insights/article";
 import type { InsightCard } from "@/types/insights";
 
@@ -47,8 +47,8 @@ function InsightImage({
   );
 }
 
-export function InsightsSection() {
-  const homeInsights = getHomeInsights();
+export async function InsightsSection() {
+  const homeInsights = await getSiteHomeInsights();
   if (!homeInsights) return null;
   const { feature, supporting } = homeInsights;
   return (

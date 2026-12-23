@@ -16,8 +16,8 @@ const contentPolicy = [
   "media-src 'self'",
   "connect-src 'self'",
   // Office maps on Contact. Add the video host here when a film is embedded.
-  "frame-src https://www.google.com",
-  "frame-ancestors 'none'",
+  "frame-src 'self' https://www.google.com",
+  "frame-ancestors 'self'",
   "base-uri 'self'",
   "form-action 'self'",
   "object-src 'none'",
@@ -32,7 +32,7 @@ const securityHeaders = [
   // Files are treated as the type the server says, never guessed.
   { key: "X-Content-Type-Options", value: "nosniff" },
   // Other sites cannot show this site inside a frame.
-  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
   // Other sites learn the domain a visitor came from, not the page.
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   // The site uses none of these device features.
@@ -46,9 +46,25 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   images: {
     qualities: [75, 85],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "cdn.sanity.io",
+        pathname: "/images/*/review/**",
+      },
+    ],
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
+  },
+  async redirects() {
+    return [
+      {
+        source: "/studio/:path*",
+        destination: "/admin/:path*",
+        permanent: false,
+      },
+    ];
   },
 };
 

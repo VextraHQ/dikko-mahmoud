@@ -7,7 +7,6 @@
 @custom-variant short (@media (max-height: 760px));
 
 :root {
-  color-scheme: light;
   --background: #fff;
   --foreground: #101820;
   --primary: #133964;
@@ -20,6 +19,17 @@
   --ring: #7dadd7;
   --destructive: var(--color-red-700);
   --navy-deep: #061a2e;
+}
+
+/* Studio supplies its own light/dark colours, font and body reset. */
+:root:not(:has(#sanity)) {
+  color-scheme: light;
+}
+
+body:not(:has(#sanity)) {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-manrope), Arial, sans-serif;
 }
 
 @theme inline {

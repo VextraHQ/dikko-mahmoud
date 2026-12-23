@@ -8,7 +8,7 @@ const Studio = dynamic(() => import("@/sanity/components/studio"), {
   ssr: false,
 });
 
-export default function StudioPage() {
+export default function AdminPage() {
   if (setupProblem) return <StudioSetup problem={setupProblem} />;
   return <Studio />;
 }

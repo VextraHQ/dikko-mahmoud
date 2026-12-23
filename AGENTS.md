@@ -34,14 +34,14 @@ identity, imagery and content, so most content is gated.
   testimonials, awards, metrics or imagery.
 - Keep commercial terms out of the repository: fees, prices, payment
   milestones, contract clauses and support or maintenance terms.
-- Sanity is approved for review-only work (phase 0, 17 December 2026): the
-  Studio at `/studio`, its schemas and a private `review` dataset with
-  disposable samples. Public reads, preview, the refresh webhook, protected
-  hosting and production data each need their own approval
-  (`docs/integrations/sanity.md` → Phases).
-- Don't connect Resend, Upstash, databases or deployment services during this
-  checkpoint. Vercel Analytics is the other approved exception
-  (`app/layout.tsx`).
+- Sanity is approved for the protected hosted review environment (23 December
+  2026), including the Studio at `/admin`, the private `review` dataset,
+  published-content reads, authenticated draft preview and refresh webhook.
+  Use disposable samples. Production data and public release require separate
+  approval (`docs/integrations/sanity.md` → Phases).
+- A temporary Resend sending-access key may be prepared for local testing.
+  Live enquiry delivery, Upstash, databases and other services remain gated.
+  Vercel hosting is approved for the protected review environment only.
 - Preserve the homepage visual hold and unrelated uncommitted work.
 - The supplied Figma frames and the user's screenshots are the design
   reference; resolve missing states without starting a new wireframe phase.

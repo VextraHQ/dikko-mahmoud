@@ -816,3 +816,142 @@ correctly on desktop and mobile.
   preview, page refresh, email delivery, Turnstile and rate limits. Each
   connection needs its own approval. Real mail apps are not tested, and the firm
   has not yet approved the email wording.
+
+## 2026-12-22 — Firm accounts and local review Studio
+
+The firm provided access to its Sanity and Resend accounts. Sanity's onboarding
+created the firm organisation and website project with a temporary Growth
+trial. Its automatically created public `production` dataset is unused; the
+separate `review` dataset is private and is reserved for disposable samples.
+
+- Allowed the local Studio origin, `http://localhost:3000`, with credentials
+  in the Sanity project. Set the project ID and `review` dataset in the
+  ignored local environment file.
+- **Observed checks:** started the local development server, opened `/studio`
+  in Dia, signed in using the firm's existing session and confirmed that the
+  Content menu and empty Insights list load. The Sanity dashboard lists
+  `review` as Private and the localhost origin with credentials allowed.
+- Resend's firm account opens and has no domains added. Sender and DNS
+  decisions remain pending. No API read token, refresh webhook or enquiry
+  service has been connected.
+- **Remaining gates:** the pilot editor and approver accounts and role tests,
+  sample content and asset/access walkthrough, and a decision on the Sanity
+  plan before the trial ends. The trial's automatic fallback must not expose
+  firm content. Phases 2–4 are still open, as are protected hosting, public
+  reads, preview, refresh and production migration.
+
+## 2026-12-22 — Website admin address
+
+Hassan chose `/admin` as the firm's editor-facing address. Moved the existing
+Studio route and layout to `app/admin/`, updated the Sanity base path and added
+a temporary redirect from `/studio` to `/admin` that preserves nested editing
+paths and query parameters. The same private review dataset and approval rules
+apply, and the existing local origin remains valid.
+
+- **Verification:** `pnpm format:check`, `pnpm lint`, `pnpm typecheck`,
+  `pnpm knip`, `pnpm test` (378 tests), `pnpm exec sanity schema validate`
+  (0 errors/warnings), `pnpm build` and `git diff --check` passed.
+- The signed-in Content menu and Insights list loaded in Dia at `/admin`.
+  Local HTTP checks returned 307 for `/studio` and a nested Insights URL,
+  preserved the query string, and returned 200 with no-index metadata for
+  `/admin` and its nested route. Neither address appeared in the sitemap.
+- The pilot editor/approver walkthrough, sample content, live website reads,
+  preview, refresh and email service remain separate gates.
+
+## 2026-12-22 — First review dataset walkthrough
+
+Used the firm's signed-in administrator account in the local Studio at
+`/admin` against the hosted private `review` dataset. Created only disposable
+records labelled REVIEW SAMPLE, including an author, a practice and Article A.
+
+- Approved and published the practice and author. Before publishing the
+  practice, editing its approved draft reset its status to Pending and disabled
+  Publish. A fresh approval enabled publishing.
+- Selected the existing sample author and practice through the article's
+  reference fields. Article A had a disabled Publish button while Pending,
+  became publishable on approval and published successfully.
+- Changed the article title to Article B. The draft reset to Pending and
+  Publish was disabled; the Published tab still showed Article A. Attempting
+  to regenerate the address raised the published-address validation error.
+  Restored the original address.
+- Uploaded a synthetic image and a disposable text download to the draft.
+  The Studio required image alt text and credit and a download label, which
+  were supplied. The crop dialog displayed all four aspect-ratio previews.
+  Saving a changed crop or hotspot is still to be checked.
+- Reapproved and published Article B at the original address. Choosing
+  Withheld with no draft started a Pending draft and displayed instructions
+  to review it before deciding again. The second choice saved Withheld;
+  changing the title to Article C reset the draft to Pending.
+- Published the Home singleton with the sample article selected. Setting
+  the draft to Withheld left Publish disabled, Delete was disabled and the
+  Published tab's Unpublish button was disabled. Removed the sample reference,
+  published Home again, and verified both Publish and Unpublish became
+  available. The Unpublish confirmation opened and was cancelled.
+- The approval badge showed the draft's decision even on the Published tab.
+  Added the explicit draft label when both versions exist and the published
+  version's approval in the badge tooltip. Confirmed the draft label in
+  both tabs in the signed-in Studio.
+- Code checks after the badge change: format, lint, typecheck and all 378
+  tests passed. The test suite needed loopback permission for its mock
+  Sanity server.
+- An unauthenticated hosted API query for Insights in `review` returned an
+  empty result. The sample download's direct CDN URL returned HTTP 200 without
+  authentication and its bytes matched the uploaded file. This confirms the
+  need to upload only material cleared for that audience even in review.
+- Left Article B published, Article C Pending and Home without featured
+  articles to continue the role walkthrough. Separate editor and approver
+  accounts, the remaining approval, restore, withdrawal and concurrent-edit
+  scenarios, and agreement on the
+  ongoing Sanity plan are still open. Phases 2–4 remain unticked. The website
+  still uses local fixtures; no live read token, preview, webhook or email
+  provider was connected.
+
+## 2026-12-22 — Hosted review and handover preparation
+
+Hassan reported adding his named Vextra account as a temporary administrator
+and updating the firm's administrator display name. The membership and
+restricted editor checks are pending. He also reported low text visibility
+in the Studio's dark mode; the public site's root styles and the Studio theme
+share the document, so the contrast needs reproduction and verification in
+both schemes before handover.
+
+- Updated the roadmap and checklist with the protected hosted review target,
+  role verification, Studio contrast check and recorded CMS tutorial.
+- Documented the domain-free Resend test sender and temporary sending-access
+  key workflow. The dashboard was unavailable while the Mac was locked;
+  no key was created and no message sent. The enquiry form remains simulated.
+- The phased integration plan and production approval gates still apply.
+  Formatting and whitespace checks passed for these documentation changes.
+
+## 2026-12-23 — Protected review integration
+
+Hassan approved implementing the protected hosted Sanity review and preparing
+the temporary Resend key. Verified the named firm administrator and Hassan's
+temporary Administrator and Editor membership. A restricted-role walkthrough
+remains pending.
+
+- The Resend dashboard lists the local-test key with Sending access. Stored
+  it in the ignored local environment; no test email was sent.
+- Created separate Sanity Viewer tokens for published-only reads and
+  authenticated draft preview, expiring on 22 January 2027. The website uses the
+  private review dataset only when explicitly enabled; both tokens are server
+  credentials. The six Sanity settings were stored on Vercel's
+  `feat/sanity-cms` Preview environment only. The existing preview URLs redirect
+  unauthenticated requests to Vercel Authentication. Allowed the precise
+  branch hostname with credentials in Sanity.
+- Scoped the public site's body colour, font and colour scheme away from
+  Studio. The previously faded heading and input text were legible in the
+  dark-mode browser walkthrough.
+- The server projected untouched Sanity documents through approval
+  fingerprint checks and the existing Insight adapter. The listing and detail
+  displayed published sample Article B with the sample author, practice and
+  image; the 129-byte download and branded share image returned HTTP 200.
+  The sitemap included the sample address and the former demo address returned 404. The draft Article C did not render to a normal request.
+- The Studio's Website preview rendered pending Article C inside the
+  existing website layout. The enable endpoint returned 401 without a
+  secret, and 400 for an external destination. The locally signed refresh
+  handler returned 401 for an invalid signature, 403 for the wrong dataset
+  and 200 for a valid sample event.
+- The 381 tests, lint, typecheck, Knip and the local-mode production build
+  passed. The preview delivery and actual Sanity webhook event still need the
+  hosted checks. The live connections still use disposable review content.

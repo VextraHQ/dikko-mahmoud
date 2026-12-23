@@ -70,6 +70,9 @@ credentials. Use `pnpm build` to create a production build and `pnpm test` to ru
 the tests. Further setup and development guidance is in the
 [documentation](docs/README.md).
 
+The firm's content editor is at [localhost:3000/admin](http://localhost:3000/admin)
+when the review-only Sanity settings are configured.
+
 ## Where things live
 
 ```text

@@ -1,5 +1,6 @@
 import { defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
+import { presentationTool } from "sanity/presentation";
 import { ApprovalFormInput } from "./sanity/components/approval-input";
 import { documentActions, documentBadges } from "./sanity/document-actions";
 import { dataset, projectId } from "./sanity/env";
@@ -11,7 +12,7 @@ import { structure } from "./sanity/structure";
 export default defineConfig({
   name: "default",
   title: "Dikko & Mahmoud",
-  basePath: "/studio",
+  basePath: "/admin",
   projectId: projectId ?? "",
   dataset,
   schema: {
@@ -31,5 +32,18 @@ export default defineConfig({
   scheduledDrafts: { enabled: false },
   scheduledPublishing: { enabled: false },
   form: { components: { input: ApprovalFormInput } },
-  plugins: [structureTool({ structure })],
+  plugins: [
+    structureTool({ structure }),
+    presentationTool({
+      title: "Website preview",
+      previewUrl: {
+        initial: "/insights",
+        previewMode: {
+          enable: "/api/draft-mode/enable",
+          disable: "/api/draft-mode/disable",
+          shareAccess: false,
+        },
+      },
+    }),
+  ],
 });

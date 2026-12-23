@@ -7,12 +7,12 @@ import {
 
 export const metadata: Metadata = {
   ...studioMetadata,
-  title: { absolute: "Dikko & Mahmoud Studio" },
+  title: { absolute: "Dikko & Mahmoud Website Admin" },
   robots: { index: false, follow: false, nocache: true },
 };
 
 export const viewport = { ...studioViewport };
 
-export default function StudioLayout({ children }: { children: ReactNode }) {
+export default function AdminLayout({ children }: { children: ReactNode }) {
   return children;
 }

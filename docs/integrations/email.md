@@ -183,6 +183,16 @@ Replace `simulatedServices()` with real services of the same shape
 `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `UPSTASH_REDIS_REST_URL`,
 `UPSTASH_REDIS_REST_TOKEN`. See `docs/environment.md`.
 
+For a temporary domain-free test, use a sending-access key stored only on the
+server in the ignored local environment. Resend's `onboarding@resend.dev`
+sender can deliver only to the account's own address. This can verify a test
+message and its rendering before DNS access is available. Normal visitor
+receipts and the real firm notification require the verified sending domain,
+approved recipients and live delivery approval. Keep the website form simulated
+until that connection is approved, and replace or revoke the temporary key
+after the pilot.
+[Resend sending-key permissions](https://resend.com/docs/dashboard/api-keys/permissions)
+
 When Turnstile is added, its script and frame hosts must be added to the
 content policy in `next.config.ts`.
 

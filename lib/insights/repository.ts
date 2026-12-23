@@ -1,6 +1,6 @@
-// SERVER ONLY: local data adapter. Pages/tests/server components only; no client
-// component imports this module. A Sanity adapter later keeps this DTO boundary.
+// SERVER ONLY: pages/tests/server components only.
 import { cache } from "react";
+import { draftMode } from "next/headers";
 import {
   demoInsightAuthors,
   demoInsightIndex,
@@ -23,7 +23,13 @@ import {
 import { matchesSearch } from "@/lib/search";
 import { contentIssues } from "@/lib/insights/content-rules";
 import { projectInsightEditorData } from "@/lib/insights/editor-data";
-import { defaultInsightView, insightPageSize } from "@/lib/insights/query";
+import {
+  defaultInsightView,
+  insightPageSize,
+  normalizeInsightQuery,
+  type RawInsightQuery,
+} from "@/lib/insights/query";
+import { readSanityInsights, reviewContentEnabled } from "./sanity-data";
 import {
   insightTypes,
   type InsightArticle,
@@ -47,6 +53,8 @@ export type InsightData = {
   index: readonly InsightSource[];
   bodies: Record<string, InsightContent>;
   homeIds?: readonly string[];
+  authors?: ReadonlyMap<string, InsightAuthor>;
+  practices?: { slug: string; title: string; summary: string }[];
 };
 
 const editorData = projectInsightEditorData(
@@ -66,7 +74,12 @@ const localData: InsightData = {
 };
 type Options = { allowPreview: boolean; now?: number };
 
-function authorsFor(source: InsightSource): InsightAuthor[] {
+function authorsFor(source: InsightSource, data = localData): InsightAuthor[] {
+  if (data.authors)
+    return source.authorIds.flatMap((id) => {
+      const author = data.authors?.get(id);
+      return author ? [author] : [];
+    });
   return source.authorIds.flatMap((id) => {
     const person = people.find((entry) => entry.id === id);
     const demo =
@@ -83,6 +96,7 @@ export function insightIssues(
   source: InsightSource,
   content: InsightContent | undefined,
   options: Options,
+  data = localData,
 ): string[] {
   const issues: string[] = [];
   if (source.demoOnly && !options.allowPreview) issues.push("demo-disabled");
@@ -102,13 +116,16 @@ export function insightIssues(
     issues.push("type");
   if (
     !source.authorIds.length ||
-    authorsFor(source).length !== source.authorIds.length
+    authorsFor(source, data).length !== source.authorIds.length
   )
     issues.push("author");
   // Practices are optional: firm news can stand alone.
   if (
     source.practiceIds.some(
-      (id) => !practiceIndex.some((practice) => practice.slug === id),
+      (id) =>
+        !(data.practices ?? practiceIndex).some(
+          (practice) => practice.slug === id,
+        ),
     )
   )
     issues.push("practice");
@@ -117,8 +134,8 @@ export function insightIssues(
 }
 
 /** The first practice names the card; news without one falls back to its type. */
-function insightCategory(source: InsightSource) {
-  const practice = practiceIndex.find(
+function insightCategory(source: InsightSource, data: InsightData) {
+  const practice = (data.practices ?? practiceIndex).find(
     (entry) => entry.slug === source.practiceIds[0],
   );
   const type = insightTypes.find((entry) => entry.value === source.type);
@@ -139,8 +156,8 @@ function toCard(source: InsightSource, data: InsightData): InsightCard {
     image: validInsightImage(source.image),
     heroImage: validInsightImage(source.heroImage),
     demoOnly: source.demoOnly,
-    authors: authorsFor(source),
-    category: insightCategory(source),
+    authors: authorsFor(source, data),
+    category: insightCategory(source, data),
     readTimeMinutes: estimateReadTime(
       data.bodies[source.id].body,
       source.readTimeOverride,
@@ -154,7 +171,7 @@ export function eligibleInsightSources(
 ) {
   return data.index.filter(
     (source) =>
-      insightIssues(source, data.bodies[source.id], options).length === 0,
+      insightIssues(source, data.bodies[source.id], options, data).length === 0,
   );
 }
 
@@ -167,6 +184,7 @@ export function insightDiagnostics(
       source,
       data.bodies[source.id],
       options,
+      data,
     ).filter((issue) => issue !== "demo-disabled");
     return issues.length ? [{ id: source.id, issues }] : [];
   });
@@ -190,7 +208,7 @@ export function resolveInsight(
   data = localData,
 ): InsightArticle | null {
   const source = data.index.find((entry) => entry.id === id);
-  if (!source || insightIssues(source, data.bodies[id], options).length)
+  if (!source || insightIssues(source, data.bodies[id], options, data).length)
     return null;
   const content = data.bodies[id];
   const references = content.references.filter(
@@ -203,8 +221,10 @@ export function resolveInsight(
     body: content.body,
     references,
     download: content.download,
-    practices: practiceIndex.filter((practice) =>
-      source.practiceIds.includes(practice.slug),
+    practices: (data.practices ?? practiceIndex).filter(
+      (practice) =>
+        source.practiceIds.includes(practice.slug) &&
+        practiceIndex.some((entry) => entry.slug === practice.slug),
     ),
     seo: source.seo,
   };
@@ -222,8 +242,11 @@ export function selectInsightPage(
       a.id.localeCompare(b.id),
   );
   const featured =
-    ordered.find((source) => source.id === insightSelection.featuredId) ??
-    ordered[0];
+    ordered.find(
+      (source) =>
+        source.id ===
+        (data.authors ? data.homeIds?.[0] : insightSelection.featuredId),
+    ) ?? ordered[0];
 
   // Archive membership stays stable when the editor changes the feature.
   // The hero highlights it only on the default first page.
@@ -255,7 +278,7 @@ export function selectInsightPage(
     totalPages,
     query: { ...query, page },
     facets: {
-      practices: practiceIndex
+      practices: (data.practices ?? practiceIndex)
         .filter((practice) =>
           eligible.some((source) => source.practiceIds.includes(practice.slug)),
         )
@@ -270,9 +293,27 @@ export function selectInsightPage(
 }
 
 /** Bounded read-model interface. Future CMS adapter returns only this page. */
-export async function getInsightPage(query: InsightQuery) {
+const readData = cache(async (publishedOnly = false) => {
+  if (reviewContentEnabled()) {
+    const preview = !publishedOnly && (await draftMode()).isEnabled;
+    return {
+      data: await readSanityInsights(preview),
+      options: { allowPreview: preview },
+    };
+  }
   reportLocalDiagnostics();
-  return selectInsightPage(query);
+  return { data: localData, options: previewOptions };
+});
+
+export async function getInsightPage(query: InsightQuery) {
+  const { data, options } = await readData();
+  return selectInsightPage(query, options, data);
+}
+
+export async function getInsightListing(raw: RawInsightQuery) {
+  const { data, options } = await readData();
+  const query = normalizeInsightQuery(raw, data.practices);
+  return selectInsightPage(query, options, data);
 }
 
 /**
@@ -280,9 +321,29 @@ export async function getInsightPage(query: InsightQuery) {
  * single read, so the future CMS adapter makes one query, not two.
  */
 export const getInsight = cache(async (id: string) => {
-  reportLocalDiagnostics();
-  return resolveInsight(id);
+  const { data, options } = await readData();
+  return resolveInsight(id, options, data);
 });
+
+export async function getSiteHomeInsights() {
+  const { data, options } = await readData();
+  return getHomeInsights(options, data);
+}
+
+export async function getSitePracticeInsights(slug: string) {
+  const { data, options } = await readData();
+  return getPracticeInsights(slug, 3, options, data);
+}
+
+export async function getSiteRelatedInsights(article: InsightArticle) {
+  const { data, options } = await readData();
+  return getRelatedInsights(article, 3, options, data);
+}
+
+export async function getSiteSitemapEntries() {
+  const { data, options } = await readData(true);
+  return getInsightSitemapEntries(options, data);
+}
 
 export function getInsightSlugs(
   options: Options = previewOptions,

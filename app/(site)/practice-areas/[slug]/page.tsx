@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { PracticeDetailPage } from "@/components/practices/detail-page";
 import { practiceCatalogue, getPractice } from "@/content/practice-catalogue";
-import { getPracticeInsights } from "@/lib/insights/repository";
+import { getSitePracticeInsights } from "@/lib/insights/repository";
 import { createPageMetadata, shareCardImage } from "@/lib/metadata";
 import { routes } from "@/lib/routes";
 
@@ -36,7 +36,7 @@ export default async function PracticePage({
   return (
     <PracticeDetailPage
       practice={practice}
-      insights={getPracticeInsights(practice.slug)}
+      insights={await getSitePracticeInsights(practice.slug)}
     />
   );
 }

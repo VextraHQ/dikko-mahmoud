@@ -6,14 +6,14 @@
 - Check and update the relevant `docs/handover-checklist.md` items; the rules
   are in `docs/workflow.md` → "Delivery checklist".
 - Keep fees, prices, payment and contract terms out of the repository.
-- Sanity is approved for review-only work (phase 0, 17 December 2026): the
-  Studio at `/studio`, its schemas and a private `review` dataset with
-  disposable samples. Public reads, preview, the refresh webhook, protected
-  hosting and production data each need their own approval
+- Sanity is approved for the protected hosted review environment (23 December
+  2026): the Studio at `/admin`, the private `review` dataset with disposable
+  samples, published-content reads, authenticated preview and refresh webhook.
+  Production data and public release need separate approval
   (`docs/integrations/sanity.md` → Phases).
-- Do not connect Resend, Upstash, databases or deployment services during the
-  presentation checkpoint. Vercel Analytics is the other approved exception
-  (`app/layout.tsx`).
+- Prepare the temporary Resend sending-access key for local testing. Live enquiry
+  delivery, Upstash and databases remain gated. Vercel hosting is approved for
+  the protected review environment only.
 - Commit subjects are 72 characters or fewer (`.githooks/commit-msg` checks);
   details go in the body after a blank line.
 - The homepage is on visual review hold: shared extractions are fine only if

@@ -1,12 +1,13 @@
 # Sanity content plan
 
-**Status: phases 0 and 1 approved; the Studio pass at `/studio` passed local
-review; phase 4 stays open until the live walkthrough; no project
-connected.** The [local walkthrough](../../sanity/README.md)
+**Status: phases 0 and 1 approved; the Studio at `/admin` is connected to the
+firm-owned private `review` dataset. Published Insights reads, authenticated
+draft preview and signature-checked refresh work locally. Hosted review
+verification and restricted editor tests remain open.** The [local walkthrough](../../sanity/README.md)
 covers the Studio, the Insights editor model (one preview article with a
 sample download) and the People, Office and Practice model behind the
-directory filters, all checked with tests. The live project, datasets, assets,
-authenticated preview and page refresh are open.
+directory filters, all checked with tests. The Phase 8 models still need
+their live website reads.
 
 This file is the one Sanity plan: decisions, phases, Studio design and content
 scope. Other documents link here and keep only their own job:
@@ -20,9 +21,11 @@ scope. Other documents link here and keep only their own job:
 | Route specs (`routes/insights.md`, `routes/people.md`…) | What each page shows and how it behaves            |
 
 Hassan approved phase 0 on 17 December 2026: review-only Studio and `review`
-dataset work, with the Studio at `/studio`. Each later phase that reads
-content into the site, hosts the Studio or touches production keeps its own
-approval.
+dataset work, originally with the Studio at `/studio`. Hassan chose `/admin`
+on 22 December; `/studio` redirects there. He approved the protected
+hosted review setup and progression through the Sanity integration plan on
+23 December, using disposable sample content. Production data and public
+release still require separate firm approval.
 
 ## The one rule
 
@@ -55,7 +58,7 @@ Either one missing means the record is not on the site.
 | Decision                   | Starting point                                                                                                                                                                                                                                      | Owner                                                                                 |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | Scope of the exception     | Allow review-only Studio and dataset work first. Widen it explicitly when a phase needs protected hosting or production access.                                                                                                                     | Hassan                                                                                |
-| Project and Studio         | The firm owns the Sanity project. Run Studio locally against a `review` dataset first. Choose the editor-facing Studio address (`/studio` in this site or a separate address) before hosting it or inviting staff.                                  | Hassan approves the setup. The firm approves ownership, access and the plan.          |
+| Project and Studio         | The firm owns the Sanity project. Run Studio locally against a `review` dataset first. The editor-facing address is `/admin` within the site.                                                                                                       | Hassan approves the setup. The firm approves ownership, access and the plan.          |
 | Editors and approver       | A named firm administrator, editors and one approver. Vextra gets the access setup needs; the website gets a read-only key. If the plan can't stop editors changing the approval field, the firm agrees a working rule before real content goes in. | The firm names people and approves permissions. Hassan checks what the plan enforces. |
 | Review and production data | A private review dataset with disposable samples. Production is set up in phase 9. Agree which data may go into each dataset before importing client material.                                                                                      | Hassan approves the design. The firm approves visibility and any paid plan.           |
 | Files and photos           | A harmless sample PDF or TXT and image for the pilot. Agree who clears uploads and how restricted files are stored before any sensitive upload.                                                                                                     | The firm approves rights and access. Hassan approves delivery.                        |

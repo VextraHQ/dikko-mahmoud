@@ -28,7 +28,8 @@ never get that prefix.
 
 ### Sanity settings
 
-Planned, not connected. Each one is added in the
+The local Studio is connected to the firm's private `review` dataset. The
+remaining settings are added in the
 [Sanity plan](integrations/sanity.md#phases) phase shown, not before.
 
 | Setting                         | Lives in                                 | Visible to visitors | Added in |
@@ -37,17 +38,26 @@ Planned, not connected. Each one is added in the
 | `NEXT_PUBLIC_SANITY_DATASET`    | `.env.local` and the hosting environment | Yes                 | Phase 3  |
 | Allowed Studio origin           | Sanity project settings (API › CORS)     | No                  | Phase 3  |
 | `SANITY_API_READ_TOKEN`         | `.env.local` and the hosting environment | No, server only     | Phase 5  |
+| `SANITY_CONTENT_MODE`           | `.env.local` and the review branch       | No, server only     | Phase 5  |
+| `SANITY_API_PREVIEW_TOKEN`      | `.env.local` and the hosting environment | No, server only     | Phase 6  |
 | `SANITY_REVALIDATE_SECRET`      | Hosting environment and the webhook      | No, server only     | Phase 7  |
 | Webhook to the review address   | Sanity project settings (API › Webhooks) | No                  | Phase 7  |
 
 The review dataset comes first; production values are added in phase 9.
-The Studio at `/studio` reads the two `NEXT_PUBLIC_SANITY_*` values in
+The website switches its Insights reads to the review dataset only with
+`SANITY_CONTENT_MODE=review`. The published-only Viewer token is separate
+from the draft-capable Viewer token, which is used only after successful
+Draft Mode authentication. The Vercel configuration is restricted to the
+`feat/sanity-cms` Preview environment.
+The Studio at `/admin` reads the two `NEXT_PUBLIC_SANITY_*` values in
 `sanity/env.ts`. Without a project ID, or with any dataset other than `review`, it
 shows a setup screen instead. They are read as plain
 `process.env.NEXT_PUBLIC_*` expressions so Next copies them into the Studio's
 browser bundle. The Studio calls `*.api.sanity.io`, which the Report-Only
 security policy in `next.config.ts` logs but does not block; allow those hosts
 before the policy is enforced.
+The old `/studio` address redirects to `/admin`. The allowed local origin is
+still `http://localhost:3000` because CORS uses the origin rather than the path.
 Values are handed over through a secure channel, never written in this repo.
 
 ## Security headers

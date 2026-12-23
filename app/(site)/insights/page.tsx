@@ -9,7 +9,7 @@ import {
   insightQueryString,
   type RawInsightQuery,
 } from "@/lib/insights/query";
-import { getInsightPage } from "@/lib/insights/repository";
+import { getInsightListing } from "@/lib/insights/repository";
 import { insightListingMetadata } from "@/lib/insights/metadata";
 import { routes } from "@/lib/routes";
 
@@ -26,8 +26,9 @@ export default async function InsightsPage({
 }: {
   searchParams: Promise<RawInsightQuery>;
 }) {
-  const query = normalizeInsightQuery(await searchParams);
-  const data = await getInsightPage(query);
+  const raw = await searchParams;
+  const data = await getInsightListing(raw);
+  const query = normalizeInsightQuery(raw);
   if (data.page !== query.page)
     redirect(
       `${routes.insights}${insightQueryString(data.query)}#insight-archive-heading`,

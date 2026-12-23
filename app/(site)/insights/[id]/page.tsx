@@ -3,8 +3,9 @@ import { InsightDetailPage } from "@/components/insights/detail-page";
 import {
   getInsight,
   getInsightSlugs,
-  getRelatedInsights,
+  getSiteRelatedInsights,
 } from "@/lib/insights/repository";
+import { reviewContentEnabled } from "@/lib/insights/sanity-data";
 import {
   insightArticleMetadata,
   insightStructuredData,
@@ -14,6 +15,7 @@ import { getSiteUrl } from "@/lib/metadata";
 import { routes } from "@/lib/routes";
 
 export function generateStaticParams() {
+  if (reviewContentEnabled()) return [];
   return getInsightSlugs().map((id) => ({ id }));
 }
 
@@ -45,7 +47,7 @@ export default async function InsightPage({
       )}
       <InsightDetailPage
         article={article}
-        related={getRelatedInsights(article)}
+        related={await getSiteRelatedInsights(article)}
         canonical={new URL(routes.insight(article.id), getSiteUrl()).href}
       />
     </>

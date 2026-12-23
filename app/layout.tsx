@@ -13,7 +13,7 @@ export const metadata: Metadata = createSiteMetadata();
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${fontVariables} antialiased`}>
-      <body className="bg-background text-foreground font-sans">
+      <body>
         {children}
         <Toaster />
         <Analytics />

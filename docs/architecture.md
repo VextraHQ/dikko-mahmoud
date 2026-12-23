@@ -125,7 +125,7 @@ remain outside this presentation checkpoint.
 | `tests/`                       | Vitest unit tests for `lib/` and `content/` (see `testing.md`)                                                              |
 | `types/`                       | Shared contracts only when multiple domains need them                                                                       |
 | `public/`, `app/fonts/`        | Local approved assets; variable fonts and their licences                                                                    |
-| `sanity/`                      | Studio at `/studio`: schemas, approval rules, menu; no project connected                                                    |
+| `sanity/`                      | Studio at `/admin`: schemas, approval rules, menu; private review dataset                                                   |
 | `docs/`                        | Durable decisions, status, source references and dated implementation history                                               |
 
 Keep full section entry files named `*-section.tsx`; supporting components keep

@@ -178,10 +178,12 @@ checks approved, withheld, draft and incomplete records with sample names.
 
 # Studio
 
-`/studio` runs Sanity Studio inside the site, configured in
+`/admin` runs Sanity Studio inside the site, configured in
 [`sanity.config.ts`](../sanity.config.ts). Until a project ID is set it shows a
 setup screen and loads nothing from Sanity. It can only use the `review`
 dataset ([`env.ts`](env.ts)); any other dataset setting shows the setup screen.
+The previous `/studio` address redirects to `/admin`, including its nested
+editing links.
 
 - **Menu** ([`structure.ts`](structure.ts)): Home page, Insights, People and
   Practice areas (each with Needs firm approval, Approved, Withheld and All

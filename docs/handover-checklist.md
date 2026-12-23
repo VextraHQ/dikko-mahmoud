@@ -204,7 +204,10 @@ with preview fixtures while the firm prepares final content.
 
 - [x] Approve the plan and the review-only exception (phase 0). On 17
       December 2026 Hassan approved review-only Studio and `review` dataset
-      work, with the Studio at `/studio`. `AGENTS.md` and the workflow rules
+      work, originally with the Studio at `/studio`. Hassan chose `/admin`
+      as the editor-facing address on 22 December; the old address redirects.
+      See the [admin address entry](implementation-log.md#2026-12-22--website-admin-address).
+      `AGENTS.md` and the workflow rules
       say the same. See the
       [phase 0 entry](implementation-log.md#2026-12-17--phase-0-review-only-sanity-work-approved).
 - [x] Approve the Studio design and editing rules (phase 1). On 17 December
@@ -213,7 +216,7 @@ with preview fixtures while the firm prepares final content.
       still tested in phases 4–7. See the
       [17 December entry](implementation-log.md#2026-12-17--phase-1-studio-design-approved).
 - [ ] Studio on the review dataset (phase 4). The Studio code is built at
-      `/studio` and checked locally: approval lists, the fixed Home page, the
+      `/admin` and checked locally: approval lists, the fixed Home page, the
       approval-gated Publish button, the reset to Pending and pickers limited
       to existing records. See the
       [Studio pass entry](implementation-log.md#2026-12-17--studio-pass-at-studio-for-review).
@@ -228,15 +231,36 @@ with preview fixtures while the firm prepares final content.
       [saved draft entry](implementation-log.md#2026-12-19--decisions-need-a-saved-draft)).
       Codex accepted the local Studio pass on 19 December 2026 (the
       [acceptance entry](implementation-log.md#2026-12-19--local-studio-pass-accepted)).
-      Open, so this stays unticked: sign-in, roles, validation, address locks,
-      crop and alt text, the download and every action above with real editor
-      and approver accounts once the firm's project and `review` dataset exist.
+      The firm's local Studio opened signed in on 22 December; see the
+      [review setup entry](implementation-log.md#2026-12-22--firm-accounts-and-local-review-studio).
+      The first [live walkthrough](implementation-log.md#2026-12-22--first-review-dataset-walkthrough)
+      verified sample author and practice references, approval and publishing,
+      the reset to Pending after an edit, the published article remaining intact,
+      the address lock, image alt text and credit, crop preview, and the optional
+      download and label in the firm's administrator session. The approved
+      revision published at the same address, a Withheld decision needed a saved
+      draft and an edit reset it to Pending. The featured article could not be
+      withdrawn until its Home reference was removed and Home published.
+      Open: separate editor and approver sign-in and role checks, saving crop
+      adjustments, actual unpublish and republish, and the remaining removal
+      actions.
+      Hassan reports that his named Vextra account now has temporary
+      administrator access and the firm's administrator has an individual
+      display name. Both memberships verified on 23 December; test a restricted editor role.
+      Check Studio text contrast, field help and action labels in both light
+      and dark mode before completing the walkthrough.
       Include an edit made while another person approves or publishes, and
       restoring an earlier Approved version, an earlier Withheld version and a
       deleted record.
 - [ ] Agree designated editors/approvers, Studio location, datasets, account
       ownership, service tier and any recurring cost before activation
       (phases 2–3).
+      The firm-owned project and private `review` dataset are created, with the
+      localhost origin allowed. The project is on a temporary Growth trial;
+      the unauthenticated review query returned no articles, while the direct
+      sample download URL returned the original file without authentication
+      (see the [live walkthrough](implementation-log.md#2026-12-22--first-review-dataset-walkthrough)).
+      Confirm the ongoing plan and pilot accounts before completing these items.
 - [x] Define the **local Insights editor model** for one article and an ordered
       Home selection. Check the field groups, editor help, slug validation,
       Portable Text and media contracts with fixture author and practice
@@ -287,6 +311,10 @@ with preview fixtures while the firm prepares final content.
       tokens and authenticated revalidation using `SANITY_REVALIDATE_SECRET`.
       Confirm affected pages and sitemap refresh, and unauthorised reads expose
       neither draft records nor restricted attachments.
+      Published Insights, the article download, share image, sitemap, draft
+      preview, unsigned preview rejection and signed webhook guards were
+      exercised locally on 23 December. The hosted phase and publication-triggered
+      webhook delivery remain open; see the [live connection entry](implementation-log.md#2026-12-23--protected-review-integration).
 - [ ] (Phase 9) Migrate agreed final content: nine practices (pending
       acknowledgement), up to 30 profiles, up to five final Insights and up to
       six approved matters, plus core firm and office/contact content. These are
@@ -308,6 +336,14 @@ test has passed yet.
 
 - [ ] Agree recipient routing, firm-owned sending domain, DNS operator,
       receipt wording and whether any persistent enquiry storage is needed.
+      The firm's Resend account is open; the Domains page has no verified
+      domain yet.
+- [x] Prepare a temporary Resend sending-access key for a domain-free,
+      local test using the account's own email address. Keep the key in the
+      ignored local environment. Created and saved on 23 December, with
+      Sending access permission. No test message sent.
+- [ ] Replace or revoke the temporary key when the firm sender is verified,
+      and keep the enquiry form in simulation until live delivery is approved.
 - [x] Render the firm notification and visitor receipt locally in
       HTML and plain text from one branded React Email shell. Review both previews
       with all enquiry reasons, long messages, absent optional fields, narrow
@@ -406,7 +442,8 @@ test has passed yet.
       with relevant third-party font/photo/component licence notices.
 - [ ] Transfer/verify the firm's account ownership, editor access and secure
       access details. Remove temporary permissions that are no longer needed.
-- [ ] Deliver the written editing guide and **one CMS training session** for
+- [ ] Prepare a short recorded CMS tutorial and deliver the written editing
+      guide and **one CMS training session** for
       designated staff. Cover images, references, approvals, featured Home
       content and recovery from a mistaken edit. Have an editor walk through an
       article edit, preview and publication using their own access. Cover

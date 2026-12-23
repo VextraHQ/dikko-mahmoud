@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
 import { getSiteUrl } from "@/lib/metadata";
-import { getInsightSitemapEntries } from "@/lib/insights/repository";
+import { getSiteSitemapEntries } from "@/lib/insights/repository";
 import { launchedRoutes, routes } from "@/lib/routes";
 
 // Lists only live pages, so it grows automatically as pages launch.
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = getSiteUrl();
   const lastModified = new Date();
   return [
@@ -14,7 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: path === routes.home ? 1 : 0.8,
     })),
-    ...getInsightSitemapEntries().map((entry) => ({
+    ...(await getSiteSitemapEntries()).map((entry) => ({
       url: `${siteUrl}${routes.insight(entry.id)}`,
       lastModified: new Date(entry.modified),
       changeFrequency: "monthly" as const,
