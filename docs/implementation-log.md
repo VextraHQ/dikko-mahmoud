@@ -1108,3 +1108,18 @@ READMEs and integration plan to describe the current workflow.
 Checks: format, lint, typecheck, Knip, all 394 tests, Sanity schema validation
 (zero errors and warnings), connected review and disconnected fixture builds
 passed. The full presentation remains a separately protected review.
+
+## 2026-12-23 — Remaining delivery scope consolidated
+
+Reconciled the handover checklist with the agreed proposal, current client
+alignment and the hosted CMS proof. The checklist now groups the remaining
+firm inputs, approved-content migration, live enquiry services, production
+release and handover. Historical implementation evidence remains in this log
+and the review handoff. Careers and Awards remain deferred. The initial
+migration allowances and redirect allowance are preserved; nine practices
+still need written acknowledgement.
+
+Existing draft content will be confirmed with the firm before migration.
+The original protected presentation remains the reference for the draft
+content. No content was imported, no credentials were changed and no
+production services were activated in this documentation pass.

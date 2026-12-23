@@ -6,6 +6,8 @@ Prepare the firm-approved release while the remaining content and imagery are
 supplied. The firm asked Vextra to continue development on 14 December 2026.
 The connected Sanity review workflow passed on 23 December; the next integration
 is enquiry delivery when the firm confirms the sender, recipient and DNS access.
+In parallel, confirm the existing draft content and gather missing material for
+the agreed initial migration. Production activation follows written approval.
 
 Use the [delivery checklist](handover-checklist.md) for acceptance and remaining
 work. The [implementation log](implementation-log.md) and archived handoffs
@@ -33,7 +35,7 @@ activation follows the [Sanity plan](integrations/sanity.md).
 | Review CMS                    | Technically verified    | Named Editor/approver walkthrough and remaining signed-in UI checks at training, approved asset strategy, ongoing plan and final content. |
 | Enquiry emails                | Local workflow accepted | Actual sender/recipient, DNS, delivery services, spam/rate-limit checks and real email verification.                                      |
 | Production                    | Pending                 | Approved content and media, domain, migration, final QA, release approval and public deployment.                                          |
-| Handover                      | Pending                 | Tutorial recording, editor guide, training, recovery and ownership.                                                                       |
+| Handover                      | Pending                 | Editing guide built; tutorial recording, training, recovery and ownership.                                                                |
 
 The partners' written approval remains outstanding after the 24 November
 meeting with Mustapha. Careers and Awards are held at the firm's request.

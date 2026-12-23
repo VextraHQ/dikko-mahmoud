@@ -1,418 +1,147 @@
-# Full site delivery and handover checklist
+# Website delivery and handover checklist
 
-**Status checked: 12 November 2026.** The site is a no-index presentation
-preview. Most page layouts exist; final content, integrations, production launch
-and handover are not complete.
+**Status: 23 December 2026.** Website development and the connected CMS review
+are technically complete for the agreed review scope. The firm has yet to
+approve the final content, identity and release. Both hosted reviews are
+protected. Live enquiry delivery and production activation remain pending.
 
-Checked items mean the implementation or document exists. They do not mean the
-client has signed it off or that it has been verified in production. Unchecked
-items are outstanding, awaiting an input, or need final verification. This is a
-status record, not permission to start deferred work or activate paid services.
-
-**Development update: 14 December 2026.** The firm has asked Vextra to continue
-development while it prepares the remaining content. The first local Insights
-batch now has an editor model, shared site reads and a sample download.
-Local enquiry template work can proceed independently. Final content and edited
-photographs can be added as approved. Written design sign-off remains open.
-Firm-owned access, sender authentication and the final domain still affect
-live setup and launch. See the [December log](implementation-log.md#2026-12-14--development-resumes-while-content-is-prepared).
-
-**Meeting update: 24 November 2026.** Mustapha is happy with the finalised design;
-the partners' written approval is pending. Careers and Awards are on hold and are
-not current launch dependencies. Awards is built but now hidden from The Firm,
-direct archive access, route availability and the sitemap, including in preview.
-Selected matters retains its existing, separate navigation and consent gates.
-A possible new domain is unconfirmed. See [delivery-plan.md](delivery-plan.md)
-for the proposed remaining stages and [client alignment](client-alignment.md)
-for the meeting decisions. The whole-site audit date above is unchanged.
-
-Sources: the agreed project scope, [client alignment](client-alignment.md),
-current route specs and the working checkout. Commercial terms (fees, payments,
-support and maintenance arrangements) are kept outside this repository. Provider
-ownership and final client acceptance are not verified by this checklist.
+Checked items record completed work within its verified scope. The
+[roadmap](roadmap.md) links both reviews; the [implementation log](implementation-log.md),
+[client alignment](client-alignment.md) and [route specs](routes/) retain the
+detailed decisions and evidence.
 
 ## 1. Page layouts and shared features already built
 
-- [x] **Home `/`:** hero photo carousel, firm introduction/story, figures,
-      nine-practice selector, people, Insights, FAQ, enquiry band and footer.
-      Client/logo and matter sections hide unapproved records without empty space.
-- [x] **The Firm `/the-firm`:** editorial sections, story, interactive Journey,
-      approach, leadership, offices and FAQ presentation.
-- [x] **Practice hub `/practice-areas`:** canonical nine-practice catalogue,
-      category filtering, service previews and shared desktop/mobile navigation.
-- [x] **Nine practice detail routes:** shared hero, breadcrumb, sticky contents,
-      services/people/Insights/FAQ sections where data exists. Corporate &
-      Commercial has the supplied fuller detail; the other pages still need copy.
-- [x] **People `/people`:** managing-partner feature, directory, URL-backed
-      search, role/practice filtering logic, counts, clear/reset and empty states.
-      The preview roster contains the four existing partners. Office filtering
-      remains open.
-- [x] **Four profile routes `/people/[slug]`:** popup on internal card navigation,
-      shareable standalone page on direct visits, shared biography body,
-      qualifications/focus/contact sections and copy-link feedback.
-- [x] **Selected matters `/experience` and four details `/experience/[id]`:**
-      sourced instruction summaries and related links. Pending records appear
-      only under the deliberate no-index preview exception. Navigation stays hidden.
-- [x] **Insights `/insights`:** featured article, server search/type/practice
-      filters, sorting, nine-item numbered pagination and empty states.
-- [x] **Article routes `/insights/[id]`:** 27 demo articles exercise rich text,
-      author references, references, contents navigation, related content,
-      sharing/copy toasts, reading progress, back-to-top and printing. Home and
-      practice pages use the same repository. The records are preview-only and
-      excluded with preview disabled. Optional document downloads remain open.
-- [x] **Contact `/contact`:** photo hero, contact panel, reason-first form,
-      conditional practice/topic fields, validation, office cards, tap-to-load
-      maps and FAQ. Practice-page links preselect the matching practice.
-- [x] **Contact preview action:** validates on the server, uses a honeypot and
-      explicitly confirms that nothing was sent. It has no delivery integration.
-- [x] **SME `/sme-retainer`:** separate Advisory/Secretarial presentation linked
-      from the practice hub/footer. It is not a tenth practice.
-- [x] **Privacy `/privacy-policy` and Terms `/terms-of-use`:** shared reading
-      layout, document links and print styles. Approved text and dates are absent.
-- [x] **Shared system:** responsive header/mobile menu/footer, reusable controls,
-      breadcrumbs, image fallbacks, 404/error views and no-index preview behaviour.
-- [x] **SEO/share foundation:** metadata helpers, canonical URL handling,
-      sitemap/robots, social artwork, generated article/practice share cards and
-      structured-data helpers. Final-domain and published-content checks remain.
+- [x] Home, The Firm, nine practice pages and hub, People and profiles,
+      Insights and downloads, selected matters, Contact, SME, Privacy and Terms.
+- [x] Responsive navigation and footer, directory and article filters,
+      sharing, office maps, enquiry form, accessibility and SEO foundations.
+- [x] Presentation and connected CMS review environments are protected and
+      no-index. Original draft presentation content is preserved separately.
 
 ## 2. Client corrections and repository work already completed
 
-- [x] Nine practice names/order are shared across the site; gas practice reads
-      **Energy, Oil & Gas**.
-- [x] A.B. Mahmoud, SAN uses **Co-founder & Managing Partner** consistently.
-- [x] Repeated 1993 / 30+ / presence figures were removed from the story card;
-      they remain in The firm at a glance.
-- [x] Testimonials and placeholder FAQ avatars were removed, including the
-      unused Avatar component/package.
-- [x] Selected matters and Careers links are hidden from header, mobile menu
-      and footer. The practice experience carousel is also currently hidden.
-- [x] Client/matter publication statuses and filtering exist. Appearing in a
-      review preview does not change consent to approved.
-- [x] Our People, Legal Insights Series/contributors, office wording and neutral
-      contact/enquiry copy have been aligned with the recorded feedback.
-- [x] Footer exists, including the X icon. Social icons remain visible for
-      design review; real destination URLs are still outstanding.
-- [x] Repository licence and third-party notices exist. The licence defers
-      ownership and use to the services agreement, which stays outside the repo.
-- [x] Security headers, report-only content policy, code organisation and initial
-      image/build improvements are implemented. This is not final security or speed QA.
-- [x] Sanity, enquiry-email and environment/recovery plans are documented.
-      `sanity/` holds the local editor models and their walkthrough, with no
-      project connected. Contact runs a simulated delivery workflow.
-- [x] Agent instructions require checking relevant delivery items before work
-      and updating verified progress afterwards. Evidence and limits are in the
-      [13 November log entry](archive/implementation-log-2026-11.md#2026-11-13--agent-checklist-workflow);
-      [workflow rules](workflow.md#delivery-checklist) govern updates.
+- [x] Recorded client design and content corrections, including practice
+      catalogue, managing partner title, consent gates and enquiry presentation.
+- [x] Motion polish, local enquiry workflow and branded email designs.
+- [x] Careers and Awards held at the firm's request on 24 November.
+      Selected matters and client logos retain item-level consent and
+      existing navigation controls.
 
 ## 3. Approvals and content to obtain from the firm
 
-- [ ] Obtain written sign-off on the developed desktop/mobile page layouts,
-      including the complete homepage/footer and Contact/enquiry form. Record
-      Mustapha's design feedback and the instruction to continue development
-      separately from the partners' written sign-off.
-- [ ] Confirm the Contact-specific **Back to homepage** header and removal of
-      the proposal's preferred-office field with the client. Both are internally
-      agreed changes recorded on 12 November, not verified client acceptance.
-- [ ] Obtain the firm's written acknowledgement that nine practices, the SME
-      page and Terms of Use are in scope.
-- [ ] Receive final practice copy, services, FAQ answers and confirmed Capital
-      Markets placement within the agreed nine practices.
-- [ ] Receive the final roster, biographies, qualifications, positions, offices,
-      practice assignments, headshots and personal links. Do not infer assignments.
-- [ ] Receive approved Home and Firm copy, confirmed firm facts and permission
-      for the identity and imagery used in the release.
-- [ ] Receive final authored Insights with confirmed contributors, dates,
-      references, document files where applicable and approved images.
-- [ ] Receive item-by-item client/logo/matter publication decisions. Keep pending
-      or withheld material off the public launch site and its sitemap. Keep the
-      existing Selected matters no-index preview and hidden navigation.
-- [ ] Receive SME track descriptions/services and approve any related enquiry
-      wording. Do not invent prices, retainer terms or response promises.
-- [ ] Receive Privacy and Terms text with approved update dates. The Privacy
-      Policy must address the actual enquiry processing and Vercel Analytics.
-- [ ] Approve Contact notices, confirmations and FAQs; confirm intake ownership,
-      recipient inboxes, reply expectations and handling/retention of submissions.
-- [ ] Confirm addresses, map pins, phone numbers and social URLs, including
-      LinkedIn. Do not invent a Lagos phone number.
-- [x] Record the firm's hold on Careers and Awards (24 November); keep both
-      hidden and retain their work. Selected matters controls are unchanged.
-      Verification: [24 November log entry](archive/implementation-log-2026-11.md#2026-11-24--meeting-decisions-deferred-awards-and-remaining-delivery-plan).
-- [ ] **Deferred, not a launch blocker:** if Careers resumes, obtain recruitment
-      copy, application details and confirmation of any current vacancies.
-- [ ] **Deferred, not a launch blocker:** if Awards resumes, receive approved
-      titles, years, awarding bodies, recipients and images with usage rights.
-- [ ] Confirm photo dates, scope and edited delivery, including Kano coverage.
-      Give both photographers the same lighting/colour and crop brief based on
-      the actual website image slots, with room around subjects for responsive crops.
-      Agree whether the firm-story slot uses the office photograph or a suitable
-      firm introduction video; retain the branded cover until settled.
-- [ ] Agree the revised schedule around actual content, photo and approval
-      dates. Do not carry forward an assumed launch date.
-      The [24 November programme](delivery-plan.md) is a three-working-week
-      planning estimate. Reassess it after the Insights slice and confirm
-      working dates around access, content, photography and review availability.
+- [ ] Confirm one authorised contact and obtain consolidated written design
+      approval, including nine practices (originally eight), SME, Terms and
+      the Contact header/preferred-office-field change.
+- [ ] Confirm firm information, figures, story, logo/brand, Home and Firm copy,
+      FAQs, SME descriptions and approved Privacy/Terms text and dates.
+- [ ] Confirm the complete office list (Abuja, Kano and Lagos liaison office
+      in the draft), address, phone, email, hours, map pin and social links.
+- [ ] Provide or confirm up to 30 website profiles: names, positions,
+      biographies, qualifications, office and practice assignments, professional
+      links and named headshots. Confirm directory position groups.
+- [ ] Approve practice descriptions, services, FAQs and Capital Markets
+      placement; confirm up to five authored Insights with dates, references,
+      images and optional downloads.
+- [ ] Approve up to six selected matters and any client names/logos individually,
+      including publication permission. Confirm rights to all supplied imagery
+      and final photography, including Kano.
+- [ ] Confirm final website domain, old-site and DNS access, existing email
+      dependencies, official enquiry inbox, approved notification/receipt
+      wording and handling/retention arrangements. Agree revised delivery dates.
 
 ## 4. Remaining visual and functional work
 
-- [x] **Awards layout built and retained:** Firm section and archive implemented
-      on 19–20 November, then disabled at the firm's request on 24 November.
-      No section/gap, archive access or sitemap entry while held. Re-enabling
-      requires an explicit instruction plus approved records and image rights;
-      receiving awards alone does not lift the hold.
-- [ ] **Careers deferred by the firm:** supplied design retained; no build is
-      required for the current launch. Resume only on instruction, then build
-      the introduction, CMS-managed vacancies and email/external application
-      links. No ATS or CV-upload workflow is agreed.
-- [ ] Add **People office filtering** with confirmed office references; the
-      proposal includes office and position filters. Only offer offices with
-      eligible listed people. Verify combined search/role/practice/office
-      filters, shareable URLs, clear/reset and stale office parameters.
-      Implemented locally and verified with test fixtures (unit tests and a
-      temporary browser harness, then reverted); the live roster shows no
-      Office control. Open: the firm's confirmed office assignments, a check
-      with that roster, and the position filter once a taxonomy is agreed. See
-      the [15 December implementation](implementation-log.md#2026-12-15--local-people-office-and-practice-references).
-- [x] Add the **local optional Insight download** with the file name, format
-      and size when known. Verified keyboard download in Chrome, the absence of
-      the link without a file, and rejection of missing or invalid attachments.
-      Live asset verification stays in the CMS checklist below.
-- [ ] Replace temporary photos and initials with approved assets; check each
-      desktop/mobile crop, focal point, alt text and loading behaviour. Resolve
-      The Firm/Selected matters image reuse deliberately.
-- [ ] **Replace sources first, then generate WebP derivatives.** Preserve
-      originals and source/rights records; follow [media-review.md](media-review.md).
-- [ ] Review the six unused stock photos (`public/images/stock/team-01`–`03`
-      and `testimonial-01`–`03`) during the authorised media cleanup; do not
-      mistake the Avatar package removal for an image cleanup.
-- [x] Complete the separately approved motion/polish pass with reduced-motion
-      behaviour, preserving existing header, hero autoplay and Journey interactions.
-      Built natively with no animation library; reviewed in the "Motion Before
-      and After" artifact and [signed off by the user on 15 November 2026](archive/implementation-log-2026-11.md#2026-11-15--motion-signed-off-speed-and-layout-stress-check).
-- [ ] After consent, deliberately reconnect any approved practice experience
-      carousel and restore eligible links. Its current commented-out presentation
-      will not reappear just because a record becomes approved.
-- [ ] Review all layouts again with real short/long content, missing images and
-      empty/single/multiple records. No orphan headings, gaps or dead controls.
-      Stress-tested on 15 November with lengthened and missing content (see the
-      implementation log); repeat once the firm's real content arrives.
+- [x] People office, position-group and practice filters implemented with test
+      data; optional Insight downloads implemented.
+- [ ] Check filters against the actual roster and confirmed position taxonomy.
+      Replace temporary imagery with approved assets; check crops, alt text,
+      loading and responsive layouts using final content. Use
+      [media-review.md](media-review.md) for asset preparation.
+- [ ] Verify selected matters, client logos and related links follow the firm's
+      consent decisions; restore eligible sections only when approved.
 
 ## 5. Sanity integration and migration
 
-The [Sanity plan](integrations/sanity.md#phases) owns the implementation
-contract. The [23 December review handoff](archive/handoffs/sanity-review-2026-12-23.md)
-and [hosted proof](implementation-log.md#2026-12-23--hosted-sanity-publication-and-model-proof)
-record completed tests and their limits.
-
-- [x] (Phase 0) Approve the plan and review-only exception. Hassan approved
-      review work on 17 December and protected hosting on 23 December.
-      The Studio opens at `/admin`, chosen 22 December; `/studio` redirects.
-- [x] (Phase 1) Approve the Studio design and editing rules. Hassan approved
-      mockup revision `1797518975-6f49` on 17 December. The simplified menu
-      and editing guide are recorded in the [cleanup entry](implementation-log.md#2026-12-23--cms-handover-cleanup).
-- [ ] (Phases 2–3) Confirm named firm editors/approvers, ongoing service plan,
-      dataset and account ownership, recurring costs and trial expiry. The
-      firm-owned private `review` dataset and protected hosting are configured;
-      the read and preview tokens expire on 22 January 2027.
-- [x] (Phase 4, technical) Build the review Studio: approval controls,
-      fixed pages, existing-record pickers, permanent addresses and safe
-      duplicate/withdrawal/restore rules. The administrator walkthrough
-      confirmed publishing, revision approval and address locking, Home
-      reference protection, alt text/credit, crop preview and sample download.
-      See the [first walkthrough](implementation-log.md#2026-12-22--first-review-dataset-walkthrough).
-- [ ] (Phase 4, training) Verify separate restricted Editor/approver accounts.
-      Check saving crop/hotspot adjustments, unpublish and republish, restore
-      of Approved/Withheld/deleted records, other removal actions, simultaneous
-      editing during decisions/publish, and light/dark Studio labels and help.
-      Hassan deferred the independent role and remaining signed-in UI
-      walkthrough to the firm's training session.
-- [x] (Phases 5–7, technical) Verify approved Insights across Home, listing,
-      detail, related/practice articles, share images, download and sitemap;
-      authenticated draft preview with server-only tokens; signed refresh.
-      Actual create, revise and unpublish events delivered HTTP 200.
-      A pending revision stayed private, stale publish was refused with 409,
-      and withdrawing removed the article, listing and sitemap entry.
-      Invalid signatures and wrong project/dataset were refused. The
-      protected presentation remains available with original fixtures.
-- [x] (Phase 8, technical) Build and connect the remaining editor models:
-      People/profile, Practice, Office, Site settings, Home selections,
-      FAQs, Firm/SME, Privacy/Terms, practice examples, matters and clients.
-      Verified all affected routes and sitemap using disposable approved
-      records, then restored Home and removed the test records. Awards and
-      Careers editor work remains held.
-- [ ] (Phases 8–9) Confirm firm field ownership and actual content and consent.
-      Migrate the agreed nine practices (pending acknowledgement), up to
-      30 profiles, five final Insights and six approved matters, plus core
-      firm and office/contact content. These are allowances, with the 27 demo
-      articles excluded from firm content.
-- [ ] (Phase 9) Retire the demo catalogue from service-backed reads. Verify
-      missing/deleted references, empty and larger collections, invalid slugs
-      and provider failures against the connected CMS.
-- [ ] (Phases 5 and 9) Verify final image hotspot/crop/file delivery and
-      pagination/query limits, including archive actions. The private dataset
-      hides documents from unauthenticated queries; direct sample file URLs
-      were publicly accessible. Agree a restricted-asset strategy before
-      uploading sensitive material and verify it matches the intended access.
+- [x] Phases 0–8 review implementation and hosted technical walkthrough:
+      Studio at /admin, approval and revision protection, all connected models,
+      authenticated draft preview and signed publish/refresh webhook.
+      See the [Sanity review handoff](archive/handoffs/sanity-review-2026-12-23.md)
+      and [integration plan](integrations/sanity.md).
+- [ ] Confirm account ownership, named editor/approver, service plan and
+      asset access strategy. Review read and preview tokens expire on
+      22 January 2027. Direct file access requires attention before sensitive
+      material is uploaded.
+- [ ] Confirm existing draft content against the firm's approved sources.
+      After production approval, migrate the core firm and office information,
+      agreed practices, up to 30 profiles, five Insights and six approved
+      matters into Sanity. Entry, review and approval precede publication.
+      Preserve existing addresses and exclude the 27 demo articles.
+- [ ] Verify final references, media, downloads, filtering, preview and
+      publication on the migrated catalogue. Exercise missing/empty records
+      and provider failures. The independent signed-in Editor/approver
+      walkthrough is deferred to training by Hassan.
 
 ## 6. Enquiry delivery and email
 
-Follow [integrations/email.md](integrations/email.md). The form currently sends
-nothing: its workflow runs with simulated services. No genuine email-delivery
-test has passed yet.
+See [email integration](integrations/email.md) and [environment settings](environment.md).
 
-- [ ] Agree recipient routing, firm-owned sending domain, DNS operator,
-      receipt wording and whether any persistent enquiry storage is needed.
-      The firm's Resend account is open; the Domains page has no verified
-      domain yet.
-- [x] Prepare a temporary Resend sending-access key for a domain-free,
-      local test using the account's own email address. Keep the key in the
-      ignored local environment. Created and saved on 23 December, with
-      Sending access permission. No test message sent.
-- [ ] Replace or revoke the temporary key when the firm sender is verified,
-      and keep the enquiry form in simulation until live delivery is approved.
-- [x] Render the firm notification and visitor receipt locally in
-      HTML and plain text from one branded React Email shell. Review both previews
-      with all enquiry reasons, long messages, absent optional fields, narrow
-      widths and images disabled. Keep the sample receipt minimal. Built and
-      checked locally at 320, 390 and 620px (the
-      [20 December entry](implementation-log.md#2026-12-20--enquiry-emails-and-simulated-delivery)),
-      then given an editorial letterhead and rechecked at desktop, 390 and
-      320px, with long text, images off, simulated dark mode and plain text
-      ([21 December](implementation-log.md#2026-12-21--enquiry-email-design-and-submission-ids)),
-      then redesigned to match the site's page headers and footer
-      ([second pass](implementation-log.md#2026-12-21--enquiry-emails-second-design-pass)),
-      then split into two designs: a letter for visitors, a work item for the firm
-      ([third pass](implementation-log.md#2026-12-21--two-email-designs-and-lasting-uncertainty)).
-      Hassan settled the final designs and Codex accepted them on 21 December
-      ([acceptance](implementation-log.md#2026-12-21--combined-cms-and-enquiry-branch-accepted)).
-      Real mail apps and the firm's approval of the wording are covered by the
-      items around this one.
-- [x] Test submission outcomes locally with fake delivery and guard responses for
-      invalid/honeypot/blocked submissions, provider rejection and timeout,
-      duplicate retries and receipt failure after firm notification acceptance.
-      Blocked submissions send nothing. Failed submissions keep the form
-      entries. A visitor retry cannot send a second accepted firm notification.
-      Verified with simulated services only; see the same log entry. Since 21
-      December the key is a per-submission ID: retries and simultaneous
-      attempts share it, a deliberate new submission gets a new one, and an
-      unanswered provider or lost connection is reported as uncertain. It stays
-      uncertain through refused retries until the enquiry is confirmed.
-- [ ] Configure the approved live Resend sender and verify its DNS
-      authentication. Wire production Turnstile and rate limits into the Server
-      Action, and pass the submission keys to Resend as idempotency keys. Verify real guard failures
-      and repeated submissions, including the deployed content policy. Check the
-      approved templates in mobile email clients, dark mode and with images disabled.
-- [ ] Verify the firm gets an actual inbox notification, reply-to reaches the
-      submitter, and the visitor receives the approved receipt. Exercise rejection,
-      timeout and bounce reporting to the responsible operator. Use approved live
-      success copy after the delivery checks, then recheck it in the release.
+- [x] Contact form, simulated delivery, abuse and duplicate handling, branded
+      notification and visitor receipt templates accepted locally. Temporary
+      Resend sending-access key saved locally; no actual email sent.
+- [ ] Confirm firm-owned Resend account, sender domain, DNS operator, official
+      recipient and approved wording. Verify sender authentication and install
+      the live sending-access key. Revoke the temporary key after successful
+      replacement.
+- [ ] Configure Turnstile and Upstash for the approved environment and complete
+      live spam, rate-limit and idempotency wiring.
+- [ ] Verify actual firm notification, visitor receipt, reply-to, failure/timeout
+      and retry behaviour, and bounce handling. Test the templates in real
+      mail clients and confirm the firm's intake owner. Enable live delivery
+      only with approval.
 
 ## 7. Production setup, SEO, recovery and final QA
 
-- [ ] Set up firm-owned hosting/CMS/email/supporting accounts with delegated
-      access, recovery details and an owner/purpose/billing register. Approve
-      costs before committing paid services; use least-privilege access.
-- [ ] Confirm whether to keep the current website domain or use a new one.
-      The new-domain option is unconfirmed; keep the existing fallback unchanged.
-      Verify firm ownership, registrar/DNS access and old-domain email/redirect
-      dependencies before any switch; a new website domain does not move email.
-- [ ] Obtain the old-site handover, including a site/content backup, public URL
-      inventory, current hosting and DNS control, email setup and connected accounts.
-      Record owners and verify existing mail continuity before and after cutover.
-- [ ] Configure production/preview environments, secrets and final-domain URLs;
-      verify DNS/HTTPS and keep review environments no-index.
-- [ ] Agree backup ownership/frequency/retention; preserve original media and
-      approved migration inputs. Test a CMS content/asset restore into an isolated
-      dataset and a deployment rollback. Record both results and recovery steps.
-- [ ] Agree who monitors enquiries, bounces, service limits and availability,
-      with a practical escalation route. Do not imply an ongoing monitoring
-      service is already running.
-- [ ] Prepare the agreed migration sheet and implement redirects for up to
-      **25 existing public URLs**. On the old and final domains as applicable,
-      verify each old URL reaches its approved destination via one permanent
-      redirect, the destination loads, and updated internal links point directly to it.
-- [ ] Audit final titles, descriptions, headings, canonical URLs, sitemap,
-      robots and structured data against approved content. Verify no demos,
-      pending records or draft-only routes leak into the public build or sitemap.
-- [ ] Verify search ownership and crawl/indexing settings for the final domain.
-      After authorised launch, submit the final sitemap and inspect representative
-      public URLs for the expected canonical and indexability.
-- [ ] Check social previews on the final domain, including article/practice
-      cards, brand crops and favicon. Local metadata does not prove external unfurling.
-- [ ] Test the deployed content policy with all final services, then enforce it
-      and repeat the interactions. Current report-only headers do not block loads.
-- [ ] Complete responsive/cross-browser review across 320–1440px, with real
-      content, keyboard/focus checks, form errors and representative screen-reader
-      checks. Review reduced motion, no-JS reading and article/legal printing.
-      The [19 November accessibility correction](archive/implementation-log-2026-11.md#2026-11-19--accessibility-pr-review-correction)
-      preserves contents-link styling alongside the PR's focus improvements;
-      local checks passed, but this does not close the final browser review.
-- [ ] Measure the deployed release after final media and motion. Record mobile
-      LCP, layout stability and interaction responsiveness on representative Home,
-      listing, detail and Contact pages. Fix and remeasure material regressions.
-- [ ] Run formatting, lint, typecheck, tests, unused-code review and production
-      build on the final integrated release. Recheck links, 404/error paths,
-      filtered URLs, browser Back/Forward and invalid/empty/single-item states.
-- [ ] Obtain written approval for the specific release after staged checks and
-      record authorisation for deployment and indexing.
-- [ ] Deploy the approved release; remove review notices/demos, enable indexing
-      only for the approved public site and smoke-test the live site and email.
-      Verify preview/staging remain no-index independently.
+- [ ] Confirm firm-owned domain, hosting, Sanity and email/supporting services,
+      delegated access, approved plans and billing/recovery ownership.
+      Preserve existing email service during any DNS changes.
+- [ ] Obtain old-site backup, public URL inventory and access; prepare up to
+      25 agreed permanent redirects. Verify each destination and updated links.
+- [ ] Configure authorised production dataset, secrets, URLs, HTTPS and service
+      integrations. Agree backup ownership, restore a sample into an isolated
+      dataset and verify deployment rollback.
+- [ ] Complete final release checks with approved content: responsive and
+      cross-browser layouts, accessibility, performance, links, form delivery,
+      security/content policy, metadata, canonical URLs, sitemap, social
+      previews and publication/indexing controls. Follow the
+      [workflow](workflow.md) and [environment guide](environment.md).
+- [ ] Obtain written approval for the specific release and launch date.
+      Deploy, verify live site/email/redirects, enable indexing for the
+      approved public site and confirm review remains protected.
 
 ## 8. Handover and post-launch
 
-- [ ] Review and commit the intended changes, create a traceable release and
-      hand over repository access and project-specific source under the agreement.
-      Review the working tree before selecting release changes; preserve unrelated work.
-- [ ] Supply Figma sources, exported assets, style guide and original/final media,
-      with relevant third-party font/photo/component licence notices.
-- [ ] Transfer/verify the firm's account ownership, editor access and secure
-      access details. Remove temporary permissions that are no longer needed.
-- [ ] Prepare a short recorded CMS tutorial and deliver the written editing
-      guide and **one CMS training session** for
-      designated staff. Cover images, references, approvals, featured Home
-      content and recovery from a mistaken edit. Have an editor walk through an
-      article edit, preview and publication using their own access. Cover
-      vacancies only if Careers is explicitly resumed and included in the release.
-      Include the real restricted Editor/approver walkthrough during training,
-      as Hassan approved on 23 December.
+- [ ] Deliver source and repository access under the agreement, Figma files,
+      exported assets, style guide, media and basic operating documentation.
+- [ ] Confirm firm ownership and delegated access, remove temporary permissions
+      and agree the contact for enquiries, service alerts and recovery.
+- [ ] Record a short CMS tutorial and provide the written editing guide and
+      one staff training session. Include editing, media, preview, approval,
+      publishing and withdrawal, plus the deferred independent Editor/approver
+      and remaining signed-in UI checks.
+- [ ] Record final acceptance and actual launch date. Verify search ownership,
+      submit the sitemap and inspect representative public URLs after launch.
 
-- [ ] Provide the basic operating guide: configuration, deployment, redirects,
-      backup/restore, rollback, form failures, service billing and support contacts.
-- [ ] Record final acceptance, unresolved exclusions and the actual production
-      launch date. Post-launch support follows the services agreement.
+Careers and Awards stay deferred unless the firm resumes them. Additional
+content entry beyond the agreed initial migration or new functionality requires
+separate agreement.
 
 ## Recommended order from here
 
-1. Complete the approved enquiry service integration: sender, recipient,
-   DNS, delivery and abuse checks.
-2. Obtain the firm's final copy, photographs, permissions, website-domain
-   decision and old-site handover.
-3. Configure production and migrate approved records/media. Verify redirects,
-   recovery, accessibility, SEO and the final integrated release.
-4. Obtain written release approval, launch, record the tutorial and train
-   the editors. Careers and Awards stay deferred unless the firm resumes them.
-
-## Verification evidence
-
-- [x] On 14 December, formatting, lint, typecheck, 198 tests and the production
-      build passed. Build output and generated files confirmed the route counts,
-      preview indexing controls and Awards/Selected matters visibility.
-      See the [checkout audit](implementation-log.md#2026-12-14--checkout-audit-and-first-batch-proposal)
-      for evidence and verification limits.
-- [x] On 24 November, for the meeting follow-up and Awards hold: formatting,
-      lint, typecheck, 198 tests, unused-code check, production build and local
-      HTTP checks passed. Awards is absent from The Firm and the sitemap and its
-      archive returns 404; Selected matters preview access is preserved. See the
-      [dated log](archive/implementation-log-2026-11.md#2026-11-24--meeting-decisions-deferred-awards-and-remaining-delivery-plan).
-- [x] On 12 November: formatting, lint, typecheck, 180 tests, unused-code check
-      and production build passed. See the
-      [12 November audit](archive/implementation-log-2026-11.md#2026-11-12--full-site-handover-checklist-and-remaining-scope-audit).
-- [ ] Repeat release checks after CMS, delivery and final media/content changes;
-      complete the deployed/browser checks listed above.
-
-See the implementation log for detail. Local checks do not establish production
-readiness or client approval.
-
-Ongoing content entry, archive migration beyond the allowances, an ATS, CV
-screening/uploads, a client portal and automated LinkedIn publishing are not
-silently added by this checklist. Scope any such request separately.
+1. Collect the firm's consolidated content, approvals, domain and inbox details.
+2. Configure and verify enquiry services once authorised; prepare confirmed
+   content and media for migration in parallel.
+3. Migrate and verify the final release, configure the domain and redirects,
+   then request written launch approval.
+4. Launch, hand over access and documentation, record the tutorial and train
+   the designated staff.
