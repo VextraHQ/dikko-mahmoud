@@ -38,7 +38,8 @@ The remaining model reads are implemented and verified with local checks and
 the connected sample records. The hosted signed webhook now passes create,
 revision and unpublish, and authenticated draft preview and all connected
 content page models are verified with disposable samples. The restricted
-Editor pilot and remaining signed-in Studio UI walkthrough stay open. The
+Editor pilot and remaining signed-in Studio UI walkthrough are scheduled for
+the firm’s training session, as Hassan approved. The
 [full presentation preview](https://dikko-mahmoud-git-review-pr-86dca8-hassan-umar-hassans-projects.vercel.app)
 restores the existing fixture content for client design review while the
 connected CMS preview continues to use the private review dataset. See the

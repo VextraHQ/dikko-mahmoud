@@ -1066,3 +1066,19 @@ hosted appearance still needs a visual check.
   Insights/article, Experience, Contact, SME, Privacy, Terms, sitemap
   and the disconnected Studio setup screen. The existing content markers
   matched, and disposable CMS markers were absent.
+
+## 2026-12-23 — Review closeout and training decision
+
+- The final documented CMS deployment and the full presentation both returned
+  302 to unsigned visitors. The connected sample Article B and the original
+  Firm presentation content opened successfully with authorised access; a
+  signed refresh request returned 200 on the final CMS deployment.
+- Sanity's schema validator returned zero errors and warnings. A secret scan
+  of tracked changes since Claude's accepted checkpoint found no credential
+  values. Verified current Sanity membership: Mustapha is Administrator and
+  Hassan has Editor plus Administrator.
+- Hassan chose to defer the separate real Editor-role walkthrough to the
+  firm's training session. Keep the checklist open for that test and the
+  remaining signed-in Studio UI checks. Technical review workflow, connected
+  reads, preview and webhook are verified; final content, production setup
+  and real email delivery remain separate delivery stages.

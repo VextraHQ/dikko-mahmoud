@@ -330,8 +330,9 @@ with preview fixtures while the firm prepares final content.
       404 and removed the listing and sitemap links. A stale approval/publish
       request was rejected by Sanity with HTTP 409. The hosted branch
       redirects signed-out requests to Vercel authentication. The separate
-      restricted Editor account, remaining signed-in Studio UI verification
-      and approved asset-access strategy are still open. The separate
+      restricted Editor account and remaining signed-in Studio UI verification
+      are deferred to the firm’s training session with Hassan’s approval.
+      The approved asset-access strategy remains open. The separate
       protected presentation at `review/presentation` displays the prior
       fixture content. See the [review handoff](archive/handoffs/sanity-review-2026-12-23.md).
       See the [live connection entry](implementation-log.md#2026-12-23--protected-review-integration)
@@ -469,6 +470,9 @@ test has passed yet.
       content and recovery from a mistaken edit. Have an editor walk through an
       article edit, preview and publication using their own access. Cover
       vacancies only if Careers is explicitly resumed and included in the release.
+      Include the real restricted Editor/approver walkthrough during training,
+      as Hassan approved on 23 December.
+
 - [ ] Provide the basic operating guide: configuration, deployment, redirects,
       backup/restore, rollback, form failures, service billing and support contacts.
 - [ ] Record final acceptance, unresolved exclusions and the actual production

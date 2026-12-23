@@ -77,7 +77,8 @@ and provider integration remain open. No email delivery has been claimed.
 ## Evidence
 
 - Formatting, lint, typecheck, Knip and all 393 tests passed; the connected
-  and disconnected production builds passed.
+  and disconnected production builds passed. Sanity schema validation
+  reported zero errors and warnings.
 - Anonymous hosted review requests redirect to Vercel Authentication.
   Signed-in Studio authentication was exercised with the named administrator.
 - A genuine signed webhook returned 200; a bad signature 401, and wrong
@@ -109,7 +110,8 @@ and provider integration remain open. No email delivery has been claimed.
 ## Remaining work
 
 The technical review integration is functional. The separate restricted
-Editor account and remaining signed-in Studio UI walkthrough stay open.
+Editor account and remaining signed-in Studio UI walkthrough are deferred
+to the firm’s training session with Hassan’s approval.
 Live role checks must demonstrate appropriate editor/approver access; the
 custom Studio publish restriction and fingerprint are application safeguards,
 and API permissions still need the firm's agreed plan and operational roles.
