@@ -93,6 +93,28 @@ const publicRead = { allowPreview: false };
 const previewRead = { allowPreview: true };
 
 describe("Sanity review Insights", () => {
+  it("keeps the published author and category when their drafts are unfinished", () => {
+    const data = projectSanityInsights(
+      {
+        ...snapshot,
+        documents: [
+          ...snapshot.documents,
+          { ...snapshot.documents[0], _id: "drafts.sample-author", name: "" },
+          {
+            ...snapshot.documents[1],
+            _id: "drafts.sample-practice",
+            summary: "",
+          },
+        ],
+      },
+      previewRead,
+    );
+    expect(resolveInsight("sample-article", previewRead, data)).toMatchObject({
+      authors: [{ name: "Sample author" }],
+      category: "Sample practice",
+    });
+  });
+
   it("checks approval before dereferencing media and uses the same approved record everywhere", () => {
     const data = projectSanityInsights(snapshot, publicRead);
     const found = resolveInsight("sample-article", publicRead, data);

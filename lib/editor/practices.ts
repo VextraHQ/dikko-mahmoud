@@ -110,23 +110,29 @@ function projectDetail(
   };
 }
 
+function practiceCard(document: PracticeEditorDocument) {
+  return {
+    title: cleanText(document.title),
+    summary: cleanText(document.summary),
+    category: practiceCategories.find((item) => item === document.category),
+  };
+}
+
 /**
  * Practices that may be shown or linked to: approved (or pending in the
  * preview), with a unique permanent address, a title, a summary and a known
  * category. Every adapter that points at a practice uses this list, so no
  * page links to a practice that has no page.
  */
-function listedPractices(
+export function listedPractices(
   documents: readonly PracticeEditorDocument[],
   options: PreviewOptions,
 ) {
-  return addressedRecords(documents, options)
+  return addressedRecords(documents, options, (draft) =>
+    Object.values(practiceCard(draft)).every(Boolean),
+  )
     .flatMap(({ id, slug, document }) => {
-      const title = cleanText(document.title);
-      const summary = cleanText(document.summary);
-      const category = practiceCategories.find(
-        (item) => item === document.category,
-      );
+      const { title, summary, category } = practiceCard(document);
       return title && summary && category
         ? [{ id, slug, document, title, summary, category }]
         : [];

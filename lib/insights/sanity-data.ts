@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { addressedRecords, selectVersions } from "@/lib/editor/records";
+import { referenceKeys, selectVersions } from "@/lib/editor/records";
 import {
   prepareReviewDocuments,
   readReviewSnapshot,
@@ -12,11 +12,11 @@ import {
   type InsightEditorDocument,
 } from "@/lib/insights/editor-data";
 import {
-  listedPersonIds,
+  listedPeople,
   type PersonEditorDocument,
 } from "@/lib/people/editor-data";
 import {
-  listedPracticeKeys,
+  listedPractices,
   type PracticeEditorDocument,
 } from "@/lib/editor/practices";
 import type { InsightData } from "@/lib/insights/repository";
@@ -47,23 +47,17 @@ export function projectSanityInsights(
   const practiceDocuments = documents.filter(
     (document) => document._type === "practice",
   ) as unknown as PracticeEditorDocument[];
-  const personIds = listedPersonIds(people, options);
-  const practiceIds = listedPracticeKeys(practiceDocuments, options);
+  const practiceRecords = listedPractices(practiceDocuments, options);
+  const practiceIds = referenceKeys(practiceRecords);
   const authors = new Map<string, InsightAuthor>();
-  for (const { id, document } of addressedRecords(people, options)) {
-    if (!personIds.has(id)) continue;
-    authors.set(id, { id, name: document.name ?? "", role: document.role });
+  for (const { id, name, role } of listedPeople(people, options)) {
+    authors.set(id, { id, name, role });
   }
-  const practices: InsightData["practices"] = [];
-  for (const { id, document } of addressedRecords(practiceDocuments, options)) {
-    const slug = practiceIds.get(id);
-    if (slug)
-      practices.push({
-        slug,
-        title: document.title ?? "",
-        summary: document.summary ?? "",
-      });
-  }
+  const practices = practiceRecords.map(({ slug, title, summary }) => ({
+    slug,
+    title,
+    summary,
+  }));
   const articles = documents.filter((document) => document._type === "insight");
   const home = selectVersions(
     documents.filter((document) => document._type === "homePage"),

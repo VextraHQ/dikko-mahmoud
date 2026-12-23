@@ -130,4 +130,28 @@ describe("connected review pages", () => {
         .success,
     ).toBe(false);
   });
+
+  it("keeps existing directory, Home and office links when required draft fields are blank", () => {
+    const unfinished = [
+      { ...person, _id: "drafts.person-sample", name: "" },
+      { ...practice, _id: "drafts.practice-sample", summary: "" },
+      { ...office, _id: "drafts.office-sample", address: "" },
+    ];
+    const content = projectSiteContent(
+      snapshot([...documents, ...unfinished]),
+      {
+        allowPreview: true,
+      },
+    );
+    expect(content.people[0]).toMatchObject({
+      name: "Sample person",
+      practiceIds: ["sample-practice"],
+      officeIds: ["sample-office"],
+    });
+    expect(content.home.personIds).toEqual(["sample-person"]);
+    expect(content.home.practiceIds).toEqual(["sample-practice"]);
+    expect(content.settings?.contact.offices[0]?.address).toBe(
+      "Review sample address.",
+    );
+  });
 });

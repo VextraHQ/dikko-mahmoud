@@ -65,7 +65,9 @@ function listedOffices(
   options: PreviewOptions,
 ) {
   return new Map(
-    addressedRecords(documents, options).flatMap(({ id, slug, document }) => {
+    addressedRecords(documents, options, (draft) =>
+      Boolean(cleanText(draft.title) && cleanText(draft.address)),
+    ).flatMap(({ id, slug, document }) => {
       const city = cleanText(document.title);
       const address = cleanText(document.address);
       if (!city || !address) return [];

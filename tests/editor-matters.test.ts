@@ -82,6 +82,23 @@ const sample: MatterEditorDocument = approved({
 });
 
 describe("today's matters through the editor model", () => {
+  it("keeps the published matter when a draft is missing required card text", () => {
+    expect(
+      pages(
+        [
+          sample,
+          {
+            ...sample,
+            _id: "drafts.matter-sample",
+            publicationStatus: "pending",
+            card: { ...sample.card, headline: "" },
+          },
+        ],
+        preview,
+      ),
+    ).toEqual(pages([sample], preview));
+  });
+
   it("returns the same cards, pages and approvals in the same order", () => {
     const projected = projectMatterEditorData(
       localMatters,

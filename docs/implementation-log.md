@@ -1123,3 +1123,31 @@ Existing draft content will be confirmed with the firm before migration.
 The original protected presentation remains the reference for the draft
 content. No content was imported, no credentials were changed and no
 production services were activated in this documentation pass.
+
+## 2026-12-24 — Final Sanity review and unfinished draft protection
+
+Reviewed the approval and revision safeguards, preview boundary, reference
+resolution, address handling and signed refresh path. A draft that retained
+its address but lost required card text could hide an existing published
+person, practice, office or matter in the editor preview. The public reader
+was already unaffected.
+
+The addressed adapters now retain the published record while that draft is
+unfinished. Insights uses the same selected person and practice versions as
+the site catalogue, preserving author and category links. Added three
+regression tests for connected directory/office/Home references, Insight
+authors and categories, and matter cards.
+
+Formatting, lint, typecheck, Knip, all 397 tests, connected review build and
+fixture-mode build passed. Sanity schema validation returned zero errors and
+warnings. Read-only hosted checks returned six published documents/assets
+and no drafts, while anonymous queries returned no records. Both protected
+Vercel review origins returned HTTP 302 to unauthenticated visitors. No
+review documents or provider credentials were changed during this audit.
+The restricted Editor walkthrough remains deferred to training, and approved
+content migration and production activation remain open.
+
+Hassan authorised setting up Turnstile and Upstash while the firm confirms
+its domain and content. Account provisioning and review testing are the
+next steps; the enquiry form remains simulated and live Resend delivery
+remains gated.

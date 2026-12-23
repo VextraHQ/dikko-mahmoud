@@ -86,24 +86,31 @@ export const localOfficeDocuments: OfficeEditorDocument[] = contact.offices.map(
   }),
 );
 
+function personCard(document: PersonEditorDocument) {
+  return {
+    seniority: seniorityGroups.find((group) => group.id === document.seniority)
+      ?.id,
+    name: cleanText(document.name),
+    role: cleanText(document.role),
+    initials: cleanText(document.initials),
+  };
+}
+
 /**
  * Listed people in list order, with the document each came from. A person
  * needs firm approval (or a pending record in the no-index preview), a name,
- * role, initials, directory group and a unique address. An incomplete draft is
- * skipped, never thrown on.
+ * role, initials, directory group and a unique address. An incomplete draft
+ * leaves any published card in place.
  */
-function listedPeople(
+export function listedPeople(
   documents: readonly PersonEditorDocument[],
   options: PreviewOptions,
 ) {
-  return addressedRecords(documents, options)
+  return addressedRecords(documents, options, (draft) =>
+    Object.values(personCard(draft)).every(Boolean),
+  )
     .flatMap(({ id, slug, document }) => {
-      const seniority = seniorityGroups.find(
-        (group) => group.id === document.seniority,
-      )?.id;
-      const name = cleanText(document.name);
-      const role = cleanText(document.role);
-      const initials = cleanText(document.initials);
+      const { seniority, name, role, initials } = personCard(document);
       return seniority && name && role && initials
         ? [{ id, slug, document, seniority, name, role, initials }]
         : [];

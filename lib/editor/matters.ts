@@ -52,6 +52,29 @@ function projectClaim(claim: TextItem<ClaimText> | null | undefined) {
   );
 }
 
+function matterTexts({ organisation, card, page }: MatterEditorDocument) {
+  return whenComplete({
+    organisation: cleanText(organisation),
+    cardText: whenComplete({
+      category: cleanText(card?.category),
+      headline: cleanText(card?.headline),
+      topic: cleanText(card?.topic),
+      summary: cleanText(card?.summary),
+      qualifier: cleanText(card?.qualifier),
+    }),
+    pageText: whenComplete({
+      category: cleanText(page?.category),
+      summary: cleanText(page?.summary),
+      involvement: cleanText(page?.involvement),
+      instructions: completeItems(page?.instructions, [
+        "title",
+        "description",
+        "role",
+      ]),
+    }),
+  });
+}
+
 /**
  * Home cards, matter pages and the list of linkable matters. A matter is in all
  * three or in none, so a menu or card never leads to a missing page.
@@ -65,33 +88,21 @@ export function projectMatterEditorData(
   const matters: SelectedMatter[] = [];
   const experiences: ExperienceRecord[] = [];
   const manifest: MatterManifestEntry[] = [];
-  const records = addressedRecords(documents, options).sort(
+  const records = addressedRecords(
+    documents,
+    options,
+    (draft) => matterTexts(draft) !== null,
+  ).sort(
     byListOrder(
       ({ document }) => document.order,
       ({ document }) => document.organisation,
     ),
   );
   for (const { slug: id, document } of records) {
-    const { publicationStatus, card, page } = document;
-    const organisation = cleanText(document.organisation);
-    const cardText = whenComplete({
-      category: cleanText(card?.category),
-      headline: cleanText(card?.headline),
-      topic: cleanText(card?.topic),
-      summary: cleanText(card?.summary),
-      qualifier: cleanText(card?.qualifier),
-    });
-    const pageText = whenComplete({
-      category: cleanText(page?.category),
-      summary: cleanText(page?.summary),
-      involvement: cleanText(page?.involvement),
-      instructions: completeItems(page?.instructions, [
-        "title",
-        "description",
-        "role",
-      ]),
-    });
-    if (!publicationStatus || !organisation || !cardText || !pageText) continue;
+    const { publicationStatus, page } = document;
+    const text = matterTexts(document);
+    if (!publicationStatus || !text) continue;
+    const { organisation, cardText, pageText } = text;
     matters.push({ id, publicationStatus, organisation, ...cardText });
     experiences.push({
       matterId: id,
