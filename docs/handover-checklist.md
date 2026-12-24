@@ -87,8 +87,8 @@ detailed decisions and evidence.
 - [x] Unpublishing a matter, client or practice example clears it from the website
       even while Sanity cannot be read; ordinary updates keep the last good copy
       (24 December, tested locally against a fake Sanity server).
-- [ ] Deploy that fix to the review site and repeat a normal publish and
-      unpublish there.
+- [x] That fix is on the review site, where a normal publish and unpublish still
+      work (24 December).
 - [ ] Confirm existing draft content against the firm's approved sources.
       After production approval, migrate the core firm and office information,
       agreed practices, up to 30 profiles, five Insights and six approved

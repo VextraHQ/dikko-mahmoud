@@ -1290,6 +1290,14 @@ old refresh. A production build ran in a separate copy against a fake Sanity ser
   twelve addresses. Client names disappeared and the rest stayed up. Without a second
   event, the remaining clients returned about a minute after Sanity did.
 
-Open: not deployed, and an outage can't be tried on the review site. Identical
-retries for Resend and the environment checks for the Studio and live site remain
+Committed as `1130af3`, pushed and deployed to the protected review site. There, a
+temporary client reached Home and left it again within about seven seconds each way.
+A temporary practice appeared on its page, the listings, the menus and the sitemap
+within eight seconds, and was gone as quickly. Afterwards all 11 sitemap pages answered
+200 with no-index and no temporary content. Both records were
+then permanently deleted with Hassan's approval; Article B's pending revision was
+left alone. Codex approved `1130af3` for protected review.
+
+Open: an outage can't be tried on the review site, so that part is proven only
+locally. Identical retries for Resend and the environment checks for the Studio and live site remain
 on the [checklist](handover-checklist.md).
