@@ -1,8 +1,10 @@
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidateTag } from "next/cache";
 import { parseBody } from "next-sanity/webhook";
 import type { NextRequest } from "next/server";
+import { clientConsentTypes } from "@/lib/editor/records";
 import {
   canReadPublishedContent,
+  clientContentTag,
   cmsEnabled,
   cmsContentTag,
   cmsSettings,
@@ -41,12 +43,13 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: "Not a published record" }, { status: 400 });
 
   // Keep the cached pages while Sanity is unreachable; Sanity sends this again.
-  if (!(await canReadPublishedContent()))
-    return Response.json({ error: "Content unavailable" }, { status: 503 });
-
-  revalidateTag(cmsContentTag, { expire: 0 });
-  // The metadata route has its own rendered cache on Vercel. Invalidate its
-  // path as well so new and withdrawn addresses reach the sitemap promptly.
-  revalidatePath("/sitemap.xml");
-  return Response.json({ refreshed: true });
+  // A client's record is the exception: it may be a withdrawal.
+  const isReadable = await canReadPublishedContent();
+  if (isReadable || clientConsentTypes.includes(parsed.body._type ?? ""))
+    revalidateTag(clientContentTag, { expire: 0 });
+  // "max" keeps the old copy until its replacement has loaded.
+  if (isReadable) revalidateTag(cmsContentTag, "max");
+  return isReadable
+    ? Response.json({ refreshed: true })
+    : Response.json({ error: "Content unavailable" }, { status: 503 });
 }

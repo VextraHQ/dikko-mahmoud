@@ -22,6 +22,10 @@ vi.mock("next/headers", () => ({
   headers: async () => new Headers({ "x-forwarded-for": "192.0.2.1" }),
 }));
 
+vi.mock("next/cache", () => ({
+  unstable_cache: (read: () => Promise<unknown>) => read,
+}));
+
 const firmEmail = "firm@example.com";
 
 const submission = "00000000-0000-4000-8000-000000000001";

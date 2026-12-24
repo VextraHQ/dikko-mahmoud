@@ -84,11 +84,11 @@ detailed decisions and evidence.
       asset access strategy. Review read and preview tokens expire on
       22 January 2027. Direct file access requires attention before sensitive
       material is uploaded.
-- [ ] **High, before any real client content:** unpublishing a matter, client or
-      practice example must clear it from the website even while Sanity cannot be
-      read. Today the refresh answers 503 and the cached copy stays up. Ordinary
-      updates should still keep the last good copy
-      (`app/api/sanity/revalidate/route.ts`).
+- [x] Unpublishing a matter, client or practice example clears it from the website
+      even while Sanity cannot be read; ordinary updates keep the last good copy
+      (24 December, tested locally against a fake Sanity server).
+- [ ] Deploy that fix to the review site and repeat a normal publish and
+      unpublish there.
 - [ ] Confirm existing draft content against the firm's approved sources.
       After production approval, migrate the core firm and office information,
       agreed practices, up to 30 profiles, five Insights and six approved

@@ -1254,3 +1254,42 @@ tested only in the automated tests.
 
 Open: identical retries when Resend is connected, withdrawals during an outage, and environment checks for the Studio and the
 live site. All are on the [checklist](handover-checklist.md).
+
+## 2026-12-24 — Withdrawals during a Sanity outage
+
+Fixed Codex's high-priority finding. If the firm unpublished a client's record
+while Sanity could not be read, the saved copy stayed on the website.
+
+- Matters, practice page examples and clients now have their own saved copy,
+  separate from the rest of the site. A change to any of them clears that copy even
+  when Sanity can't be read, so all three stay hidden until it answers.
+- Everything else keeps its last good copy, also when that copy is older than its
+  60-second refresh. The refresh still answers 503, so Sanity sends the event again.
+- Codex then found that every page answered 500 if Sanity failed between the
+  refresh's check and the next visit. The refresh now marks the ordinary copy stale
+  instead of deleting it. It also no longer refreshes the sitemap by path, which made
+  the sitemap ignore its saved copy; the sitemap is built on each request anyway.
+
+Files: `lib/editor/sanity-review.ts`, `app/api/sanity/revalidate/route.ts`,
+`tests/cms-outage.test.ts` (runs Next's real cache) and the existing tests. The rule is in
+[the environment guide](environment.md#review-refresh-webhook).
+
+Checks: format, lint, typecheck, Knip and 389 tests passed. The new test fails on the
+old refresh. A production build ran in a separate copy against a fake Sanity server:
+
+- An ordinary change during an outage left every page as it was, including after the
+  copies passed 60 seconds.
+- A withdrawal during an outage removed all client names from the next request. The
+  matter pages and their listing answered 404; the other pages and the sitemap
+  stayed up. The first run found the sitemap failing, which was then fixed.
+- When Sanity came back, the other clients returned and the withdrawn one did not.
+- With Sanity hanging instead of refusing, the same happened, but the first visits
+  after the withdrawal took about eight seconds. Insights and Practice areas took
+  that long, and the sitemap about sixteen, until Sanity answered.
+- With Sanity failing right after the refresh's check, no page answered 500 across
+  twelve addresses. Client names disappeared and the rest stayed up. Without a second
+  event, the remaining clients returned about a minute after Sanity did.
+
+Open: not deployed, and an outage can't be tried on the review site. Identical
+retries for Resend and the environment checks for the Studio and live site remain
+on the [checklist](handover-checklist.md).

@@ -201,7 +201,8 @@ the exact revision that is approved.
   changes. The review webhook setup is documented in [environment.md](../environment.md#review-refresh-webhook).
 - **Proof:** a request with a bad signature, or for the wrong environment, is
   rejected and changes nothing. If Sanity can't be read, the refresh answers 503
-  and the cached pages stay; Sanity sends the event again. A new article and a changed image reach the
+  and the cached pages stay; Sanity sends the event again. A changed matter,
+  example or client hides all three until Sanity can be read. A new article and a changed image reach the
   site without a redeploy; a withdrawn article and its file disappear.
   [Signed webhooks](https://www.sanity.io/docs/nextjs/validating-sanity-webhooks-nextjs)
 

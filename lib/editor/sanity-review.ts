@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { draftMode } from "next/headers";
 import { siteConfig } from "@/content/site";
 import {
@@ -58,12 +59,28 @@ export async function reviewPreview() {
   return cmsEnabled() && (await draftMode()).isEnabled;
 }
 
+const siteTypes = [
+  "insight",
+  "person",
+  "practice",
+  "office",
+  "homePage",
+  "siteSettings",
+  "firmPage",
+  "smePage",
+  "faq",
+  "legalDocument",
+];
+
 const query = `{
-  "documents": *[_type in ["insight", "person", "practice", "office", "homePage", "siteSettings", "firmPage", "smePage", "faq", "legalDocument", "matter", "client", "practiceExample"]],
+  "documents": *[_type in $types],
   "assets": *[_type in ["sanity.imageAsset", "sanity.fileAsset"]]{_id,url,originalFilename,mimeType,size,metadata{dimensions}}
 }`;
 
 export const cmsContentTag = "sanity-content";
+
+/** Matters, examples and clients, which a client can ask to have removed. */
+export const clientContentTag = "sanity-clients";
 
 /**
  * Publishing in Sanity is the approval, so a draft previews as it will publish.
@@ -113,7 +130,7 @@ const readTimeoutMs = 8_000;
 async function fetchSnapshot(
   token: string | undefined,
   perspective: "published" | "raw",
-  caching: RequestInit,
+  types: string[],
 ): Promise<ReviewSnapshot> {
   const { project, dataset } = cmsSettings();
   if (!token) throw new Error("The website's Sanity token is missing.");
@@ -121,11 +138,12 @@ async function fetchSnapshot(
     `https://${project}.api.sanity.io/v2025-02-19/data/query/${dataset}`,
   );
   url.searchParams.set("query", query);
+  url.searchParams.set("$types", JSON.stringify(types));
   url.searchParams.set("perspective", perspective);
   const response = await fetch(url, {
     headers: { Authorization: `Bearer ${token}` },
     signal: AbortSignal.timeout(readTimeoutMs),
-    ...caching,
+    cache: "no-store",
   });
   if (!response.ok) throw new Error(`Sanity read failed (${response.status}).`);
   const { result } = (await response.json()) as { result: ReviewSnapshot };
@@ -134,22 +152,51 @@ async function fetchSnapshot(
   return result;
 }
 
+const fetchPublished = (types: string[]) =>
+  fetchSnapshot(process.env.SANITY_API_READ_TOKEN, "published", types);
+
+/** Keeps the last good copy when Sanity can't be read, until `tag` is cleared. */
+function readCached(types: string[], tag: string) {
+  const { project, dataset } = cmsSettings();
+  return unstable_cache(() => fetchPublished(types), [project, dataset, tag], {
+    revalidate: 60,
+    tags: [tag],
+  })();
+}
+
+/** With no copy to trust, the site shows no clients rather than an old one. */
+async function readClients(): Promise<ReviewSnapshot> {
+  try {
+    return await readCached(clientConsentTypes, clientContentTag);
+  } catch {
+    console.error("Matters and clients are hidden until Sanity can be read");
+    return { documents: [], assets: [] };
+  }
+}
+
+async function readPublished(): Promise<ReviewSnapshot> {
+  const [site, clients] = await Promise.all([
+    readCached(siteTypes, cmsContentTag),
+    readClients(),
+  ]);
+  return {
+    documents: [...site.documents, ...clients.documents],
+    assets: [...site.assets, ...clients.assets],
+  };
+}
+
+const allTypes = [...siteTypes, ...clientConsentTypes];
+
 export const readReviewSnapshot = cache((preview = false) =>
   preview
-    ? fetchSnapshot(process.env.SANITY_API_PREVIEW_TOKEN, "raw", {
-        cache: "no-store",
-      })
-    : fetchSnapshot(process.env.SANITY_API_READ_TOKEN, "published", {
-        next: { revalidate: 60, tags: [cmsContentTag] },
-      }),
+    ? fetchSnapshot(process.env.SANITY_API_PREVIEW_TOKEN, "raw", allTypes)
+    : readPublished(),
 );
 
 /** Whether Sanity answers right now, without using the cached copy. */
 export async function canReadPublishedContent() {
   try {
-    await fetchSnapshot(process.env.SANITY_API_READ_TOKEN, "published", {
-      cache: "no-store",
-    });
+    await fetchPublished(allTypes);
     return true;
   } catch {
     return false;

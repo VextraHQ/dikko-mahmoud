@@ -100,15 +100,25 @@ and [Sanity webhook projections](https://www.sanity.io/docs/developer-guides/pro
 
 Before it clears the cached pages, the refresh checks that Sanity can be read. If
 it can't, it answers 503, the site keeps its last good pages and Sanity sends the
-event again. That also holds back a withdrawal, which the checklist requires
-fixing before real client content. A read gives up after eight seconds.
+event again. A read gives up after eight seconds. If it can, the old copy is
+marked stale rather than deleted, so it still serves if Sanity fails before the
+new one has loaded. The first visit to a listing or the sitemap after a change may
+show the old version; the next one is current.
+
+Matters, practice page examples and clients are the exception, because the change
+may be a client withdrawing. They have their own saved copy, which the refresh
+clears even when Sanity can't be read. All of them stay hidden until Sanity
+answers; the rest of the site keeps its last good copy. This needs Sanity to
+deliver the event. If it can't, the site can't know about the withdrawal. If Sanity
+fails just after answering the refresh, the hidden sections return within about a
+minute of it coming back.
 
 ### Production settings (prepared and switched off)
 
 Nothing uses these until launch is approved. The website accepts a `production`
 dataset only when all of these are set in the hosting provider's **Production**
-environment. The Studio does not check the environment yet; that and one other
-fix are on the [checklist](handover-checklist.md):
+environment. The Studio does not check the environment yet; that fix is on
+the [checklist](handover-checklist.md):
 
 | Setting                                                                         | Value                                            |
 | ------------------------------------------------------------------------------- | ------------------------------------------------ |

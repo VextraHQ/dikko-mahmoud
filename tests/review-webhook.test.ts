@@ -1,15 +1,21 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { NextRequest } from "next/server";
 import { POST } from "@/app/api/sanity/revalidate/route";
-import { cmsEnabled, cmsSettings } from "@/lib/editor/sanity-review";
+import {
+  cmsEnabled,
+  cmsSettings,
+  readReviewSnapshot,
+} from "@/lib/editor/sanity-review";
 
-const { revalidateTag, revalidatePath, parseBody } = vi.hoisted(() => ({
+const { revalidateTag, parseBody } = vi.hoisted(() => ({
   revalidateTag: vi.fn(),
-  revalidatePath: vi.fn(),
   parseBody: vi.fn(),
 }));
 
-vi.mock("next/cache", () => ({ revalidateTag, revalidatePath }));
+vi.mock("next/cache", () => ({
+  revalidateTag,
+  unstable_cache: (read: () => Promise<unknown>) => read,
+}));
 vi.mock("next-sanity/webhook", () => ({ parseBody }));
 
 const fetchContent = vi.fn();
@@ -47,14 +53,14 @@ afterEach(() => {
 });
 
 describe("review webhook cache refresh", () => {
-  it("refreshes the shared content cache and rendered sitemap for a valid event", async () => {
+  it("clears client content and replaces the rest for a valid event", async () => {
     settings();
     parseBody.mockResolvedValue({ isValidSignature: true, body: event });
     expect((await POST(request)).status).toBe(200);
-    expect(revalidateTag).toHaveBeenCalledWith("sanity-content", {
-      expire: 0,
-    });
-    expect(revalidatePath).toHaveBeenCalledWith("/sitemap.xml");
+    expect(revalidateTag.mock.calls).toEqual([
+      ["sanity-clients", { expire: 0 }],
+      ["sanity-content", "max"],
+    ]);
   });
 
   it.each([
@@ -66,8 +72,23 @@ describe("review webhook cache refresh", () => {
     parseBody.mockResolvedValue({ isValidSignature: true, body: event });
     expect((await POST(request)).status).toBe(503);
     expect(revalidateTag).not.toHaveBeenCalled();
-    expect(revalidatePath).not.toHaveBeenCalled();
   });
+
+  it.each(["matter", "practiceExample", "client"])(
+    "clears only client content when a %s changes while Sanity is down",
+    async (_type) => {
+      settings();
+      fetchContent.mockRejectedValue(new Error("offline"));
+      parseBody.mockResolvedValue({
+        isValidSignature: true,
+        body: { ...event, _type },
+      });
+      expect((await POST(request)).status).toBe(503);
+      expect(revalidateTag.mock.calls).toEqual([
+        ["sanity-clients", { expire: 0 }],
+      ]);
+    },
+  );
 
   it.each([
     { signature: false, body: event, status: 401 },
@@ -90,9 +111,43 @@ describe("review webhook cache refresh", () => {
       parseBody.mockResolvedValue({ isValidSignature: signature, body });
       expect((await POST(request)).status).toBe(status);
       expect(revalidateTag).not.toHaveBeenCalled();
-      expect(revalidatePath).not.toHaveBeenCalled();
     },
   );
+});
+
+describe("reading published content without a cached copy", () => {
+  const isClientRead = (url: URL) =>
+    url.searchParams.get("$types")!.includes("client");
+
+  function answerUnless(fails: (url: URL) => boolean) {
+    settings();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    fetchContent.mockImplementation(async (url: URL) => {
+      if (fails(url)) throw new Error("offline");
+      const _type = isClientRead(url) ? "client" : "person";
+      return Response.json({
+        result: { documents: [{ _id: _type, _type }], assets: [] },
+      });
+    });
+  }
+
+  const types = async () =>
+    (await readReviewSnapshot()).documents.map((document) => document._type);
+
+  it("joins the site's records and the clients'", async () => {
+    answerUnless(() => false);
+    await expect(types()).resolves.toEqual(["person", "client"]);
+  });
+
+  it("leaves clients out when they can't be read", async () => {
+    answerUnless(isClientRead);
+    await expect(types()).resolves.toEqual(["person"]);
+  });
+
+  it("fails when the site's own records can't be read", async () => {
+    answerUnless((url) => !isClientRead(url));
+    await expect(types()).rejects.toThrow("offline");
+  });
 });
 
 describe("which Sanity dataset the website reads", () => {
