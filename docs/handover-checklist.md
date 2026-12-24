@@ -73,7 +73,9 @@ detailed decisions and evidence.
       menu and editing guide, and production settings prepared but switched off.
 - [x] Signed-in Studio check passed locally: create, edit, preview, publish,
       unpublish and delete with temporary samples (24 December).
-- [ ] Deploy the simpler publishing to the review site and check it there.
+- [x] Simpler publishing deployed to the review site (`8b561ab`) and checked
+      there: client agreement, publish, preview, leaving preview and unpublish
+      (24 December).
 - [ ] Find the Sanity trial's end date and choose the ongoing plan before it.
       When a trial ends or a project moves to the Free plan, Sanity makes private
       datasets public, and upgrading later does not make them private again.

@@ -1204,12 +1204,28 @@ practice and draft article, then used temporary records:
   **Published** at the top of a record), and the empty screen that follows it.
 
 Open: the published sample article keeps its old fields, which the website
-ignores, until its draft is published. Nothing is deployed, so the refresh webhook
-and preview still need a check on the review site with the new code. The check used
-Hassan's own account, so an Editor account is still untested.
+ignores, until its draft is published. The check used Hassan's own account, so an
+Editor account is still untested.
 
 Codex reviewed the change on 24 December and approved it for the protected review
 site. It reran the checks and found three issues that belong to launch preparation,
 now on the [checklist](handover-checklist.md): withdrawals during a Sanity outage,
 enquiries about a practice that exists only in Sanity, and environment checks for
 the Studio and the live site.
+
+Committed as `8b561ab`, pushed and deployed to the protected review site, then
+checked there in the signed-in Studio with a temporary client and practice:
+
+- An unticked client could not be published. Ticked, it reached Home about eight
+  seconds after publishing, and left Home within four seconds of unpublishing.
+- An unpublished edit showed in the preview while Home kept the published name.
+  "Leave preview" removed the banner.
+- The practice page, its listing link and its sitemap entry appeared together
+  within about six seconds of publishing, and were gone within about six seconds
+  of unpublishing.
+- Afterwards all 11 sitemap pages answered 200 with no-index and no temporary
+  content. Signed-out visitors were sent to Vercel sign-in, and unsigned refresh
+  and preview requests were refused with 401.
+
+A Sanity outage was not tried on the hosted site. Both temporary records are
+unpublished drafts, waiting for Hassan's approval to delete them.
