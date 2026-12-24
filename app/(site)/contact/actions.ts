@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { EnquiryNotification } from "@/components/email/enquiry-notification";
 import { EnquiryReceipt } from "@/components/email/enquiry-receipt";
 import { contact } from "@/content/contact";
+import { outagePracticeOptions } from "@/lib/email/enquiry-details";
 import { visitorAddress } from "@/lib/email/guard";
 import { renderEmail } from "@/lib/email/render";
 import { sendEnquiry, type EnquiryTemplates } from "@/lib/email/send-enquiry";
@@ -28,12 +29,22 @@ const templatesFor = (firmContact: typeof contact): EnquiryTemplates => ({
 });
 
 /** An enquiry still goes through on the site's own details if Sanity is down. */
-async function publishedContent() {
+async function enquiryDetails(input: unknown) {
   try {
-    return await readSiteContent(true);
+    const published = await readSiteContent(true);
+    return {
+      firmContact: published?.settings?.contact ?? contact,
+      practiceOptions: published?.practices.map((practice) => ({
+        value: practice.slug,
+        label: practice.title,
+      })),
+    };
   } catch {
     console.error("Enquiry used the site's own contact details");
-    return null;
+    return {
+      firmContact: contact,
+      practiceOptions: outagePracticeOptions(input),
+    };
   }
 }
 
@@ -46,17 +57,13 @@ export async function submitEnquiry(
   input: unknown,
   submissionId: unknown,
 ): Promise<EnquiryResult> {
-  const published = await publishedContent();
-  const firmContact = published?.settings?.contact ?? contact;
+  const { firmContact, practiceOptions } = await enquiryDetails(input);
   const outcome = await sendEnquiry({
     input,
     submissionId,
     address: visitorAddress(await headers()),
     firmEmail: firmContact.email,
-    practiceOptions: published?.practices.map((practice) => ({
-      value: practice.slug,
-      label: practice.title,
-    })),
+    practiceOptions,
     services,
     templates: templatesFor(firmContact),
   });

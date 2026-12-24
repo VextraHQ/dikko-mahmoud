@@ -1,4 +1,5 @@
 import type { Rule } from "sanity";
+import { maxAddressLength } from "@/lib/editor/records";
 import {
   clientConsent,
   clientPreview,
@@ -75,7 +76,7 @@ const matter = {
       group: "matter",
       description:
         "The end of the page’s address, after /experience/. It can't change once published; a new address needs an agreed redirect.",
-      options: { source: "organisation", maxLength: 96 },
+      options: { source: "organisation", maxLength: maxAddressLength },
       validation: permanentKey(keepPublishedAddress),
     },
     {

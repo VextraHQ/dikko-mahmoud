@@ -536,8 +536,10 @@ describe("editor drafts and permanent keys", () => {
     expect(await validate("test-person-renamed", "test-person")).toBe(
       "Keep the published address. Agree a redirect before changing it.",
     );
-    expect(await validate(undefined, null)).toBe(
-      "Use lowercase words separated by hyphens.",
-    );
+    const formatMessage =
+      "Use lowercase words separated by hyphens, up to 96 characters.";
+    expect(await validate(undefined, null)).toBe(formatMessage);
+    expect(await validate("a".repeat(96), null)).toBe(true);
+    expect(await validate("a".repeat(97), null)).toBe(formatMessage);
   });
 });

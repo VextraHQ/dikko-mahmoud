@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { submitEnquiry } from "@/app/(site)/contact/actions";
+import { contact } from "@/content/contact";
 import { visitorAddress } from "@/lib/email/guard";
 import {
   DeliveryRejected,
@@ -374,6 +375,71 @@ describe("the Contact action", () => {
       "Enquiry used the site's own contact details",
     );
     vi.unstubAllEnvs();
+  });
+
+  describe("about a practice that exists only in Sanity", () => {
+    const enquiry = { ...fullEnquiry, practice: "sample-tax-disputes" };
+    const sent: OutgoingEmail[] = [];
+
+    async function submitWith(response: () => Promise<Response>) {
+      vi.stubEnv("SANITY_CONTENT_MODE", "review");
+      vi.stubEnv("NEXT_PUBLIC_SANITY_PROJECT_ID", "sample");
+      vi.stubEnv("NEXT_PUBLIC_SANITY_DATASET", "review");
+      vi.stubEnv("SANITY_API_READ_TOKEN", "sample");
+      vi.stubGlobal("fetch", vi.fn(response));
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      vi.resetModules();
+      vi.doMock("@/lib/email/simulated-services", () => ({
+        simulatedServices: () =>
+          simulatedServices({ onAccept: (email) => sent.push(email) }),
+      }));
+      const { submitEnquiry: submit } =
+        await import("@/app/(site)/contact/actions");
+      return (input: unknown) => submit(input, crypto.randomUUID());
+    }
+
+    afterEach(() => {
+      sent.length = 0;
+      vi.doUnmock("@/lib/email/simulated-services");
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+    });
+
+    it("reaches the fallback inbox while Sanity is down", async () => {
+      const submit = await submitWith(() =>
+        Promise.reject(new Error("offline")),
+      );
+      await expect(submit(enquiry)).resolves.toMatchObject({
+        status: "received",
+      });
+      expect(sent[0]).toMatchObject({
+        to: contact.email,
+        replyTo: enquiry.email,
+        subject: "A legal matter · Sample tax disputes · Test Sender",
+      });
+      expect(sent[0].text).toContain("Sample tax disputes");
+    });
+
+    it("is still refused when the choice is not an address", async () => {
+      const submit = await submitWith(() =>
+        Promise.reject(new Error("offline")),
+      );
+      for (const practice of ["Visit example.com", "a".repeat(97), 7, null]) {
+        await expect(submit({ ...enquiry, practice })).resolves.toEqual({
+          status: "invalid",
+        });
+      }
+      await expect(submit(null)).resolves.toEqual({ status: "invalid" });
+      expect(sent).toEqual([]);
+    });
+
+    it("is refused when Sanity answers and does not list it", async () => {
+      const submit = await submitWith(async () =>
+        Response.json({ result: { documents: [], assets: [] } }),
+      );
+      await expect(submit(enquiry)).resolves.toEqual({ status: "invalid" });
+      expect(sent).toEqual([]);
+    });
   });
 
   it("keeps an unconfirmed enquiry uncertain through a rate-limited retry", async () => {

@@ -133,6 +133,15 @@ This follows iProduce's split, with templates in `components/` because `lib/`
 holds only `.ts`. iProduce's `@react-email/components` package is no longer
 supported, so the components come from `react-email` 6.
 
+## When Sanity is down
+
+The enquiry still goes through. It uses the contact details in
+`content/contact.ts`, so that inbox must be one the firm has confirmed. The
+visitor's area of law may exist only in Sanity, so the server keeps it and names
+it from its address: `tax-disputes` arrives as "Tax disputes". Anything that
+isn't a valid address is refused. While Sanity answers, only a published practice
+is accepted.
+
 ## Reviewing locally
 
 `pnpm email:dev` opens both emails at `http://localhost:3030`, with phone,
@@ -162,7 +171,11 @@ Replace `simulatedServices()` with real services of the same shape
   answers that it will not send the email; let every other error through.
   Check what a second request returns while the first is running. That answer
   must count as "uncertain", never as a refusal, or the form would say nothing
-  was sent when it was.
+  was sent when it was. Resend also rejects a key reused with a changed
+  email, and a practice's name or the firm's inbox can change in Sanity between
+  a first try and its retry. Keep the first try's recipient, subject and text for
+  its retries, as `firstReceivedAt` already does for the time, and test that the
+  firm receives the enquiry once.
 - **Turnstile:** the form needs its widget, and the token joins the spam check.
   A token works once, so a retry needs a new one.
 - **Upstash:** holds the rate limit and the first arrival time, shared by every

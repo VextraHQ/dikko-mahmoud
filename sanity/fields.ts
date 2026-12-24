@@ -1,5 +1,9 @@
 import type { Rule, SlugValue } from "sanity";
-import { isEditorSlug, isPermanentKey } from "@/lib/editor/records";
+import {
+  isEditorSlug,
+  isPermanentKey,
+  maxAddressLength,
+} from "@/lib/editor/records";
 
 export const required = (rule: Rule) => rule.required();
 
@@ -13,7 +17,7 @@ export const permanentKey = (changedMessage: string) => (rule: Rule) =>
   rule.required().custom<SlugValue>(async (slug, context) => {
     const current = slug?.current;
     if (!isEditorSlug(current))
-      return "Use lowercase words separated by hyphens.";
+      return `Use lowercase words separated by hyphens, up to ${maxAddressLength} characters.`;
     const id = context.document?._id?.replace(/^drafts\./, "");
     if (!id) return true;
     const published = await context

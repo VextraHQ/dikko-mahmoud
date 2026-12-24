@@ -1227,5 +1227,30 @@ checked there in the signed-in Studio with a temporary client and practice:
   content. Signed-out visitors were sent to Vercel sign-in, and unsigned refresh
   and preview requests were refused with 401.
 
-A Sanity outage was not tried on the hosted site. Both temporary records are
-unpublished drafts, waiting for Hassan's approval to delete them.
+A Sanity outage was not tried on the hosted site. Both temporary records were
+deleted afterwards with Hassan's approval.
+
+## 2026-12-24 — Enquiries during a Sanity outage
+
+Fixed the enquiry problem Codex found. If a visitor chose a practice that
+exists only in Sanity and Sanity went down before they sent the form, the enquiry
+was rejected. It is now accepted, addressed to the site's own inbox, and the area
+of law is named from its address. Delivery is still simulated.
+
+Codex's review found that a page address longer than 96 characters worked normally
+but failed in an outage, because Sanity limits only the addresses it generates.
+The limit now lives in `isEditorSlug` (`lib/editor/records.ts`), so the Studio, the
+website and the outage fallback agree. Existing addresses were checked first: the
+longest is 43 characters.
+
+Files: `app/(site)/contact/actions.ts`, `lib/email/enquiry-details.ts`,
+`lib/editor/records.ts`, `sanity/fields.ts` and the four forms with an address. The rule is in
+[the email plan](integrations/email.md#when-sanity-is-down).
+
+Checks: format, lint, typecheck, Knip and 381 tests passed. The new outage test
+fails on the old code. In the browser, a sample enquiry about a Sanity-only
+practice was received on localhost while Sanity was up; the outage itself was
+tested only in the automated tests.
+
+Open: identical retries when Resend is connected, withdrawals during an outage, and environment checks for the Studio and the
+live site. All are on the [checklist](handover-checklist.md).

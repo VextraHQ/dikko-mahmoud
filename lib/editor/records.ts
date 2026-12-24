@@ -41,9 +41,14 @@ export type EditorImage = {
   hotspot?: { x: number; y: number };
 };
 
+export const maxAddressLength = 96;
+
 /** Lowercase words separated by hyphens, as used in addresses and `?office=`. */
 export function isEditorSlug(value: string | undefined): value is string {
-  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value ?? "");
+  return (
+    /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value ?? "") &&
+    (value ?? "").length <= maxAddressLength
+  );
 }
 
 /** A draft may set an address or key, but never change the published one. */

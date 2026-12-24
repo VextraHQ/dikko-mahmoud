@@ -4,6 +4,7 @@ import {
   isValidProfileLink,
   profileLinkPlatforms,
 } from "@/lib/people/profile-links";
+import { maxAddressLength } from "@/lib/editor/records";
 import {
   existingRecord,
   imageField,
@@ -88,7 +89,7 @@ export const personDocument = {
       group: "card",
       description:
         "Generate from the name before publishing. It can't change once published; a new address needs an agreed redirect.",
-      options: { source: "name", maxLength: 96 },
+      options: { source: "name", maxLength: maxAddressLength },
       validation: permanentKey(keepPublishedAddress),
     },
     {

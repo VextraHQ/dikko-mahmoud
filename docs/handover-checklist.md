@@ -76,7 +76,8 @@ detailed decisions and evidence.
 - [x] Simpler publishing deployed to the review site (`8b561ab`) and checked
       there: client agreement, publish, preview, leaving preview and unpublish
       (24 December).
-- [ ] Find the Sanity trial's end date and choose the ongoing plan before it.
+- [ ] **Before any real client content:** find the Sanity trial's end date, choose
+      the ongoing plan before it and confirm the dataset stays private.
       When a trial ends or a project moves to the Free plan, Sanity makes private
       datasets public, and upgrading later does not make them private again.
 - [ ] Confirm account ownership, named Administrator and Editor and
@@ -113,11 +114,14 @@ See [email integration](integrations/email.md) and [environment settings](enviro
       replacement.
 - [ ] Configure Turnstile and Upstash for the approved environment and complete
       live spam, rate-limit and idempotency wiring.
-- [ ] **Medium, before live enquiries:** accept an enquiry about a practice added
-      in Sanity when Sanity goes down before the visitor submits. Today the form
-      rejects it. Send it to the firm's confirmed fallback inbox and add a test
-      with a practice that exists only in Sanity
-      (`app/(site)/contact/actions.ts`).
+- [x] Enquiries about a practice added in Sanity are accepted when Sanity goes
+      down before the visitor submits, and addressed to the site's own inbox
+      (24 December, delivery still simulated). The inbox in `content/contact.ts`
+      still needs the firm's confirmation, below.
+- [ ] **When connecting Resend:** keep a retry identical to the first try: the
+      same recipient, subject and text. A practice name or inbox can change in
+      Sanity between the two, and Resend rejects a changed email under the same
+      key. Test that the firm receives the enquiry once.
 - [ ] Verify actual firm notification, visitor receipt, reply-to, failure/timeout
       and retry behaviour, and bounce handling. Test the templates in real
       mail clients and confirm the firm's intake owner. Enable live delivery

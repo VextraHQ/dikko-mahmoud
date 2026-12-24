@@ -1,6 +1,10 @@
 import { reasonCopy } from "@/content/contact-page";
 import { notificationEmail as copy } from "@/content/enquiry-emails";
-import { practiceTitle } from "@/content/practice-index";
+import {
+  practiceEnquiryOptions,
+  practiceTitle,
+} from "@/content/practice-index";
+import { isEditorSlug } from "@/lib/editor/records";
 import type { Enquiry } from "@/lib/enquiry";
 
 type EnquiryDetail = { label: string; value: string; href?: string };
@@ -8,6 +12,30 @@ type EnquiryDetail = { label: string; value: string; href?: string };
 /** Subject lines are a single line, so line breaks and repeated spaces go. */
 function oneLine(text: string) {
   return text.replace(/\s+/g, " ").trim();
+}
+
+/** For example `tax-disputes` becomes "Tax disputes". */
+function nameFromAddress(slug: string) {
+  const words = slug.replaceAll("-", " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/**
+ * The practices to accept while Sanity is down: the site's own list, plus the
+ * one the visitor chose, which may exist only in Sanity.
+ */
+export function outagePracticeOptions(input: unknown) {
+  const practice = (input as { practice?: unknown } | null)?.practice;
+  if (
+    typeof practice !== "string" ||
+    !isEditorSlug(practice) ||
+    practiceTitle(practice)
+  )
+    return practiceEnquiryOptions;
+  return [
+    ...practiceEnquiryOptions,
+    { value: practice, label: nameFromAddress(practice) },
+  ];
 }
 
 /** Reason, then the area of law or topic, then the name. */

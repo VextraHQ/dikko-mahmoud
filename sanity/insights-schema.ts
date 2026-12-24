@@ -1,5 +1,6 @@
 import type { Rule } from "sanity";
 import { insightTypes } from "@/types/insights";
+import { maxAddressLength } from "@/lib/editor/records";
 import {
   existingRecord,
   keepPublishedAddress,
@@ -261,7 +262,7 @@ export const insightDocument = {
       group: "article",
       description:
         "Generate from the title before publishing. Keep the address when the title changes.",
-      options: { source: "title", maxLength: 96 },
+      options: { source: "title", maxLength: maxAddressLength },
       validation: permanentKey(keepPublishedAddress),
     },
     {

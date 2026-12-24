@@ -107,8 +107,8 @@ fixing before real client content. A read gives up after eight seconds.
 
 Nothing uses these until launch is approved. The website accepts a `production`
 dataset only when all of these are set in the hosting provider's **Production**
-environment. The Studio does not check the environment yet; that and two other
-fixes are on the [checklist](handover-checklist.md):
+environment. The Studio does not check the environment yet; that and one other
+fix are on the [checklist](handover-checklist.md):
 
 | Setting                                                                         | Value                                            |
 | ------------------------------------------------------------------------------- | ------------------------------------------------ |

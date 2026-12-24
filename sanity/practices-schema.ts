@@ -1,6 +1,7 @@
 import type { Rule } from "sanity";
 import { practiceCategories } from "@/content/practice-index";
 import { practiceDetailFields } from "@/lib/editor/practices";
+import { maxAddressLength } from "@/lib/editor/records";
 import {
   existingRecord,
   imageField,
@@ -52,7 +53,7 @@ export const practiceDocument = {
       group: "summary",
       description:
         "Used for the practice page and in ?practice= links. It can't change once published; a new address needs an agreed redirect.",
-      options: { source: "title", maxLength: 96 },
+      options: { source: "title", maxLength: maxAddressLength },
       validation: permanentKey(keepPublishedAddress),
     },
     {
