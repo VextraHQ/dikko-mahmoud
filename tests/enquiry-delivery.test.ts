@@ -364,6 +364,18 @@ describe("the Contact action", () => {
     });
   });
 
+  it("still receives an enquiry while Sanity is down", async () => {
+    vi.stubEnv("SANITY_CONTENT_MODE", "review");
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    await expect(
+      submitEnquiry(fullEnquiry, crypto.randomUUID()),
+    ).resolves.toEqual({ status: "received", preview: true });
+    expect(error).toHaveBeenCalledWith(
+      "Enquiry used the site's own contact details",
+    );
+    vi.unstubAllEnvs();
+  });
+
   it("keeps an unconfirmed enquiry uncertain through a rate-limited retry", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     vi.spyOn(console, "error").mockImplementation(() => {});

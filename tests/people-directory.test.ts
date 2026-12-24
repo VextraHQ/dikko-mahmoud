@@ -404,13 +404,6 @@ describe("office references from the editor model", () => {
     expect(field("offices")?.description).toContain(
       "A blank office keeps the person in the directory.",
     );
-    expect(
-      personDocument.preview.prepare({
-        title: "Test Person",
-        subtitle: "Partner",
-        status: "pending",
-      }),
-    ).toEqual({ title: "Test Person", subtitle: "Partner · Pending" });
   });
 });
 

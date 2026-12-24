@@ -3,8 +3,8 @@ import { referenceKeys, selectVersions } from "@/lib/editor/records";
 import {
   prepareReviewDocuments,
   readReviewSnapshot,
-  reviewContentEnabled,
-  reviewSettings,
+  cmsEnabled,
+  cmsSettings,
   type ReviewSnapshot,
 } from "@/lib/editor/sanity-review";
 import {
@@ -84,7 +84,7 @@ export const readSanityInsights = cache(async (preview = false) => {
 /** The asset path is derived from a validated Sanity file ID, never an editor URL. */
 export function reviewDownloadUrl(assetId: string) {
   const match = /^file-([a-f0-9]{40})-(pdf|txt)$/.exec(assetId);
-  if (!match || !reviewContentEnabled()) return null;
-  const { project, dataset } = reviewSettings();
+  if (!match || !cmsEnabled()) return null;
+  const { project, dataset } = cmsSettings();
   return `https://cdn.sanity.io/files/${project}/${dataset}/${match[1]}.${match[2]}`;
 }

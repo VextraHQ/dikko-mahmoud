@@ -29,10 +29,7 @@ import {
   type RawInsightQuery,
 } from "@/lib/insights/query";
 import { readSanityInsights } from "./sanity-data";
-import {
-  reviewContentEnabled,
-  reviewPreview,
-} from "@/lib/editor/sanity-review";
+import { cmsEnabled, reviewPreview } from "@/lib/editor/sanity-review";
 import {
   insightTypes,
   type InsightArticle,
@@ -295,7 +292,7 @@ export function selectInsightPage(
 
 /** Bounded read-model interface. Future CMS adapter returns only this page. */
 const readData = cache(async (publishedOnly = false) => {
-  if (reviewContentEnabled()) {
+  if (cmsEnabled()) {
     const preview = !publishedOnly && (await reviewPreview());
     return {
       data: await readSanityInsights(preview),

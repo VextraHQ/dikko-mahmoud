@@ -19,7 +19,7 @@ retain the dated decisions and verification history.
 | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | [Full presentation](https://dikko-mahmoud-git-review-pr-86dca8-hassan-umar-hassans-projects.vercel.app)  | Original website design and fixture content for client review.   |
 | [Connected review](https://dikko-mahmoud-git-feat-sanity-cms-hassan-umar-hassans-projects.vercel.app)    | Published sample content from the private Sanity review dataset. |
-| [CMS at /admin](https://dikko-mahmoud-git-feat-sanity-cms-hassan-umar-hassans-projects.vercel.app/admin) | Edit, preview, approve and publish sample content.               |
+| [CMS at /admin](https://dikko-mahmoud-git-feat-sanity-cms-hassan-umar-hassans-projects.vercel.app/admin) | Edit, preview and publish sample content.                        |
 
 Both hosted sites are protected by Vercel Authentication. The review integration
 and its proof are in the [Sanity handoff](archive/handoffs/sanity-review-2026-12-23.md).
@@ -28,14 +28,14 @@ activation follows the [Sanity plan](integrations/sanity.md).
 
 ## Status
 
-| Milestone                     | Status                  | Remaining                                                                                                                                 |
-| ----------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Foundation, design and motion | Built for review        | Written firm approval, identity, content and imagery. The homepage is on visual review hold.                                              |
-| Website pages                 | Built for review        | Final copy, practice names, biographies, permissions, SME/legal text and office details.                                                  |
-| Review CMS                    | Technically verified    | Named Editor/approver walkthrough and remaining signed-in UI checks at training, approved asset strategy, ongoing plan and final content. |
-| Enquiry emails                | Local workflow accepted | Actual sender/recipient, DNS, delivery services, spam/rate-limit checks and real email verification.                                      |
-| Production                    | Pending                 | Approved content and media, domain, migration, final QA, release approval and public deployment.                                          |
-| Handover                      | Pending                 | Editing guide built; tutorial recording, training, recovery and ownership.                                                                |
+| Milestone                     | Status                  | Remaining                                                                                                               |
+| ----------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Foundation, design and motion | Built for review        | Written firm approval, identity, content and imagery. The homepage is on visual review hold.                            |
+| Website pages                 | Built for review        | Final copy, practice names, biographies, permissions, SME/legal text and office details.                                |
+| Review CMS                    | Technically verified    | Deploy the simpler publishing workflow, Editor walkthrough at training, asset strategy, ongoing plan and final content. |
+| Enquiry emails                | Local workflow accepted | Actual sender/recipient, DNS, delivery services, spam/rate-limit checks and real email verification.                    |
+| Production                    | Pending                 | Approved content and media, domain, migration, final QA, release approval and public deployment.                        |
+| Handover                      | Pending                 | Editing guide built; tutorial recording, training, recovery and ownership.                                              |
 
 The partners' written approval remains outstanding after the 24 November
 meeting with Mustapha. Careers and Awards are held at the firm's request.

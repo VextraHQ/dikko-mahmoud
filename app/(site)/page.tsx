@@ -9,7 +9,9 @@ import { PeopleSection } from "@/components/home/people-section";
 import { InsightsSection } from "@/components/home/insights-section";
 import { EnquiryCta } from "@/components/shared/enquiry-cta";
 import { FaqSection } from "@/components/home/faq-section";
+import { contact } from "@/content/contact";
 import { siteConfig } from "@/content/site";
+import { readSiteContent } from "@/lib/editor/site-content";
 import { createPageMetadata, getSiteUrl } from "@/lib/metadata";
 import { routes } from "@/lib/routes";
 import { firmStructuredData, jsonLdString } from "@/lib/structured-data";
@@ -19,8 +21,12 @@ export const metadata: Metadata = createPageMetadata({
   path: routes.home,
 });
 
-export default function Home() {
-  const structured = firmStructuredData(getSiteUrl());
+export default async function Home() {
+  const review = await readSiteContent();
+  const structured = firmStructuredData(
+    getSiteUrl(),
+    review ? review.settings?.contact : contact,
+  );
   return (
     <>
       {structured && (

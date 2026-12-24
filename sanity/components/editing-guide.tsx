@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { dataset } from "../env";
 
 const sectionStyle: CSSProperties = {
   borderTop: "1px solid color-mix(in srgb, currentColor 18%, transparent)",
@@ -16,6 +17,7 @@ const headingStyle: CSSProperties = {
 const listStyle: CSSProperties = {
   display: "grid",
   gap: "0.625rem",
+  listStyle: "decimal",
   paddingInlineStart: "1.5rem",
   margin: "0.75rem 0",
 };
@@ -32,6 +34,20 @@ function GuideSection({
       <h2 style={headingStyle}>{title}</h2>
       {children}
     </section>
+  );
+}
+
+/** A term and what it means, one per line. */
+function GuideTerms({ items }: { items: readonly [string, string][] }) {
+  return (
+    <dl style={{ display: "grid", gap: "0.875rem", margin: 0 }}>
+      {items.map(([term, meaning]) => (
+        <div key={term}>
+          <dt style={{ fontWeight: 600 }}>{term}</dt>
+          <dd style={{ margin: 0 }}>{meaning}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -61,90 +77,96 @@ export function EditingGuide() {
           Managing your website
         </h1>
         <p style={{ margin: 0 }}>
-          Use this reference to find content, make safe changes and publish
-          updates. The current review workspace is for sample content. Your live
-          workspace will be introduced at handover.
+          Edit, preview, then publish. Your changes save by themselves as a
+          draft, and visitors see nothing until you press Publish.
         </p>
+        {dataset === "review" && (
+          <p style={{ margin: "0.625rem 0 0" }}>
+            This is the review workspace, for sample content only.
+          </p>
+        )}
       </header>
 
-      <GuideSection title="Where to find things">
-        <dl style={{ display: "grid", gap: "1rem", margin: 0 }}>
-          <div>
-            <dt style={{ fontWeight: 600 }}>Website content</dt>
-            <dd style={{ margin: 0 }}>
-              Home features, Insights, People and Practice areas. Home selects
-              existing records, which need their own approval.
-            </dd>
-          </div>
-          <div>
-            <dt style={{ fontWeight: 600 }}>Firm information</dt>
-            <dd style={{ margin: 0 }}>
-              The Firm, matters and clients, SME retainer, FAQs, Privacy and
-              Terms.
-            </dd>
-          </div>
-          <div>
-            <dt style={{ fontWeight: 600 }}>Management</dt>
-            <dd style={{ margin: 0 }}>
-              Offices and Site settings. Update contact details here once, and
-              the relevant pages follow.
-            </dd>
-          </div>
-        </dl>
-      </GuideSection>
-
-      <GuideSection title="Publish an update">
+      <GuideSection title="Make a change">
         <ol style={listStyle}>
           <li>
-            <strong>Edit.</strong> Save the content as a draft and check it in
-            Website preview.
+            Open a record from the menu, or add one with the + button at the top
+            of its list.
           </li>
           <li>
-            <strong>Approve.</strong> The designated approver marks the reviewed
-            version Approved under Firm approval.
+            Edit it. The note under each field says where the text appears.
           </li>
           <li>
-            <strong>Publish.</strong> Publish the approved version. The website
-            refreshes automatically. For Home selections, publish Home itself.
+            Open <strong>Website preview</strong> at the top to see the draft on
+            the page.
+          </li>
+          <li>
+            Press <strong>Publish</strong>. The website updates within about a
+            minute. If Publish is off, look for the fields marked in red.
           </li>
         </ol>
         <p style={{ margin: 0 }}>
-          Content under firm approval needs a fresh decision after an edit,
-          duplicate or restore. The version already live stays visible while its
-          revision is pending.
+          Changed your mind? Open the menu beside Publish and choose Discard
+          changes. The published version stays as it was.
         </p>
       </GuideSection>
 
-      <GuideSection title="Before you publish or withdraw">
-        <ul style={listStyle}>
-          <li>
-            Confirm the publication date, image alt text and article image
-            credit.
-          </li>
-          <li>
-            Choose existing authors, practices and offices. Ask the
-            administrator for a redirect if a published address needs changing.
-          </li>
-          <li>
-            Confirm client consent before publishing named matters or clients.
-          </li>
-          <li>
-            To withdraw a featured record, remove it from Home and publish Home
-            first. Then use Withheld and Publish, or Unpublish, as appropriate.
-          </li>
-        </ul>
+      <GuideSection title="Matters and clients">
         <p style={{ margin: 0 }}>
-          If choosing Withheld first opens a draft, check that draft before
-          selecting Withheld again and publishing.
+          Tick <strong>The client has agreed to be named on the website</strong>{" "}
+          only once they have. Publish stays off until then. A duplicate starts
+          unticked, so each record needs its own agreement.
         </p>
       </GuideSection>
 
-      <GuideSection title="When you need help">
+      <GuideSection title="Take something off the website">
+        <ol style={listStyle}>
+          <li>
+            Open the record, click <strong>Published</strong> at the top, then
+            press <strong>Unpublish</strong> at the bottom. The page then looks
+            empty, but nothing is lost: click <strong>Draft</strong> to see it.
+          </li>
+          <li>
+            If Sanity lists other records that use it, press Cancel and open
+            each one. Remove the link there, or choose someone or something
+            else, and publish.
+          </li>
+          <li>Come back and press Unpublish again.</li>
+        </ol>
         <p style={{ margin: 0 }}>
-          Contact the designated website administrator for access, new reference
-          records, redirects or recovery after a mistaken edit. Enquiries are
-          handled through the firm’s designated inbox once email delivery is
-          enabled.
+          For example, before unpublishing a person, take them off Home and
+          choose another author for their articles.
+        </p>
+      </GuideSection>
+
+      <GuideSection title="Where to find things">
+        <GuideTerms
+          items={[
+            [
+              "Home",
+              "Chooses and orders the articles, people and practice areas shown there. Edit their details in their own records.",
+            ],
+            [
+              "Matters and clients",
+              "Matters on Home and the Selected matters page, examples on practice pages, and the client row on Home.",
+            ],
+            [
+              "Firm information",
+              "The Firm, SME retainer, FAQs, Privacy and Terms.",
+            ],
+            [
+              "Management",
+              "Offices, contact details, opening hours and social links. Change them once and every page follows.",
+            ],
+          ]}
+        />
+      </GuideSection>
+
+      <GuideSection title="Ask for help">
+        <p style={{ margin: 0 }}>
+          Page addresses can’t change once published. Ask your website
+          administrator if one needs to, or if you need access for someone or a
+          mistake undone.
         </p>
       </GuideSection>
     </article>

@@ -125,7 +125,7 @@ remain outside this presentation checkpoint.
 | `tests/`                       | Vitest unit tests for `lib/` and `content/` (see `testing.md`)                                                              |
 | `types/`                       | Shared contracts only when multiple domains need them                                                                       |
 | `public/`, `app/fonts/`        | Local approved assets; variable fonts and their licences                                                                    |
-| `sanity/`                      | Studio at `/admin`: schemas, approval rules, menu; private review dataset                                                   |
+| `sanity/`                      | Studio at `/admin`: schemas, client agreement, menu; private review dataset                                                 |
 | `docs/`                        | Durable decisions, status, source references and dated implementation history                                               |
 
 Keep full section entry files named `*-section.tsx`; supporting components keep
@@ -163,8 +163,9 @@ Sections read ready-made lists from content (`visiblePracticeAreas`,
 showing it (a role line, for example); deciding whether a whole record is
 publishable belongs to content. In connected review mode, server components
 read `lib/editor/site-content.ts` and the Insights repository. Both share
-`lib/editor/sanity-review.ts`, which checks approval evidence before projecting
-references and media. Use `formatIndex`/`formatCount` from `lib/format.ts` for "01"-style
+`lib/editor/sanity-review.ts`, which decides what may show (published, and the
+client's agreement where a client is named) before projecting references and
+media. Use `formatIndex`/`formatCount` from `lib/format.ts` for "01"-style
 labels and `initialsFrom` for avatar initials.
 
 Current hooks: `useMediaQuery`, `useMediaQueryChange`, `useScrolledPast`,

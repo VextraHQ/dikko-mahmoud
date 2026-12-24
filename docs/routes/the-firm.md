@@ -437,7 +437,7 @@ and presence. Milestones point to a person, so a portrait, name and career
 milestone are reused rather than retyped. The people section and advisory groups
 stay in code until the firm confirms them.
 
-Built locally with fixtures. Connected review mode reads approved sections
-from Sanity. When no approved hero is available, the page keeps a compact
+Built locally with fixtures. Connected review mode reads published sections
+from Sanity. When no published hero is available, the page keeps a compact
 navy heading with the usual header clearance. Field ownership is in
 [`sanity/README.md`](../../sanity/README.md#local-home-site-settings-and-page-models).

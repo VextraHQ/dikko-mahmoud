@@ -1,4 +1,4 @@
-import { contact } from "@/content/contact";
+import type { contact as siteContact } from "@/content/contact";
 import { firmBrand } from "@/content/firm";
 import { siteConfig } from "@/content/site";
 
@@ -8,15 +8,16 @@ export function jsonLdString(value: unknown): string {
 }
 
 /**
- * The firm described for search engines (schema.org LegalService). Every
- * value comes from `content/`; nothing is written here by hand. Null until
- * the site is indexable, so unconfirmed details are never published early.
+ * The firm described for search engines (schema.org LegalService), using the
+ * contact details the page shows. Null until the site is indexable, so
+ * unconfirmed details are never published early.
  */
 export function firmStructuredData(
   siteUrl: string,
+  contact: Pick<typeof siteContact, "email" | "offices"> | undefined,
   indexable: boolean = siteConfig.indexable,
 ) {
-  if (!indexable) return null;
+  if (!indexable || !contact) return null;
   return {
     "@context": "https://schema.org",
     "@type": "LegalService",

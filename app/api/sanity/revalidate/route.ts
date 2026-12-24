@@ -2,9 +2,10 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { parseBody } from "next-sanity/webhook";
 import type { NextRequest } from "next/server";
 import {
-  reviewContentEnabled,
-  reviewContentTag,
-  reviewSettings,
+  canReadPublishedContent,
+  cmsEnabled,
+  cmsContentTag,
+  cmsSettings,
 } from "@/lib/editor/sanity-review";
 
 type ContentChange = {
@@ -16,7 +17,7 @@ type ContentChange = {
 
 export async function POST(request: NextRequest) {
   const secret = process.env.SANITY_REVALIDATE_SECRET;
-  if (!reviewContentEnabled() || !secret)
+  if (!cmsEnabled() || !secret)
     return Response.json({ error: "Refresh unavailable" }, { status: 404 });
 
   let parsed;
@@ -28,12 +29,9 @@ export async function POST(request: NextRequest) {
   if (!parsed.isValidSignature)
     return Response.json({ error: "Invalid signature" }, { status: 401 });
 
-  const { project, dataset } = reviewSettings();
+  const { project, dataset } = cmsSettings();
   if (parsed.body?.dataset !== dataset || parsed.body?.projectId !== project)
-    return Response.json(
-      { error: "Wrong review environment" },
-      { status: 403 },
-    );
+    return Response.json({ error: "Wrong environment" }, { status: 403 });
   if (
     typeof parsed.body._id !== "string" ||
     !parsed.body._id ||
@@ -42,7 +40,11 @@ export async function POST(request: NextRequest) {
   )
     return Response.json({ error: "Not a published record" }, { status: 400 });
 
-  revalidateTag(reviewContentTag, { expire: 0 });
+  // Keep the cached pages while Sanity is unreachable; Sanity sends this again.
+  if (!(await canReadPublishedContent()))
+    return Response.json({ error: "Content unavailable" }, { status: 503 });
+
+  revalidateTag(cmsContentTag, { expire: 0 });
   // The metadata route has its own rendered cache on Vercel. Invalidate its
   // path as well so new and withdrawn addresses reach the sitemap promptly.
   revalidatePath("/sitemap.xml");

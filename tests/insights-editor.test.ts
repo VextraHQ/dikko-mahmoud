@@ -63,7 +63,6 @@ describe("Insights editor fixture", () => {
     const fields = Object.fromEntries(
       insightDocument.fields.map((field) => [field.name, field]),
     );
-    expect(insightDocument.initialValue.publicationStatus).toBe("pending");
     expect(fields.slug).toMatchObject({
       type: "slug",
       options: { source: "title" },

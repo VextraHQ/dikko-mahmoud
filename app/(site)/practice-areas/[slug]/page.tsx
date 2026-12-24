@@ -2,13 +2,13 @@ import { notFound } from "next/navigation";
 import { PracticeDetailPage } from "@/components/practices/detail-page";
 import { practiceCatalogue } from "@/content/practice-catalogue";
 import { getSitePractice, readSiteContent } from "@/lib/editor/site-content";
-import { reviewContentEnabled } from "@/lib/editor/sanity-review";
+import { cmsEnabled } from "@/lib/editor/sanity-review";
 import { getSitePracticeInsights } from "@/lib/insights/repository";
 import { createPageMetadata, shareCardImage } from "@/lib/metadata";
 import { routes } from "@/lib/routes";
 
 export function generateStaticParams() {
-  if (reviewContentEnabled()) return [];
+  if (cmsEnabled()) return [];
   return practiceCatalogue.map((practice) => ({ slug: practice.slug }));
 }
 

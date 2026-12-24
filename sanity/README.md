@@ -26,7 +26,7 @@ connected review Studio uses the private dataset. See the current
 
 [`people-schema.ts`](people-schema.ts) defines `person` and `office`;
 [`practices-schema.ts`](practices-schema.ts) defines `practice`. Shared field
-helpers (required text, locked addresses, images with alt text, firm approval)
+helpers (required text, locked addresses, images with alt text, client agreement)
 are in [`fields.ts`](fields.ts). [`schema.ts`](schema.ts) lists every type.
 
 - **Person:** directory card (name, address, position title, directory group,
@@ -42,9 +42,9 @@ Addresses and keys can't change once published. Each field's help says where it
 appears, what to enter and what happens when it is blank. A test fails if a new
 field has no label or help.
 
-All three need firm approval. A pending or withheld practice or office drops
-from an approved person's card and filters, and an unapproved person drops from
-practice pages. The person, practice or page itself stays.
+An unpublished practice or office drops from a person's card and filters, and an
+unpublished person drops from practice pages. The person, practice or page itself
+stays.
 
 | Editors own                          | Stays in code                                                                          |
 | ------------------------------------ | -------------------------------------------------------------------------------------- |
@@ -92,13 +92,13 @@ the site.
 | Home page         | Order of featured articles, people (up to four) and practices                         | Hero, firm story, figures and all headings: Home is on visual hold                |
 | The Firm          | Top of page, story, journey, values, working with us, our presence                    | Small labels, the people section and advisory groups, which await the firm's list |
 | SME retainer      | Headings, introduction, and a description and services for the two tracks             | The track names, the "awaiting confirmation" notes and the enquiry button         |
-| Privacy and Terms | Short description, date and sections                                                  | Title and address; the page shows no text until it is approved                    |
+| Privacy and Terms | Short description, date and sections                                                  | Title and address; the page shows no text until it is published                   |
 | FAQ               | Page (or one practice area page), question, answer, order and an optional image       | Each page's FAQ heading; practice pages reuse the shared FAQ heading              |
 
 - An office exists once. Site settings picks and orders offices; people point to
   the same records. Home's own sections list no offices, so it has no office field.
-- Home has no approval of its own. It holds only choices and an order, and each
-  chosen record's approval decides whether it shows.
+- Home holds only choices and an order. A chosen record shows once it is
+  published.
 - A blank optional image keeps the current picture. A Firm section missing any of
   its text comes back as null rather than half filled.
 - Home, Site settings, The Firm, SME retainer, Privacy Policy and Terms of Use are
@@ -109,7 +109,7 @@ the site.
 - Practice questions are optional. Under FAQs → Practice area pages, each
   question picks one practice. It shows in that practice page's existing FAQ
   section once the page has its introduction and "needs" text and the question
-  is approved. A practice with no approved questions has no FAQ section.
+  is published. A practice with no published questions has no FAQ section.
 
 ## References and listing rules
 
@@ -121,10 +121,10 @@ drop those quietly, so the page renders without them instead of failing.
 Practices and offices are listed by one rule each, used by every page that
 shows or links to them:
 
-- **Practice** (`listedPractices`, `listedPracticeKeys`): approved (or pending
-  in the preview), a unique permanent address, a name, a summary and a
+- **Practice** (`listedPractices`, `listedPracticeKeys`): published (or a
+  draft in the preview), a unique permanent address, a name, a summary and a
   category. Used by the practice pages, Home, people and matters.
-- **Office** (`listedOffices`, `listedOfficeKeys`): approved (or pending in the
+- **Office** (`listedOffices`, `listedOfficeKeys`): published (or a draft in the
   preview), a unique link key, a name and an address. Used by Contact, the
   footer and people's office filters.
 
@@ -134,7 +134,7 @@ People Office filter never offers an office missing from Contact.
 Insights chooses versions by the same rule (`addressedRecords`): in the
 preview a draft replaces the published article only if it keeps the published
 address, and that address counts even when the published article is itself
-incomplete or withheld. An article also needs a title, type, dates in order, an
+incomplete. An article also needs a title, type, dates in order, an
 author, text a page can render and no broken reference or image. Half-filled
 boxes, tables, links, citations and sources count as unfinished
 (`contentIssues` in `lib/insights/content-rules.ts`). Until a draft has them
@@ -153,7 +153,8 @@ menu with Sanity's own code and no network.
 # Local Matters and Clients models
 
 [`matters-schema.ts`](matters-schema.ts) defines three records. Each has its own
-firm approval, so one client's consent never covers another's.
+“The client has agreed to be named on the website” box, so one client's agreement
+never covers another's.
 
 | Record                | Where it shows                                   | Editors own                                                                                   |
 | --------------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------- |
@@ -163,10 +164,10 @@ firm approval, so one client's consent never covers another's.
 
 - A matter appears on Home, on its page and in links, or nowhere. If any required
   text is missing, all three leave it out, so no link leads to a missing page.
-- Home still shows approved matters and clients only, even in the preview. Pending
-  matters keep their review pages, as today.
+- Without the client's agreement a record never shows to visitors. In the
+  preview, a draft matter without it opens on its own page but stays off Home.
 - A claim amount needs its label and its "not an award" note, or it is hidden.
-- Approving a practice doesn't approve its examples.
+- Publishing a practice doesn't publish its examples.
 - A logo has no alt text field; the page reads out the client's name.
 - Headings, labels, the review note and the menu rules stay in code. Careers and
   Awards have no forms: both are on hold.
@@ -180,54 +181,31 @@ checks approved, withheld, draft and incomplete records with sample names.
 
 `/admin` runs Sanity Studio inside the site, configured in
 [`sanity.config.ts`](../sanity.config.ts). Until a project ID is set it shows a
-setup screen and loads nothing from Sanity. It can only use the `review`
-dataset ([`env.ts`](env.ts)); any other dataset setting shows the setup screen.
+setup screen and loads nothing from Sanity. It uses the `review` dataset, or
+`production` once that is set up ([`env.ts`](env.ts)); any other dataset setting
+shows the setup screen.
 The previous `/studio` address redirects to `/admin`, including its nested
 editing links.
 
-- **Menu** ([`structure.ts`](structure.ts)): Home page, Insights, People and
-  Practice areas are directly accessible. Firm information contains pages,
-  matters and clients, FAQs and legal text. Management contains Offices,
-  Site settings and the Editing guide. Collection menus open All first and
-  keep Needs firm approval and Withheld shortcuts; record approval remains visible.
-- **Firm approval** applies to every record except Home. The rules are in
-  [`approval.ts`](approval.ts):
-  - Choosing Approved or Withheld stores the status, a SHA-256 fingerprint of
-    the content on the approver's screen and the revision the decision created,
-    in one request ([`approval-requests.ts`](approval-requests.ts)). Sanity
-    refuses it if the draft has changed since.
-  - Both need a saved draft. Choosing one on a live record with no draft starts
-    a Pending draft from the version that is live at that moment, and the
-    approver chooses again after checking it.
-  - Publish is on only while the draft has that content and that revision. Any
-    later change, including a restore or an Unpublish, sends the draft back to
-    Pending; the published version stays on the site.
-  - Opening a record never approves it.
-  - A badge beside Publish shows the state.
-- **Document actions** ([`document-actions.ts`](document-actions.ts)):
-  - Publish ([`publish-action.ts`](publish-action.ts)) keeps Sanity's permission,
-    validation and save checks, then names the exact draft and published
-    revisions it checked. If either has changed, Sanity refuses, the published
-    version stays and the editor sees why.
-  - Duplicate starts the copy as Pending with no fingerprint.
-  - An article, person or practice featured on Home, in the draft or the published selection, can't
-    be published as Withheld, unpublished or deleted until Home stops
-    featuring it.
-  - Restore is open to editors, but the restored draft needs a fresh decision,
-    whether it was Approved or Withheld.
-    This includes Sanity's own Restore button on a deleted record.
-  - Releases, scheduled drafts and scheduled publishing are off. They publish
-    without the Publish button, so they would skip the approval check.
-- **Who approves:** the Firm publication approval field is read-only unless the
-  signed-in user has the `administrator` or `approver` role.
+- **Menu** ([`structure.ts`](structure.ts)): Home, Insights, People, Practice areas
+  and Matters and clients come first. Firm information holds The Firm, SME
+  retainer, FAQs and legal text; Management holds Offices and Site settings. The
+  Editing guide is last.
+- **Publishing** is Sanity's own: draft and published states, badges, Publish,
+  Discard changes, Unpublish and version history. Two built-in roles use it,
+  Administrator and Editor.
+- **Client agreement** (`clientConsent` in [`fields.ts`](fields.ts)) is the one
+  extra rule, on matters, practice page examples and clients. Publish stays off
+  until it is ticked. The website checks it again (`recordStatus` in
+  [`sanity-review.ts`](../lib/editor/sanity-review.ts)).
+- **Document actions** ([`document-actions.ts`](document-actions.ts)): fixed pages
+  have no Duplicate, Unpublish or Delete, and a duplicated client record starts
+  with the agreement unticked. Every other action is Sanity's own.
+- **Unpublishing** something other records use: Sanity lists those records. The
+  Editing guide says to remove the links there first, publish, then unpublish.
+- Releases, scheduled drafts and scheduled publishing are off to keep one way to
+  publish.
 - **Pickers:** Insight authors and practices, like People's practices and
   offices, choose existing records only.
 
-These are Studio controls, not permissions. Sanity's API still accepts changes
-from any role that may edit. Phase 4 checks what the chosen plan enforces.
-Phase 5 checks the fingerprint again before the site shows a record.
-
-Run `pnpm exec vitest run tests/studio` for these rules. The request tests use
-the real Sanity client against a local stand-in server. Hosted publication and
-revision checks passed on 23 December; see the review handoff for remaining
-role and UI checks.
+Run `pnpm exec vitest run tests/studio` for these rules.

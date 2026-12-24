@@ -46,13 +46,11 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   images: {
     qualities: [75, 85],
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "cdn.sanity.io",
-        pathname: "/images/*/review/**",
-      },
-    ],
+    remotePatterns: ["review", "production"].map((dataset) => ({
+      protocol: "https",
+      hostname: "cdn.sanity.io",
+      pathname: `/images/*/${dataset}/**`,
+    })),
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

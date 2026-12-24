@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { decisionEvidence } from "@/sanity/approval";
 import {
   projectSanityInsights,
   type SanityInsightSnapshot,
@@ -56,19 +55,11 @@ const article = {
   attachment: { title: "Sample file", asset: { _ref: "file-sample" } },
 };
 
-function approved<T extends Record<string, unknown>>(document: T) {
-  return {
-    ...document,
-    ...decisionEvidence(document, "approved", "decision"),
-    _rev: "published",
-  };
-}
-
 const snapshot = {
   documents: [
-    approved(author),
-    approved(practice),
-    approved(article),
+    author,
+    practice,
+    article,
     {
       _type: "homePage",
       _id: "homePage",
@@ -115,7 +106,7 @@ describe("Sanity review Insights", () => {
     });
   });
 
-  it("checks approval before dereferencing media and uses the same approved record everywhere", () => {
+  it("uses the same published record everywhere", () => {
     const data = projectSanityInsights(snapshot, publicRead);
     const found = resolveInsight("sample-article", publicRead, data);
     expect(found).toMatchObject({
@@ -131,26 +122,32 @@ describe("Sanity review Insights", () => {
     ]);
   });
 
-  it("excludes a changed published record even if its approval field is still Approved", () => {
-    const changed = {
+  it("keeps an article that was never published out of public reads", () => {
+    const unpublished = {
       ...snapshot,
       documents: snapshot.documents.map((document) =>
         document._id === article._id
-          ? { ...document, title: "Changed outside Studio" }
+          ? { ...document, _id: `drafts.${article._id}` }
           : document,
       ),
     };
-    const data = projectSanityInsights(changed, publicRead);
+    const data = projectSanityInsights(unpublished, publicRead);
     expect(resolveInsight("sample-article", publicRead, data)).toBeNull();
     expect(getHomeInsights(publicRead, data)).toBeNull();
+    expect(
+      resolveInsight(
+        "sample-article",
+        previewRead,
+        projectSanityInsights(unpublished, previewRead),
+      )?.title,
+    ).toBe("Sample title");
   });
 
-  it("shows a complete pending draft only in preview and keeps the published address", () => {
+  it("shows a complete draft only in preview and keeps the published address", () => {
     const draft = {
       ...snapshot.documents[2],
       _id: `drafts.${article._id}`,
       title: "New title",
-      publicationStatus: "pending" as const,
     };
     const both = { ...snapshot, documents: [...snapshot.documents, draft] };
     expect(

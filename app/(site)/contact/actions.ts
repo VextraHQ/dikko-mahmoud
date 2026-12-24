@@ -14,7 +14,7 @@ import type { EnquiryResult } from "@/lib/enquiry";
 
 const services = simulatedServices();
 
-const templates: EnquiryTemplates = {
+const templatesFor = (firmContact: typeof contact): EnquiryTemplates => ({
   notification: (enquiry, receivedAt, practiceLabel) =>
     renderEmail(
       createElement(EnquiryNotification, {
@@ -23,8 +23,19 @@ const templates: EnquiryTemplates = {
         practiceLabel,
       }),
     ),
-  receipt: () => renderEmail(createElement(EnquiryReceipt)),
-};
+  receipt: () =>
+    renderEmail(createElement(EnquiryReceipt, { contact: firmContact })),
+});
+
+/** An enquiry still goes through on the site's own details if Sanity is down. */
+async function publishedContent() {
+  try {
+    return await readSiteContent(true);
+  } catch {
+    console.error("Enquiry used the site's own contact details");
+    return null;
+  }
+}
 
 /**
  * Receives a Contact enquiry. The whole workflow runs, but the services are
@@ -35,18 +46,19 @@ export async function submitEnquiry(
   input: unknown,
   submissionId: unknown,
 ): Promise<EnquiryResult> {
-  const published = await readSiteContent(true);
+  const published = await publishedContent();
+  const firmContact = published?.settings?.contact ?? contact;
   const outcome = await sendEnquiry({
     input,
     submissionId,
     address: visitorAddress(await headers()),
-    firmEmail: published?.settings?.contact.email ?? contact.email,
+    firmEmail: firmContact.email,
     practiceOptions: published?.practices.map((practice) => ({
       value: practice.slug,
       label: practice.title,
     })),
     services,
-    templates,
+    templates: templatesFor(firmContact),
   });
 
   if (outcome.status === "invalid") return { status: "invalid" };

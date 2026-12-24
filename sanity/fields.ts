@@ -1,6 +1,5 @@
 import type { Rule, SlugValue } from "sanity";
 import { isEditorSlug, isPermanentKey } from "@/lib/editor/records";
-import { approverOnly } from "./approval";
 
 export const required = (rule: Rule) => rule.required();
 
@@ -121,59 +120,32 @@ export const imageField = (
   ],
 });
 
-const publicationStatuses = [
-  { title: "Pending", value: "pending" },
-  { title: "Approved", value: "approved" },
-  { title: "Withheld", value: "withheld" },
-];
+type PreviewValues = { title?: string; subtitle?: string; agreed?: boolean };
 
-export const approvalGroup = { name: "approval", title: "Firm approval" };
+/** Publish stays off, and the website hides the record, until this is ticked. */
+export const clientConsent = (group?: string) => ({
+  name: "clientConsent",
+  title: "The client has agreed to be named on the website",
+  type: "boolean",
+  ...(group && { group }),
+  description:
+    "Publish stays off until you tick this. Tick it only once the client has agreed to the wording and logo on this record. To take a published record off the website, use Unpublish; unticking this box doesn't remove it.",
+  options: { layout: "checkbox" },
+  initialValue: false,
+  validation: (rule: Rule) =>
+    rule.custom<boolean>(
+      (value) =>
+        value === true ||
+        "Confirm the client has agreed to be named before publishing.",
+    ),
+});
 
-/** The firm's decision and the hidden evidence of what was decided on. */
-export const approvalFields = (description: string) => [
-  {
-    name: "publicationStatus",
-    title: "Firm publication approval",
-    type: "string",
-    group: approvalGroup.name,
-    description: `Only the approver can change this. ${description} Any later edit sends it back to Pending.`,
-    options: { list: publicationStatuses, layout: "radio" },
-    readOnly: approverOnly,
-    validation: required,
-  },
-  {
-    name: "decidedFingerprint",
-    title: "Decided version",
-    type: "string",
-    hidden: true,
-    readOnly: true,
-  },
-  {
-    name: "decidedRevision",
-    title: "Decision revision",
-    type: "string",
-    hidden: true,
-    readOnly: true,
-  },
-];
-
-export const pendingByDefault = { publicationStatus: "pending" };
-
-type PreviewValues = { title?: string; subtitle?: string; status?: string };
-
-/** A list row showing the record's name, one detail and its approval. */
-export const approvalPreview = (title: string, subtitle?: string) => ({
-  select: {
+/** A list row that says when the client's agreement is still missing. */
+export const clientPreview = (title: string, subtitle?: string) => ({
+  select: { title, ...(subtitle && { subtitle }), agreed: "clientConsent" },
+  prepare: ({ title, subtitle, agreed }: PreviewValues) => ({
     title,
-    ...(subtitle && { subtitle }),
-    status: "publicationStatus",
-  },
-  prepare: ({ title, subtitle, status }: PreviewValues) => ({
-    title,
-    subtitle: [
-      subtitle,
-      publicationStatuses.find((item) => item.value === status)?.title,
-    ]
+    subtitle: [subtitle, !agreed && "Client agreement needed"]
       .filter(Boolean)
       .join(" · "),
   }),

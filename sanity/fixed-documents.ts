@@ -6,7 +6,7 @@ import { homePageId, siteSettingsId } from "@/lib/editor/settings";
  * Studio removes their Duplicate, Unpublish and Delete actions.
  */
 export const fixedDocuments = [
-  { documentId: homePageId, schemaType: "homePage", title: "Home page" },
+  { documentId: homePageId, schemaType: "homePage", title: "Home" },
   {
     documentId: siteSettingsId,
     schemaType: "siteSettings",

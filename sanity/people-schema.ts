@@ -5,15 +5,11 @@ import {
   profileLinkPlatforms,
 } from "@/lib/people/profile-links";
 import {
-  approvalFields,
-  approvalGroup,
-  approvalPreview,
   existingRecord,
   imageField,
   keepPublishedAddress,
   listOrder,
   paragraphItems,
-  pendingByDefault,
   permanentKey,
   required,
   requiredText,
@@ -71,10 +67,10 @@ export const personDocument = {
     { name: "assignments", title: "Practices and offices" },
     { name: "profile", title: "Profile page" },
     { name: "contact", title: "Contact links" },
-    approvalGroup,
   ],
-  initialValue: pendingByDefault,
-  preview: approvalPreview("name", "role"),
+  preview: {
+    select: { title: "name", subtitle: "role", media: "portrait" },
+  },
   fields: [
     {
       name: "name",
@@ -159,7 +155,7 @@ export const personDocument = {
       type: "array",
       group: "assignments",
       description:
-        "Choose an office only after the assignment is confirmed. A blank office keeps the person in the directory. The Office filter appears once an approved person has an approved office.",
+        "Choose an office only after the assignment is confirmed. A blank office keeps the person in the directory. The Office filter appears once a published person has a published office.",
       of: [existingRecord("office")],
       validation: uniqueItems,
     },
@@ -281,8 +277,5 @@ export const personDocument = {
         "Professional links this person has agreed to make public, shown beside the enquiry button on the profile page. Leave empty and visitors are offered the firm’s enquiry form. Firm-wide social accounts belong in Site settings.",
       of: [profileLink],
     },
-    ...approvalFields(
-      "Choose Approved only after the firm confirms this person’s details, portrait and contact links. Withheld keeps them out of the directory, its filters and their profile page.",
-    ),
   ],
 };

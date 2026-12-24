@@ -54,6 +54,13 @@ export function isPermanentKey(
   return isEditorSlug(current) && (!published || current === published);
 }
 
+/** Records that name a client. Each needs its own client's consent. */
+export const clientConsentTypes = ["matter", "practiceExample", "client"];
+
+/** Unpublished versions never reach a public read. */
+export const isDraft = ({ _id }: { _id: string }) =>
+  /^(drafts|versions)\./.test(_id);
+
 /** A draft and its published document share one identity. */
 function documentId(id: string) {
   return id.replace(/^drafts\./, "");
@@ -84,7 +91,7 @@ export function selectVersions<Document extends EditorDocument>(
   return versions;
 }
 
-/** Records the firm's approval allows, for kinds without an address. */
+/** Records that may render, for kinds without an address. */
 export function publishableRecords<Document extends EditorDocument>(
   documents: readonly Document[],
   options: PreviewOptions,
@@ -96,7 +103,7 @@ export function publishableRecords<Document extends EditorDocument>(
   );
 }
 
-/** The one document with this fixed ID, once the firm's approval allows it. */
+/** The one document with this fixed ID, once it may render. */
 export function fixedRecord<Document extends EditorDocument>(
   documents: readonly Document[],
   id: string,
@@ -108,7 +115,7 @@ export function fixedRecord<Document extends EditorDocument>(
 }
 
 /**
- * Records the firm's approval allows, with a valid address nobody else uses.
+ * Records that may render, with a valid address nobody else uses.
  * In the preview, a draft `isFinished` refuses leaves the published version in
  * place. The published address counts even when that version cannot render.
  */

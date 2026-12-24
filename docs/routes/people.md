@@ -561,14 +561,14 @@ Local only; no Studio, dataset or provider is connected.
 - **Editor model.** `sanity/people-schema.ts` defines `office` and `person`, and
   `sanity/practices-schema.ts` defines `practice`. Since 20 December 2026 the
   person document also holds the portrait, list order, profile page text and
-  contact links, and all three need firm approval: an unapproved office or
-  practice drops from an approved person. A person without a biography stays in
+  contact links. An unpublished office or practice drops from a published
+  person. A person without a biography stays in
   the directory with no profile page. References show the office or practice name and cannot create new documents
   from the field. `lib/people/editor-data.ts` maps the existing practice
   catalogue and office records to reference documents (`practice-<slug>`,
-  `office-<id>`) and projects person documents into roster records: firm
-  approval (`isPublishable`) decides eligibility, and missing, deleted or
-  unknown references drop. People, offices and practices follow one version
+  `office-<id>`) and projects person documents into roster records:
+  publishing decides eligibility, and missing, deleted or unknown references
+  drop. People, offices and practices follow one version
   rule: public reads use published documents only, so a draft-only office or
   practice adds nothing; the preview prefers a draft unless it has no key yet
   or changes the published one, and an unfinished draft is skipped. Profile

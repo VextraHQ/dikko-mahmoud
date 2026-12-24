@@ -67,9 +67,10 @@ Register listing/details with the shared route/metadata system and sitemap.
 
 ## Editor model · 20 December 2026
 
-One `matter` record holds the Home card and the matter's page. Publication rules
-are unchanged: named pending matters keep their review pages, Home shows approved
-matters only, and the route stays hidden from the menus.
+One `matter` record holds the Home card and the matter's page. In Sanity a
+matter is public once it is published with the client agreement box ticked. The
+local presentation is unchanged: named pending matters keep their review pages,
+Home shows approved matters only, and the route stays hidden from the menus.
 
 Built locally with fixtures; the pages still read `content/`. Field ownership is in
 [`sanity/README.md`](../../sanity/README.md#local-matters-and-clients-models).

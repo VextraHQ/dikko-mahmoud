@@ -2,14 +2,10 @@ import type { Rule } from "sanity";
 import { practiceCategories } from "@/content/practice-index";
 import { practiceDetailFields } from "@/lib/editor/practices";
 import {
-  approvalFields,
-  approvalGroup,
-  approvalPreview,
   existingRecord,
   imageField,
   keepPublishedAddress,
   listOrder,
-  pendingByDefault,
   permanentKey,
   required,
   requiredText,
@@ -37,10 +33,8 @@ export const practiceDocument = {
     { name: "summary", title: "Name and card", default: true },
     { name: "detail", title: "Practice page" },
     { name: "people", title: "People" },
-    approvalGroup,
   ],
-  initialValue: pendingByDefault,
-  preview: approvalPreview("title", "category"),
+  preview: { select: { title: "title", subtitle: "category" } },
   fields: [
     {
       name: "title",
@@ -172,7 +166,7 @@ export const practiceDocument = {
       title: "Contact for this practice",
       group: "people",
       description:
-        "Shown as “Your contact” beside the practice page. Choose someone the firm has confirmed. Leave blank, or choose a person who isn’t approved yet, and the panel is hidden.",
+        "Shown as “Your contact” beside the practice page. Choose someone the firm has confirmed. Leave blank and the panel is hidden.",
       ...existingRecord("person"),
     },
     {
@@ -181,12 +175,9 @@ export const practiceDocument = {
       type: "array",
       group: "people",
       description:
-        "Drag to order. Add only people the firm has confirmed for this practice; anyone not approved is left out. Leave empty to hide the section.",
+        "Drag to order. Add only people the firm has confirmed for this practice. Leave empty to hide the section.",
       of: [existingRecord("person")],
       validation: uniqueItems,
     },
-    ...approvalFields(
-      "Choose Approved only after the firm confirms the name, the copy and the people shown. Until then the practice stays off the site, including menus, filters and person cards.",
-    ),
   ],
 };

@@ -59,6 +59,18 @@ function editableFields(node: Field, path = node.name): [string, Field][] {
   ];
 }
 
+describe("pickers", () => {
+  it("choose existing records only", () => {
+    const insight = (schemaTypes as Field[]).find(
+      ({ name }) => name === "insight",
+    );
+    for (const name of ["authors", "practices"])
+      expect(insight?.fields?.find((field) => field.name === name)?.of).toEqual(
+        [expect.objectContaining({ options: { disableNew: true } })],
+      );
+  });
+});
+
 describe("editor help", () => {
   const fields = (schemaTypes as Field[]).flatMap((type) =>
     editableFields(type),

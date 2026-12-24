@@ -1,13 +1,11 @@
 import type { Rule } from "sanity";
 import {
-  approvalFields,
-  approvalGroup,
-  approvalPreview,
+  clientConsent,
+  clientPreview,
   existingRecord,
   keepPublishedAddress,
   line,
   listOrder,
-  pendingByDefault,
   permanentKey,
   required,
   section,
@@ -54,15 +52,14 @@ const matter = {
   name: "matter",
   title: "Selected matter",
   type: "document",
-  initialValue: pendingByDefault,
-  preview: approvalPreview("organisation", "card.category"),
+  preview: clientPreview("organisation", "card.category"),
   groups: [
     { name: "matter", title: "Matter", default: true },
     { name: "card", title: "Home card" },
     { name: "page", title: "Matter page" },
-    approvalGroup,
   ],
   fields: [
+    clientConsent("matter"),
     {
       ...line(
         "organisation",
@@ -93,14 +90,14 @@ const matter = {
       type: "array",
       group: "matter",
       description:
-        "Links at the side of the matter’s page, in the site’s usual practice order. A practice that isn't approved is left out. Leave empty to show none.",
+        "Links at the side of the matter’s page, in the site’s usual practice order. A practice that isn't published is left out. Leave empty to show none.",
       of: [existingRecord("practice")],
       validation: uniqueItems,
     },
     section(
       "card",
       "Home card",
-      "The card on Home. Home shows approved matters only, even in the preview.",
+      "The card on Home, under “Selected matters”.",
       [
         line("category", "Category", "The small label at the top of the card."),
         line(
@@ -186,9 +183,6 @@ const matter = {
         },
       ],
     ),
-    ...approvalFields(
-      "Choose Approved only when the client has agreed to be named and the firm confirms this exact wording. Until then the matter has no public page, card or link.",
-    ),
   ],
 };
 
@@ -196,16 +190,14 @@ const practiceExample = {
   name: "practiceExample",
   title: "Practice page example",
   type: "document",
-  initialValue: pendingByDefault,
-  preview: approvalPreview("organisation", "category"),
-  groups: [{ name: "example", title: "Example", default: true }, approvalGroup],
+  preview: clientPreview("organisation", "category"),
   fields: [
+    clientConsent(),
     {
       name: "practice",
       title: "Practice",
-      group: "example",
       description:
-        "The practice page this example belongs to. It shows once that practice is approved and its page text is filled in.",
+        "The practice page this example belongs to. It shows once that practice is published and its page text is filled in.",
       ...existingRecord("practice"),
       validation: required,
     },
@@ -215,7 +207,6 @@ const practiceExample = {
         "Organisation",
         "The heading of the card: the client’s name as they agreed to have it shown.",
       ),
-      group: "example",
     },
     {
       ...line(
@@ -223,21 +214,17 @@ const practiceExample = {
         "Category",
         "The small label on the card, for example “Contract negotiations”.",
       ),
-      group: "example",
     },
     {
       ...text("matter", "The matter", "One sentence on what it was about."),
-      group: "example",
     },
     {
       ...text("role", "Our role", "One sentence on what the firm did."),
-      group: "example",
     },
     {
       name: "services",
       title: "Relevant services",
       type: "array",
-      group: "example",
       description: "Short bullet points, one per item. Add at least one.",
       of: textItems,
       validation: (rule: Rule) => rule.required().min(1).unique(),
@@ -246,11 +233,7 @@ const practiceExample = {
       ...listOrder(
         "Places the card on the practice page: 1 comes first. Any left blank follow in alphabetical order.",
       ),
-      group: "example",
     },
-    ...approvalFields(
-      "Choose Approved only when the client has agreed to be named here. Approving the practice doesn't approve its examples. With none approved, the section is hidden.",
-    ),
   ],
 };
 
@@ -258,23 +241,20 @@ const client = {
   name: "client",
   title: "Selected client",
   type: "document",
-  initialValue: pendingByDefault,
-  preview: approvalPreview("name"),
-  groups: [{ name: "client", title: "Client", default: true }, approvalGroup],
+  preview: clientPreview("name"),
   fields: [
+    clientConsent(),
     {
       ...line(
         "name",
         "Client name",
         "Shown on Home under “Selected clients”, and read aloud in place of the logo.",
       ),
-      group: "client",
     },
     {
       name: "logo",
       title: "Logo",
       type: "image",
-      group: "client",
       description:
         "Use the file the client supplied, on a transparent or white background. Leave blank to show the name as text.",
       validation: (rule: Rule) => rule.assetRequired(),
@@ -283,11 +263,7 @@ const client = {
       ...listOrder(
         "Places the client in the row: 1 comes first. Any left blank follow in alphabetical order.",
       ),
-      group: "client",
     },
-    ...approvalFields(
-      "Choose Approved only when the client has agreed to their name and logo being shown. With none approved, Home hides the section.",
-    ),
   ],
 };
 

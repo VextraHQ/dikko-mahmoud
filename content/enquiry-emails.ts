@@ -1,4 +1,3 @@
-import { contact } from "@/content/contact";
 import { relationshipNotice } from "@/content/contact-page";
 import { firmBrand } from "@/content/firm";
 
@@ -8,8 +7,6 @@ import { firmBrand } from "@/content/firm";
 export const emailBrand = {
   name: firmBrand.name,
   descriptor: firmBrand.descriptor,
-  address: contact.email,
-  offices: contact.offices,
 };
 
 // Non-breaking spaces, so a line never ends inside the firm's name.

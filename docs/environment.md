@@ -44,15 +44,15 @@ remaining settings are added in the
 | Webhook to the review address   | Sanity project settings (API › Webhooks) | No                  | Phase 7  |
 
 The review dataset comes first; production values are added in phase 9.
-The website switches its CMS-backed reads to the review dataset only with
-`SANITY_CONTENT_MODE=review`. The published-only Viewer token is separate
+The website reads the review dataset only with `SANITY_CONTENT_MODE=review`, and
+never on the live site or while `siteConfig.indexable` is on. The published-only Viewer token is separate
 from the draft-capable Viewer token, which is used only after successful
 Draft Mode authentication. The six Sanity settings are restricted to the
 `feat/sanity-cms` Preview environment. The `review/presentation` branch uses
 the existing, disconnected local content mode for the full presentation.
 The Studio at `/admin` reads the two `NEXT_PUBLIC_SANITY_*` values in
-`sanity/env.ts`. Without a project ID, or with any dataset other than `review`, it
-shows a setup screen instead. They are read as plain
+`sanity/env.ts`. Without a project ID, or with a dataset other than `review` or
+`production`, it shows a setup screen instead. They are read as plain
 `process.env.NEXT_PUBLIC_*` expressions so Next copies them into the Studio's
 browser bundle. The Studio calls `*.api.sanity.io`, which the Report-Only
 security policy in `next.config.ts` logs but does not block; allow those hosts
@@ -97,6 +97,30 @@ Real publish, revision and unpublish events delivered HTTP 200 on 23 December 20
 review site. See
 [Vercel automation bypass](https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/protection-bypass-automation)
 and [Sanity webhook projections](https://www.sanity.io/docs/developer-guides/projections-in-groq-powered-webhooks).
+
+Before it clears the cached pages, the refresh checks that Sanity can be read. If
+it can't, it answers 503, the site keeps its last good pages and Sanity sends the
+event again. That also holds back a withdrawal, which the checklist requires
+fixing before real client content. A read gives up after eight seconds.
+
+### Production settings (prepared and switched off)
+
+Nothing uses these until launch is approved. The website accepts a `production`
+dataset only when all of these are set in the hosting provider's **Production**
+environment. The Studio does not check the environment yet; that and two other
+fixes are on the [checklist](handover-checklist.md):
+
+| Setting                                                                         | Value                                            |
+| ------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `SANITY_CONTENT_MODE`                                                           | `production`                                     |
+| `NEXT_PUBLIC_SANITY_DATASET`                                                    | `production`                                     |
+| `NEXT_PUBLIC_SANITY_PROJECT_ID`                                                 | The firm's project                               |
+| `SANITY_API_READ_TOKEN`, `SANITY_API_PREVIEW_TOKEN`, `SANITY_REVALIDATE_SECRET` | New values for production, never the review ones |
+
+Production needs its own webhook, with the filter and projection above, and the
+live address as an allowed Studio origin. The live site refuses the review
+dataset, and every other deployment refuses production. With
+`SANITY_CONTENT_MODE` empty the site uses `content/`.
 
 ## Security headers
 

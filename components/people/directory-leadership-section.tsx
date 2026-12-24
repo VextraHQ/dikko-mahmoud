@@ -24,6 +24,7 @@ export function DirectoryLeadershipSection({
     >
       <SiteLink
         href={routes.person(person.slug)}
+        available
         scroll={false}
         aria-label={`${person.name}, ${person.role}`}
         className="group block self-start rounded-xl"
@@ -93,6 +94,7 @@ export function DirectoryLeadershipSection({
         <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1">
           <SiteLink
             href={routes.person(person.slug)}
+            available
             scroll={false}
             className="text-primary decoration-primary/40 hover:decoration-primary inline-flex min-h-11 items-center gap-3 text-sm underline underline-offset-4"
           >

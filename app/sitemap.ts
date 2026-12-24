@@ -3,14 +3,14 @@ import { connection } from "next/server";
 import { getSiteUrl } from "@/lib/metadata";
 import { getSiteSitemapEntries } from "@/lib/insights/repository";
 import { readSiteContent } from "@/lib/editor/site-content";
-import { reviewContentEnabled } from "@/lib/editor/sanity-review";
+import { cmsEnabled } from "@/lib/editor/sanity-review";
 import { launchedRoutes, routes } from "@/lib/routes";
 
 // Lists only live pages, so it grows automatically as pages launch.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Vercel cached the generated metadata route across document publishes in
   // the protected review. Render it per request while reusing the tagged data.
-  if (reviewContentEnabled()) await connection();
+  if (cmsEnabled()) await connection();
   const siteUrl = getSiteUrl();
   const lastModified = new Date();
   const review = await readSiteContent(true);

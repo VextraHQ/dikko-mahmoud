@@ -64,23 +64,39 @@ detailed decisions and evidence.
 ## 5. Sanity integration and migration
 
 - [x] Phases 0–8 review implementation and hosted technical walkthrough:
-      Studio at /admin, approval and revision protection, all connected models,
+      Studio at /admin, all connected models,
       authenticated draft preview and signed publish/refresh webhook.
       See the [Sanity review handoff](archive/handoffs/sanity-review-2026-12-23.md)
       and [integration plan](integrations/sanity.md).
-- [ ] Confirm account ownership, named editor/approver, service plan and
+- [x] Simpler publishing built locally (24 December): Sanity's own Publish, a
+      required client agreement box on matters, examples and clients, a shorter
+      menu and editing guide, and production settings prepared but switched off.
+- [x] Signed-in Studio check passed locally: create, edit, preview, publish,
+      unpublish and delete with temporary samples (24 December).
+- [ ] Deploy the simpler publishing to the review site and check it there.
+- [ ] Find the Sanity trial's end date and choose the ongoing plan before it.
+      When a trial ends or a project moves to the Free plan, Sanity makes private
+      datasets public, and upgrading later does not make them private again.
+- [ ] Confirm account ownership, named Administrator and Editor and
       asset access strategy. Review read and preview tokens expire on
       22 January 2027. Direct file access requires attention before sensitive
       material is uploaded.
+- [ ] **High, before any real client content:** unpublishing a matter, client or
+      practice example must clear it from the website even while Sanity cannot be
+      read. Today the refresh answers 503 and the cached copy stays up. Ordinary
+      updates should still keep the last good copy
+      (`app/api/sanity/revalidate/route.ts`).
 - [ ] Confirm existing draft content against the firm's approved sources.
       After production approval, migrate the core firm and office information,
       agreed practices, up to 30 profiles, five Insights and six approved
-      matters into Sanity. Entry, review and approval precede publication.
+      matters into Sanity. Only firm-approved content is published, and each
+      client agreement is confirmed first. Publish the founder's profile with
+      the address `ab-mahmoud`, which Home and The Firm look for.
       Preserve existing addresses and exclude the 27 demo articles.
 - [ ] Verify final references, media, downloads, filtering, preview and
       publication on the migrated catalogue. Exercise missing/empty records
-      and provider failures. The independent signed-in Editor/approver
-      walkthrough is deferred to training by Hassan.
+      and provider failures. The independent signed-in Editor walkthrough
+      is deferred to training by Hassan.
 
 ## 6. Enquiry delivery and email
 
@@ -95,6 +111,11 @@ See [email integration](integrations/email.md) and [environment settings](enviro
       replacement.
 - [ ] Configure Turnstile and Upstash for the approved environment and complete
       live spam, rate-limit and idempotency wiring.
+- [ ] **Medium, before live enquiries:** accept an enquiry about a practice added
+      in Sanity when Sanity goes down before the visitor submits. Today the form
+      rejects it. Send it to the firm's confirmed fallback inbox and add a test
+      with a practice that exists only in Sanity
+      (`app/(site)/contact/actions.ts`).
 - [ ] Verify actual firm notification, visitor receipt, reply-to, failure/timeout
       and retry behaviour, and bounce handling. Test the templates in real
       mail clients and confirm the firm's intake owner. Enable live delivery
@@ -107,8 +128,12 @@ See [email integration](integrations/email.md) and [environment settings](enviro
       Preserve existing email service during any DNS changes.
 - [ ] Obtain old-site backup, public URL inventory and access; prepare up to
       25 agreed permanent redirects. Verify each destination and updated links.
+- [ ] **Medium, before production access:** give the Studio the website's
+      environment check, since `/admin` accepts the production dataset on a review
+      deployment (`sanity/env.ts`). Make an indexable live site stop on an invalid
+      CMS setting instead of loading demo content (`lib/editor/sanity-review.ts`).
 - [ ] Configure authorised production dataset, secrets, URLs, HTTPS and service
-      integrations. Agree backup ownership, restore a sample into an isolated
+      integrations ([settings](environment.md#production-settings-prepared-and-switched-off)). Agree backup ownership, restore a sample into an isolated
       dataset and verify deployment rollback.
 - [ ] Complete final release checks with approved content: responsive and
       cross-browser layouts, accessibility, performance, links, form delivery,
@@ -126,9 +151,9 @@ See [email integration](integrations/email.md) and [environment settings](enviro
 - [ ] Confirm firm ownership and delegated access, remove temporary permissions
       and agree the contact for enquiries, service alerts and recovery.
 - [ ] Record a short CMS tutorial and provide the written editing guide and
-      one staff training session. Include editing, media, preview, approval,
-      publishing and withdrawal, plus the deferred independent Editor/approver
-      and remaining signed-in UI checks.
+      one staff training session. Include editing, media, preview, client
+      agreement, publishing and unpublishing, plus the deferred independent
+      Editor walkthrough.
 - [ ] Record final acceptance and actual launch date. Verify search ownership,
       submit the sitemap and inspect representative public URLs after launch.
 

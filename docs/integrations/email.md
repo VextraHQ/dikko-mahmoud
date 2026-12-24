@@ -89,8 +89,9 @@ or rejection says nothing about the attempt that may already have arrived.
   the firm's name, one line per office, then the email address and Privacy
   Policy, on white: law firms' own footers are office directories with quiet
   legal links.
-  Office details come from `content/contact.ts`, so they await the same
-  confirmation as the site's footer. Phone numbers are left out.
+  Office details come from the published Site settings when Sanity is connected,
+  otherwise from `content/contact.ts`. They await the same confirmation as the
+  site's footer. Phone numbers are left out.
 - **Notification:** laid out like the cover of a case file, with no logo or
   images, so nothing is blocked. A navy title block holds "New enquiry". A
   pale-blue band shows the reason (with the area of law or topic) and the

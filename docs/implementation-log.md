@@ -1151,3 +1151,65 @@ Hassan authorised setting up Turnstile and Upstash while the firm confirms
 its domain and content. Account provisioning and review testing are the
 next steps; the enquiry form remains simulated and live Resend delivery
 remains gated.
+
+## 2026-12-24 — Simpler CMS publishing
+
+Hassan approved replacing the custom approval system with Sanity's own edit,
+preview and publish. Removed the approval statuses, version fingerprints,
+approver role check and custom Publish button. Publishing is now the approval,
+with two built-in roles: Administrator and Editor.
+
+- **Client agreement.** Matters, practice page examples and clients have one
+  required box, "The client has agreed to be named on the website". Publish stays
+  off until it is ticked, the website checks it again, and a duplicate starts
+  unticked.
+- **Menu and help.** Insights, People and Practice areas open straight to their
+  records, Matters and clients moved to the first screen, and the Editing guide
+  was rewritten around making a change and taking something off the website.
+- **Preview.** A draft previews as it will publish, legal text included. "Leave
+  preview" loads a fresh page, so its banner goes away.
+- **Outages.** The refresh webhook checks that Sanity can be read before clearing
+  cached pages. Reads give up after eight seconds. The enquiry form falls back to
+  the site's own contact details.
+- **Launch.** Breadcrumbs, back links and the leadership card link to CMS records
+  once the site is indexable. Search engine details and the visitor receipt use
+  the published contact details. Production settings are prepared and off.
+
+Main files: `sanity/`, `lib/editor/sanity-review.ts`, `lib/editor/records.ts`,
+`app/api/sanity/revalidate/route.ts`, `app/(site)/contact/actions.ts`,
+`lib/structured-data.ts` and the shared link components. Rules are in
+[the Sanity plan](integrations/sanity.md) and `sanity/README.md`.
+
+Checks: format, lint, typecheck, 378 tests, Sanity schema validation (no errors
+or warnings) and the fixture build passed. Hassan
+approved removing `@noble/hashes`, which only the old approval code used, and Knip
+is clean. Review and
+launch builds were also run in an isolated copy against a fake Sanity server:
+no draft or unagreed client appeared on 15 pages, pages stayed up while Sanity
+was down or hanging after a publish, and an unpublished matter disappeared at
+once. The fake server does not prove how the hosted Sanity API behaves.
+
+Checked the signed-in Studio on localhost against the review dataset, on desktop
+and 375px wide, light and dark, though not every screen in every combination.
+With Hassan's approval, removed the old approval fields from the sample author,
+practice and draft article, then used temporary records:
+
+- An unticked client could not be published; ticked, it published and reached
+  Home. An edit showed only in the preview until published, and "Leave preview"
+  cleared the banner. A duplicate started unticked.
+- Unpublishing took the client off Home. Sanity refused to unpublish a practice
+  that an example still used, named the example and changed nothing.
+- All four temporary records were deleted afterwards.
+- Fixed in the Editing guide: missing step numbers, where Unpublish is (under
+  **Published** at the top of a record), and the empty screen that follows it.
+
+Open: the published sample article keeps its old fields, which the website
+ignores, until its draft is published. Nothing is deployed, so the refresh webhook
+and preview still need a check on the review site with the new code. The check used
+Hassan's own account, so an Editor account is still untested.
+
+Codex reviewed the change on 24 December and approved it for the protected review
+site. It reran the checks and found three issues that belong to launch preparation,
+now on the [checklist](handover-checklist.md): withdrawals during a Sanity outage,
+enquiries about a practice that exists only in Sanity, and environment checks for
+the Studio and the live site.

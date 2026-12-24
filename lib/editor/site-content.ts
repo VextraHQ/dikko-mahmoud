@@ -3,7 +3,7 @@ import { getPractice } from "@/content/practice-catalogue";
 import {
   prepareReviewDocuments,
   readReviewSnapshot,
-  reviewContentEnabled,
+  cmsEnabled,
   reviewPreview,
   type ReviewSnapshot,
 } from "@/lib/editor/sanity-review";
@@ -116,7 +116,7 @@ export function projectSiteContent(
 
 /** Local mode keeps the existing catalogue. */
 export const readSiteContent = cache(async (publishedOnly = false) => {
-  if (!reviewContentEnabled()) return null;
+  if (!cmsEnabled()) return null;
   const allowPreview = !publishedOnly && (await reviewPreview());
   return projectSiteContent(await readReviewSnapshot(allowPreview), {
     allowPreview,

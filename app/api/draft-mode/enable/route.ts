@@ -1,13 +1,10 @@
 import { createClient } from "next-sanity";
 import { defineEnableDraftMode } from "next-sanity/draft-mode";
 import { isReviewPreviewPath } from "@/lib/routes";
-import {
-  reviewContentEnabled,
-  reviewSettings,
-} from "@/lib/editor/sanity-review";
+import { cmsEnabled, cmsSettings } from "@/lib/editor/sanity-review";
 
 export async function GET(request: Request) {
-  if (!reviewContentEnabled() || !process.env.SANITY_API_PREVIEW_TOKEN)
+  if (!cmsEnabled() || !process.env.SANITY_API_PREVIEW_TOKEN)
     return new Response("Preview unavailable", { status: 404 });
 
   const address = new URL(request.url);
@@ -26,7 +23,7 @@ export async function GET(request: Request) {
   )
     return new Response("Invalid preview destination", { status: 400 });
 
-  const { project, dataset } = reviewSettings();
+  const { project, dataset } = cmsSettings();
   const client = createClient({
     projectId: project,
     dataset,

@@ -1,6 +1,5 @@
 import type { Rule } from "sanity";
 import { insightTypes } from "@/types/insights";
-import { approverOnly } from "./approval";
 import {
   existingRecord,
   keepPublishedAddress,
@@ -239,11 +238,11 @@ export const insightDocument = {
   groups: [
     { name: "article", title: "Article", default: true },
     { name: "media", title: "Images and download" },
-    { name: "publication", title: "Dates and approval" },
+    { name: "publication", title: "Dates" },
   ],
-  initialValue: { type: "article", publicationStatus: "pending" },
+  initialValue: { type: "article" },
   preview: {
-    select: { title: "title", subtitle: "publicationStatus", media: "image" },
+    select: { title: "title", subtitle: "authors.0.name", media: "image" },
   },
   fields: [
     {
@@ -397,37 +396,6 @@ export const insightDocument = {
             Date.parse(value) >= Date.parse(String(document.publishedAt)) ||
             "The revision must be on or after the publication date.",
         ),
-    },
-    {
-      name: "publicationStatus",
-      title: "Firm publication approval",
-      type: "string",
-      group: "publication",
-      description:
-        "Only the approver can change this. Choose Approved after the firm gives consent for the article and its media. Any later edit sends it back to Pending.",
-      options: {
-        list: [
-          { title: "Pending", value: "pending" },
-          { title: "Approved", value: "approved" },
-          { title: "Withheld", value: "withheld" },
-        ],
-      },
-      readOnly: approverOnly,
-      validation: required,
-    },
-    {
-      name: "decidedFingerprint",
-      title: "Decided version",
-      type: "string",
-      hidden: true,
-      readOnly: true,
-    },
-    {
-      name: "decidedRevision",
-      title: "Decision revision",
-      type: "string",
-      hidden: true,
-      readOnly: true,
     },
   ],
 };

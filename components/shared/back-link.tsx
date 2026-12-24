@@ -29,6 +29,7 @@ export function BackLink({
     >
       <SiteLink
         href={href}
+        available
         className="text-primary group/back inline-flex min-h-11 shrink-0 items-center gap-2 rounded-sm font-semibold underline-offset-4 hover:underline"
       >
         <ArrowLeft
@@ -46,6 +47,7 @@ export function BackLink({
           {trail.href ? (
             <SiteLink
               href={trail.href}
+              available
               className="text-muted-foreground hover:text-primary min-w-0 truncate rounded-sm underline-offset-4 hover:underline"
             >
               {trail.label}

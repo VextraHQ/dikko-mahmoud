@@ -5,7 +5,7 @@ import {
   getInsightSlugs,
   getSiteRelatedInsights,
 } from "@/lib/insights/repository";
-import { reviewContentEnabled } from "@/lib/editor/sanity-review";
+import { cmsEnabled } from "@/lib/editor/sanity-review";
 import {
   insightArticleMetadata,
   insightStructuredData,
@@ -15,7 +15,7 @@ import { getSiteUrl } from "@/lib/metadata";
 import { routes } from "@/lib/routes";
 
 export function generateStaticParams() {
-  if (reviewContentEnabled()) return [];
+  if (cmsEnabled()) return [];
   return getInsightSlugs().map((id) => ({ id }));
 }
 

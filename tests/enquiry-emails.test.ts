@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { EnquiryNotification } from "@/components/email/enquiry-notification";
 import { EnquiryReceipt } from "@/components/email/enquiry-receipt";
 import { enquiryReasons } from "@/content/contact-page";
+import { contact } from "@/content/contact";
 import {
   emailBrand,
   notificationEmail,
@@ -204,10 +205,25 @@ describe("visitor receipt", () => {
   it("lists every office at the foot, and says which is a liaison office", async () => {
     const { text: rendered } = await renderEmail(createElement(EnquiryReceipt));
     const text = rendered.replaceAll("\u00a0", " ");
-    for (const { city, address, note } of emailBrand.offices) {
+    for (const { city, address, note } of contact.offices) {
       expect(text).toContain(city);
       expect(text).toContain(address);
       if (note) expect(text).toContain(note);
     }
+  });
+
+  it("uses the contact details it is given", async () => {
+    const [office] = contact.offices;
+    const { text } = await renderEmail(
+      createElement(EnquiryReceipt, {
+        contact: {
+          email: "sample@example.com",
+          offices: [{ ...office, city: "Sample city" }],
+        },
+      }),
+    );
+    expect(text).toContain("sample@example.com");
+    expect(text).toContain("Sample city");
+    expect(text).not.toContain(contact.email);
   });
 });

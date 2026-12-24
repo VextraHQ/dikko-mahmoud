@@ -49,7 +49,9 @@ export function PageTrail({
                     </BreadcrumbPage>
                   ) : (
                     <BreadcrumbLink asChild>
-                      <SiteLink href={item.href}>{item.label}</SiteLink>
+                      <SiteLink href={item.href} available>
+                        {item.label}
+                      </SiteLink>
                     </BreadcrumbLink>
                   )}
                 </BreadcrumbItem>

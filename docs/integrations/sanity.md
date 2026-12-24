@@ -2,10 +2,11 @@
 
 **Status:** The review-only scope and Studio design are approved. Hosted
 published-content reads, authenticated draft preview, signed refresh and the
-Phase 8 content models passed on 23 December 2026. The separate Editor-role
-and remaining Studio UI walkthroughs are scheduled for firm training. The
+Phase 8 content models passed on 23 December 2026; the
 [evidence and handoff](../archive/handoffs/sanity-review-2026-12-23.md) record
-the checks and outstanding gates.
+them. On 24 December Hassan replaced the custom approval system with Sanity's
+own Publish button and one client agreement box. Where a dated handoff or log
+entry describes approvals, this file is the current rule.
 
 This file is the one Sanity plan: decisions, phases, Studio design and content
 scope. Other documents link here and keep only their own job:
@@ -42,25 +43,32 @@ and malformed references drop rather than fail, and practices and offices are
 listed by one rule each (`listedPractices`, `listedOffices`) wherever they
 appear. See `sanity/README.md` → References and listing rules.
 
-## Two gates before anything is public
+## What makes a record public
 
-1. The Studio **Publish** action.
-2. **Firm publication approval** set to Approved (`pending`, `approved`,
-   `withheld`). This is its own field, not Sanity's draft/published state.
-   `lib/publication.ts` keeps deciding what renders.
+1. An Editor or Administrator presses **Publish**. Drafts show only in the
+   signed-in preview.
+2. A selected matter, practice page example or selected client also needs
+   **The client has agreed to be named on the website** ticked. Publish stays off
+   until it is, and the website leaves the record out without it.
 
-Either one missing means the record is not on the site.
+There is no second reviewer, approval status or approval history. The rule is
+`recordStatus` in `lib/editor/sanity-review.ts`. The local presentation keeps the
+`publicationStatus` values in `content/`; Sanity records have none.
+
+To take a record off the website, use **Unpublish**. Unticking the box only stops
+the next publish; the live version stays until it is unpublished. Sanity warns
+when other records still use the one being unpublished.
 
 ## Decisions and owners
 
-| Decision                   | Starting point                                                                                                                                                                                                                                      | Owner                                                                                 |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Scope of the exception     | Allow review-only Studio and dataset work first. Widen it explicitly when a phase needs protected hosting or production access.                                                                                                                     | Hassan                                                                                |
-| Project and Studio         | The firm owns the Sanity project. Run Studio locally against a `review` dataset first. The editor-facing address is `/admin` within the site.                                                                                                       | Hassan approves the setup. The firm approves ownership, access and the plan.          |
-| Editors and approver       | A named firm administrator, editors and one approver. Vextra gets the access setup needs; the website gets a read-only key. If the plan can't stop editors changing the approval field, the firm agrees a working rule before real content goes in. | The firm names people and approves permissions. Hassan checks what the plan enforces. |
-| Review and production data | A private review dataset with disposable samples. Production is set up in phase 9. Agree which data may go into each dataset before importing client material.                                                                                      | Hassan approves the design. The firm approves visibility and any paid plan.           |
-| Files and photos           | A harmless sample PDF or TXT and image for the pilot. Agree who clears uploads and how restricted files are stored before any sensitive upload.                                                                                                     | The firm approves rights and access. Hassan approves delivery.                        |
-| Demo Insights articles     | Delete them, or replace them one for one with approved articles. They never count as firm content.                                                                                                                                                  | Hassan and the firm                                                                   |
+| Decision                   | Starting point                                                                                                                                                                                                                       | Owner                                                                        |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| Scope of the exception     | Allow review-only Studio and dataset work first. Widen it explicitly when a phase needs protected hosting or production access.                                                                                                      | Hassan                                                                       |
+| Project and Studio         | The firm owns the Sanity project. Run Studio locally against a `review` dataset first. The editor-facing address is `/admin` within the site.                                                                                        | Hassan approves the setup. The firm approves ownership, access and the plan. |
+| Roles                      | Sanity's built-in roles: Administrator (the firm's owner and Vextra) and Editor (whoever manages content). Both can publish. Contributor, which can't publish, is there if the firm wants it later. The website gets read-only keys. | The firm names people and approves permissions.                              |
+| Review and production data | A private review dataset with disposable samples. Production is set up in phase 9. Agree which data may go into each dataset before importing client material.                                                                       | Hassan approves the design. The firm approves visibility and any paid plan.  |
+| Files and photos           | A harmless sample PDF or TXT and image for the pilot. Agree who clears uploads and how restricted files are stored before any sensitive upload.                                                                                      | The firm approves rights and access. Hassan approves delivery.               |
+| Demo Insights articles     | Delete them, or replace them one for one with approved articles. They never count as firm content.                                                                                                                                   | Hassan and the firm                                                          |
 
 Privacy depends on the plan and dataset. A private dataset restricts document
 queries, but ordinary image and file links can be opened by anyone who has the
@@ -90,16 +98,9 @@ proof that it works. The checklist (§5) records the proof.
 No service is connected. Review the [Studio mockup](#studio-design) and record
 the exact revision that is approved.
 
-- **Approval view.** Status lists in the menu (Needs firm approval, Approved,
-  Withheld) and a badge next to Publish. The footer shows the Studio
-  publication state and the firm's approval side by side.
-- **Revising an approved article.** Walk through editing one: the approved
-  version stays public while the revision goes through approval. Decide the
-  steps (for example, the revision stays a draft until the approver confirms,
-  then it is published) so publishing a revision never takes the approved
-  version offline.
+- **Publishing.** Sanity's own draft and published states, badges and Publish
+  button. The published version stays live while a draft is edited.
 - **Editing rules.**
-  - New Insights and People start as Pending.
   - The editor confirms the public publication date; it is not filled in for
     them.
   - Summary length is a warning only. Alt text is required whenever an image
@@ -129,7 +130,7 @@ the exact revision that is approved.
 
 - **Before:** the decisions table above is settled for the pilot.
 - **Build:** the firm's administrator creates the project and the `review`
-  dataset only, then invites the editors, the approver and Vextra. Production
+  dataset only, then invites the editors and Vextra. Production
   waits for phase 9.
 - **Proof:** each person can sign in with the role agreed. The log names the
   project owner and dataset, never credentials.
@@ -155,22 +156,17 @@ the exact revision that is approved.
   approved navigation, fixed Home selection and field help. Seed one
   disposable article, author and practice, named so they are easy to remove.
   Real office assignments wait for the confirmed roster.
-- **Proof:** with editor and approver accounts, check sign-in, permissions,
-  validation, reference labels, address locks, draft/publish, crop and alt
-  text, the optional download and the removal actions from phase 1. Confirm on
-  the hosted API that a decision becomes the draft's revision, that an edit made
-  during approval or publishing is refused and the live version stays, that
-  choosing a status with no draft starts one from the live version, and that
-  restoring an Approved, Withheld or deleted record needs a fresh decision.
+- **Proof:** with an Editor account, check sign-in, permissions, validation,
+  reference labels, address locks, draft/publish, crop and alt text, the
+  optional download, the client agreement box and the removal actions from
+  phase 1.
 
 ### 5. Published Insights reads
 
 - **Before:** Hassan accepts the Studio pass and authorises the protected
   review site and its read key.
 - **Build:** connect only Insights through the existing repository. Read the
-  published perspective and keep firm approval as the second gate. Recheck the
-  approval fingerprint (`approvalState` in `sanity/approval.ts`), so a record
-  changed outside the Studio's Publish button never appears. Layouts,
+  published perspective only. Layouts,
   URLs and routes stay the same. A failed query shows the error state, never
   demo records; an empty result shows the empty state. Local mode keeps the
   sample catalogue.
@@ -188,11 +184,11 @@ the exact revision that is approved.
   on the server and out of shared caches. The review site stays protected and
   no-index. Entering and leaving preview use known internal addresses only.
 - **Proof:** a test editor changes the title and cover image; their preview
-  shows the edit while the public view keeps the approved version. Preview
+  shows the edit while the public view keeps the published version. Preview
   compares each draft's address and key with the published version: an
   unfinished draft or an attempted rename keeps the existing address, as the
   local tests already require. Check a signed-out browser, leaving preview,
-  pending and withheld records, missing files and direct file access.
+  client records without agreement, missing files and direct file access.
 
 ### 7. Refresh after publish
 
@@ -204,7 +200,8 @@ the exact revision that is approved.
   withdrawal and deletion, including Home selection, author and practice
   changes. The review webhook setup is documented in [environment.md](../environment.md#review-refresh-webhook).
 - **Proof:** a request with a bad signature, or for the wrong environment, is
-  rejected and changes nothing. A new article and a changed image reach the
+  rejected and changes nothing. If Sanity can't be read, the refresh answers 503
+  and the cached pages stay; Sanity sends the event again. A new article and a changed image reach the
   site without a redeploy; a withdrawn article and its file disappear.
   [Signed webhooks](https://www.sanity.io/docs/nextjs/validating-sanity-webhooks-nextjs)
 
@@ -226,7 +223,7 @@ the exact revision that is approved.
    on 20 December 2026; review-mode server reads are wired on 23 December. Live editor verification remains open._
 
 - **Proof per batch:** one editor walkthrough, one record traced to every page
-  that shows it, and tests for empty, draft, approved and withheld cases. Note
+  that shows it, and tests for empty, draft and published cases. Note
   which fields editors own and which stay in code.
 
 ### 9. Production, migration and handover
@@ -235,12 +232,16 @@ the exact revision that is approved.
   confirms production ownership, editor access, data and file permissions, and
   the approved content list. Going public needs separate written approval.
 - **Build:** set up the production dataset and settings. Import approved
-  material only.
+  material only. The code is ready and switched off: the live site reads the
+  `production` dataset only once `SANITY_CONTENT_MODE=production` and the other
+  [production settings](../environment.md#production-settings-prepared-and-switched-off)
+  are added. Publish the founder with the address `ab-mahmoud`, which Home and The
+  Firm look for.
 - **Proof:** references, address stability, direct file access and
   approved-only output are checked. A backup is restored into an isolated
   dataset (see [`environment.md`](../environment.md#backups-and-recovery)).
   Deployment rollback is rehearsed and documented apart from content recovery.
-  Editors are trained on draft, review, publish and withdraw, and the firm has
+  Editors are trained on draft, preview, publish and unpublish, and the firm has
   the editing guide and named owners for access, billing and recovery.
 
 ## Studio design
@@ -248,7 +249,7 @@ the exact revision that is approved.
 The [Studio mockup](https://claude.ai/artifact/6hN8WBP5WmR3mEk5268QAi) is a
 wireframe for phase 1. It follows Sanity's layout (Structure and Presentation
 tools, panes, field groups, the publish bar) but not its exact look. Its seven
-screens: approval lists, the Insight editor, the live preview, the person
+screens (the approval lists were later dropped): the Insight editor, the live preview, the person
 editor, the fixed Home page, Site settings with roles, and an office.
 
 The Home schema covers featured Insights, people and practices. Office contact
@@ -256,17 +257,16 @@ details and Site settings have their own forms (batch 8.2).
 
 Rules for every screen:
 
-- Menu by task: Home page, Insights, People and Practice areas are directly
-  accessible. Firm information contains The Firm, Matters and clients, SME
-  retainer, FAQs, Privacy and Terms; Management contains Offices, Site settings
-  and the Editing guide. Collection menus open All first, with Needs firm
-  approval and Withheld shortcuts. Each record still displays its approval
-  state. Careers and Awards are held.
+- Menu by task. Home, Insights, People, Practice areas and Matters and clients
+  come first; Insights, People and Practice areas open straight to their
+  records. Then Firm information (The Firm, SME retainer, FAQs, Privacy and
+  Terms), Management (Offices, Site settings) and the Editing guide. Careers and
+  Awards are held.
 - Group fields by what the editor sees on the page. Titles, help text and
   previews use plain words, not schema names. Help says where a value appears,
   how to fill it and what happens when it's blank.
 - References, not copied text, for authors, practices, offices and Home
-  features. Pickers show useful details (role, city, status).
+  features. Pickers show useful details (role, city).
 - Show crop guidance beside the image field and preview the main desktop and
   mobile crops. Keep originals, alt text, credits and focal points.
 - Layout and interaction stay in code. Editors fill the agreed content slots;
@@ -325,7 +325,7 @@ Since batch 8.2 the `office` document also holds the address, phone, note and ma
 position, and Site settings holds the hours, the general email and an ordered
 list of office references. An office exists once, and renaming it never breaks
 people's references or `?office=` links. Home's own sections list no offices, so
-only Site settings orders them. Local mode reads `content/contact.ts`; connected review mode reads the verified Site settings and office documents.
+only Site settings orders them. Local mode reads `content/contact.ts`; connected review mode reads the published Site settings and office documents.
 
 ### Fields
 
@@ -347,7 +347,7 @@ Start from the TypeScript types; they are the contract.
 - A public address never changes without an agreed redirect.
 - Each batch: list the fields, review the editing workflow, write the schema
   and adapter, then check the existing pages with fixtures and approved
-  content. Check references, address stability and approval filtering before
+  content. Check references, address stability and draft filtering before
   retiring local records. Demo articles are never migration content.
 
 ## How a batch is reviewed
@@ -368,9 +368,9 @@ checks, firm approvals and launch approval separate in the checklist.
 - Presentation components use the content adapters. Sanity imports stay in the
   server integration and Studio.
 - Existing tests pass against the Sanity adapters with fixture data.
-- Unapproved content cannot render on an indexable site.
-- An editor can add an article, preview it, get it approved and publish it
-  without a developer.
+- Drafts, and clients who haven't agreed to be named, cannot render on an
+  indexable site.
+- An editor can add an article, preview it and publish it without a developer.
 
 ## Accounts and handover
 

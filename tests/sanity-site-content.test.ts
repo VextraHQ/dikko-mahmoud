@@ -1,19 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { decisionEvidence } from "@/sanity/approval";
+import { legalPresentation } from "@/content/legal";
 import { projectSiteContent } from "@/lib/editor/site-content";
 import type { ReviewSnapshot } from "@/lib/editor/sanity-review";
 import { createEnquirySchema, practiceFromQuery } from "@/lib/enquiry";
 
-function approved(type: string, id: string, fields: Record<string, unknown>) {
-  const document = { _type: type, _id: id, ...fields };
-  return {
-    ...document,
-    ...decisionEvidence(document, "approved", "decision"),
-    _rev: "published",
-  };
-}
+const published = (
+  type: string,
+  id: string,
+  fields: Record<string, unknown>,
+) => ({ _type: type, _id: id, ...fields });
 
-const person = approved("person", "person-sample", {
+const person = published("person", "person-sample", {
   slug: { current: "sample-person" },
   name: "Sample person",
   role: "Sample role",
@@ -23,23 +20,23 @@ const person = approved("person", "person-sample", {
   practices: [{ _ref: "practice-sample" }],
   offices: [{ _ref: "office-sample" }],
 });
-const practice = approved("practice", "practice-sample", {
+const practice = published("practice", "practice-sample", {
   slug: { current: "sample-practice" },
   title: "Sample practice",
   category: "Advisory",
   summary: "Review sample summary.",
 });
-const office = approved("office", "office-sample", {
+const office = published("office", "office-sample", {
   slug: { current: "sample-office" },
   title: "Sample office",
   address: "Review sample address.",
 });
-const faq = approved("faq", "faq-sample", {
+const faq = published("faq", "faq-sample", {
   page: "home",
   question: "Sample question?",
   answer: "Sample answer.",
 });
-const settings = approved("siteSettings", "siteSettings", {
+const settings = published("siteSettings", "siteSettings", {
   email: "example@example.com",
   hours: "Sample hours",
   officeSummary: "Sample office",
@@ -57,7 +54,7 @@ const snapshot = (items: object[] = documents) =>
   ({ documents: items, assets: [] }) as ReviewSnapshot;
 
 describe("connected review pages", () => {
-  it("projects the same approved references into the directory, Home, FAQs and settings", () => {
+  it("projects the same published references into the directory, Home, FAQs and settings", () => {
     const content = projectSiteContent(snapshot(), { allowPreview: false });
     expect(content.people[0]).toMatchObject({
       slug: "sample-person",
@@ -75,28 +72,15 @@ describe("connected review pages", () => {
     expect(content.faqs("home")[0]?.answer).toBe("Sample answer.");
   });
 
-  it("keeps private drafts out of normal reads and rejects changed published decisions across models", () => {
+  it("keeps private drafts out of normal reads", () => {
     const draft = {
       ...person,
       _id: "drafts.person-sample",
       name: "Pending revision",
-      publicationStatus: "pending",
     };
-    const changed = { ...practice, title: "Changed without approval" };
-    const both = snapshot([
-      person,
-      draft,
-      changed,
-      office,
-      faq,
-      settings,
-      home,
-    ]);
+    const both = snapshot([...documents, draft]);
     const publicContent = projectSiteContent(both, { allowPreview: false });
     expect(publicContent.people[0]?.name).toBe("Sample person");
-    expect(publicContent.people[0]?.practiceIds).toEqual([]);
-    expect(publicContent.practices).toEqual([]);
-    expect(publicContent.home.practiceIds).toEqual([]);
     expect(
       projectSiteContent(both, { allowPreview: true }).people[0]?.name,
     ).toBe("Pending revision");
@@ -153,5 +137,37 @@ describe("connected review pages", () => {
     expect(content.settings?.contact.offices[0]?.address).toBe(
       "Review sample address.",
     );
+  });
+
+  it("shows a client only once they have agreed to be named", () => {
+    const client = (id: string, clientConsent?: boolean) =>
+      published("client", id, { name: id, clientConsent });
+    const items = [
+      client("agreed", true),
+      client("not-agreed", false),
+      client("never-asked"),
+      { ...client("draft", true), _id: "drafts.draft" },
+    ];
+    const names = (allowPreview: boolean) =>
+      projectSiteContent(snapshot(items), { allowPreview }).clients.map(
+        ({ name, publicationStatus }) => [name, publicationStatus],
+      );
+    expect(names(false)).toEqual([["agreed", "approved"]]);
+    expect(names(true)).toEqual([
+      ["agreed", "approved"],
+      ["draft", "approved"],
+    ]);
+  });
+
+  it("previews a legal draft with its text, and hides it from visitors", () => {
+    const draft = published("legalDocument", "drafts.legal-privacy", {
+      sections: [{ _key: "one", title: "Sample", paragraphs: ["Sample."] }],
+    });
+    const sections = (allowPreview: boolean) =>
+      legalPresentation(
+        projectSiteContent(snapshot([draft]), { allowPreview }).legal[0],
+      ).sections;
+    expect(sections(true)).toHaveLength(1);
+    expect(sections(false)).toEqual([]);
   });
 });

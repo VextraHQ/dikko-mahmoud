@@ -1,13 +1,13 @@
 import { notFound } from "next/navigation";
 import { ExperienceDetailPage } from "@/components/experience/detail-page";
 import { getExperiences, getSiteExperiences } from "@/lib/experience";
-import { reviewContentEnabled } from "@/lib/editor/sanity-review";
+import { cmsEnabled } from "@/lib/editor/sanity-review";
 import { previewOptions } from "@/lib/preview";
 import { createPageMetadata } from "@/lib/metadata";
 import { routes } from "@/lib/routes";
 
 export function generateStaticParams() {
-  if (reviewContentEnabled()) return [];
+  if (cmsEnabled()) return [];
   return getExperiences(previewOptions).map((experience) => ({
     id: experience.matterId,
   }));

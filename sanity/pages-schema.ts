@@ -1,15 +1,11 @@
 import type { Rule } from "sanity";
 import { faqPlaces, practiceFaqPage } from "@/lib/editor/faqs";
 import {
-  approvalFields,
-  approvalGroup,
-  approvalPreview,
   existingRecord,
   imageField,
   line,
   listOrder,
   paragraphItems,
-  pendingByDefault,
   required,
   section,
   text,
@@ -75,7 +71,6 @@ const firmPage = {
   name: "firmPage",
   title: "The Firm",
   type: "document",
-  initialValue: pendingByDefault,
   preview: { prepare: () => ({ title: "The Firm" }) },
   groups: [
     { name: "hero", title: "Top of page", default: true },
@@ -84,7 +79,6 @@ const firmPage = {
     { name: "values", title: "Core values" },
     { name: "process", title: "Working with us" },
     { name: "presence", title: "Our presence" },
-    approvalGroup,
   ],
   fields: [
     section("hero", "Top of page", "The opening heading, text and image.", [
@@ -190,9 +184,6 @@ const firmPage = {
         ),
       ],
     ),
-    ...approvalFields(
-      "Choose Approved only after the firm confirms the whole page, including its images.",
-    ),
   ],
 };
 
@@ -226,12 +217,10 @@ const smePage = {
   name: "smePage",
   title: "SME retainer",
   type: "document",
-  initialValue: pendingByDefault,
   preview: { prepare: () => ({ title: "SME retainer" }) },
   groups: [
     { name: "intro", title: "Introduction", default: true },
     { name: "tracks", title: "Retainer tracks" },
-    approvalGroup,
   ],
   fields: [
     {
@@ -252,9 +241,6 @@ const smePage = {
     },
     retainerTrack("advisory", "Advisory"),
     retainerTrack("secretarial", "Secretarial"),
-    ...approvalFields(
-      "Choose Approved only after the firm confirms the retainer wording.",
-    ),
   ],
 };
 
@@ -262,9 +248,7 @@ const legalDocument = {
   name: "legalDocument",
   title: "Legal document",
   type: "document",
-  initialValue: pendingByDefault,
-  preview: approvalPreview("description"),
-  groups: [{ name: "text", title: "Text", default: true }, approvalGroup],
+  preview: { select: { title: "description" } },
   fields: [
     {
       ...text(
@@ -273,13 +257,11 @@ const legalDocument = {
         "One sentence under the page title, also used in search results.",
         2,
       ),
-      group: "text",
     },
     {
       name: "updatedAt",
       title: "Last updated",
       type: "date",
-      group: "text",
       description:
         "The date readers see. Enter the date the firm approved this wording. Leave blank and the page says the date is awaiting approval.",
     },
@@ -287,9 +269,8 @@ const legalDocument = {
       name: "sections",
       title: "Sections",
       type: "array",
-      group: "text",
       description:
-        "The approved wording, section by section. Drag to order. Enter only text the firm has approved; the page shows none of it until this document is Approved and published.",
+        "The full wording, section by section. Drag to order. Publish only text the firm has approved; until then the page says it is awaiting approval.",
       of: [
         {
           name: "legalSection",
@@ -324,9 +305,6 @@ const legalDocument = {
       ],
       validation: (rule: Rule) => rule.required().min(1),
     },
-    ...approvalFields(
-      "Choose Approved only with the firm’s written approval of this exact wording.",
-    ),
   ],
 };
 
@@ -339,42 +317,31 @@ const faqDocument = {
   name: "faq",
   title: "FAQ",
   type: "document",
-  initialValue: pendingByDefault,
   preview: {
     select: {
       title: "question",
       page: "page",
       practice: "practice.title",
-      status: "publicationStatus",
     },
     prepare: ({
       title,
       page,
       practice,
-      status,
     }: {
       title?: string;
       page?: string;
       practice?: string;
-      status?: string;
-    }) =>
-      approvalPreview("question").prepare({
-        title,
-        status,
-        subtitle:
-          practice ?? faqPlaces.find((place) => place.value === page)?.title,
-      }),
+    }) => ({
+      title,
+      subtitle:
+        practice ?? faqPlaces.find((place) => place.value === page)?.title,
+    }),
   },
-  groups: [
-    { name: "faq", title: "Question and answer", default: true },
-    approvalGroup,
-  ],
   fields: [
     {
       name: "page",
       title: "Page",
       type: "string",
-      group: "faq",
       description:
         "Where the question appears. It is filled in when you start from a page’s own list. Choose Practice area pages for a question about one practice.",
       options: {
@@ -386,7 +353,6 @@ const faqDocument = {
       ...existingRecord("practice"),
       name: "practice",
       title: "Practice area",
-      group: "faq",
       description:
         "The practice area page this question appears on. It shows once that page has its introduction and “needs” text, under the page’s other sections. Questions are optional: a practice with none simply has no FAQ section.",
       hidden: ({ document }: { document?: FaqValues }) =>
@@ -404,7 +370,6 @@ const faqDocument = {
         "Question",
         "Written the way a visitor would ask it.",
       ),
-      group: "faq",
     },
     {
       ...text(
@@ -413,13 +378,11 @@ const faqDocument = {
         "Two or three plain sentences. Don't state fees, turnaround times or promises the firm hasn't confirmed.",
         5,
       ),
-      group: "faq",
     },
     {
       ...listOrder(
         "Places the question on its page: 1 comes first. Any left blank follow in alphabetical order.",
       ),
-      group: "faq",
     },
     {
       ...imageField(
@@ -427,11 +390,7 @@ const faqDocument = {
         "Image",
         "An optional picture beside the answer. Most questions don't need one; leave blank to show text only.",
       ),
-      group: "faq",
     },
-    ...approvalFields(
-      "Choose Approved only after the firm confirms the answer. Until then the question stays off the page, and a page with no approved questions hides its FAQ section.",
-    ),
   ],
 };
 

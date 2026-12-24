@@ -1,8 +1,7 @@
 import { defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
 import { presentationTool } from "sanity/presentation";
-import { ApprovalFormInput } from "./sanity/components/approval-input";
-import { documentActions, documentBadges } from "./sanity/document-actions";
+import { documentActions } from "./sanity/document-actions";
 import { dataset, projectId } from "./sanity/env";
 import { faqTemplates, isFaqTemplate } from "./sanity/faq-templates";
 import { fixedDocuments } from "./sanity/fixed-documents";
@@ -22,7 +21,6 @@ export default defineConfig({
   },
   document: {
     actions: documentActions,
-    badges: documentBadges,
     singletons: fixedDocuments,
     newDocumentOptions: (options, { creationContext }) =>
       creationContext.type === "global"
@@ -32,7 +30,6 @@ export default defineConfig({
   releases: { enabled: false },
   scheduledDrafts: { enabled: false },
   scheduledPublishing: { enabled: false },
-  form: { components: { input: ApprovalFormInput } },
   plugins: [
     structureTool({ structure }),
     presentationTool({

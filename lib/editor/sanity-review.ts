@@ -1,9 +1,13 @@
 import { cache } from "react";
 import { draftMode } from "next/headers";
 import { siteConfig } from "@/content/site";
-import { referenceId, type EditorDocument } from "@/lib/editor/records";
+import {
+  clientConsentTypes,
+  isDraft,
+  referenceId,
+  type EditorDocument,
+} from "@/lib/editor/records";
 import type { PreviewOptions, PublicationStatus } from "@/lib/publication";
-import { approvalState, isDraft } from "@/sanity/approval";
 
 type ReviewDocument = EditorDocument &
   Record<string, unknown> & { _type: string };
@@ -21,26 +25,37 @@ export type ReviewSnapshot = {
   assets: Asset[];
 };
 
-export function reviewContentEnabled() {
-  return process.env.SANITY_CONTENT_MODE === "review";
+/** Production stays off until its settings are added at launch. */
+const contentModes = ["review", "production"];
+
+const contentMode = () => process.env.SANITY_CONTENT_MODE ?? "";
+
+export function cmsEnabled() {
+  return contentModes.includes(contentMode());
 }
 
-/** Only review is permitted, even if the deployment is misconfigured. */
-export function reviewSettings() {
+/**
+ * The live site reads only production, and nothing else can. Review content
+ * never renders on a site that search engines may index.
+ */
+export function cmsSettings() {
   const project = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;
+  const dataset = contentMode();
+  const isProduction = dataset === "production";
   if (
-    siteConfig.indexable ||
-    process.env.VERCEL_ENV === "production" ||
+    !cmsEnabled() ||
     !project ||
     !/^[a-z0-9-]+$/.test(project) ||
-    process.env.NEXT_PUBLIC_SANITY_DATASET !== "review"
+    process.env.NEXT_PUBLIC_SANITY_DATASET !== dataset ||
+    isProduction !== (process.env.VERCEL_ENV === "production") ||
+    (!isProduction && siteConfig.indexable)
   )
-    throw new Error("The website review dataset is not configured.");
-  return { project, dataset: "review" };
+    throw new Error("The website's Sanity dataset is not configured.");
+  return { project, dataset };
 }
 
 export async function reviewPreview() {
-  return reviewContentEnabled() && (await draftMode()).isEnabled;
+  return cmsEnabled() && (await draftMode()).isEnabled;
 }
 
 const query = `{
@@ -48,21 +63,18 @@ const query = `{
   "assets": *[_type in ["sanity.imageAsset", "sanity.fileAsset"]]{_id,url,originalFilename,mimeType,size,metadata{dimensions}}
 }`;
 
-export const reviewContentTag = "sanity-review-content";
+export const cmsContentTag = "sanity-content";
 
-/** Check the untouched Sanity document before adding dereferenced assets. */
-function verifiedDocument(document: ReviewDocument): ReviewDocument {
-  if (document._type === "homePage") return document;
-  const state = approvalState(document);
-  const publicationStatus: PublicationStatus =
-    state === "changed" ? "pending" : state;
-  return {
-    ...document,
-    publicationStatus:
-      !document.publicationStatus && state === "pending"
-        ? undefined
-        : publicationStatus,
-  };
+/**
+ * Publishing in Sanity is the approval, so a draft previews as it will publish.
+ * A record that names a client also needs the client's agreement.
+ */
+function recordStatus(document: ReviewDocument): PublicationStatus {
+  const isAllowed =
+    !clientConsentTypes.includes(document._type) ||
+    document.clientConsent === true;
+  if (isAllowed) return "approved";
+  return isDraft(document) ? "pending" : "withheld";
 }
 
 function hydrateMedia(
@@ -82,7 +94,7 @@ function hydrateMedia(
   );
 }
 
-/** All content adapters use the same raw reads and verified decisions. */
+/** All content adapters use the same reads and the same publishing rule. */
 export function prepareReviewDocuments(
   snapshot: ReviewSnapshot,
   options: PreviewOptions,
@@ -90,35 +102,56 @@ export function prepareReviewDocuments(
   const assets = new Map(snapshot.assets.map((asset) => [asset._id, asset]));
   return snapshot.documents
     .filter((document) => options.allowPreview || !isDraft(document))
-    .map(
-      (document) =>
-        hydrateMedia(verifiedDocument(document), assets) as ReviewDocument,
-    );
+    .map((document) => ({
+      ...(hydrateMedia(document, assets) as ReviewDocument),
+      publicationStatus: recordStatus(document),
+    }));
 }
 
-export const readReviewSnapshot = cache(
-  async (preview = false): Promise<ReviewSnapshot> => {
-    const { project, dataset } = reviewSettings();
-    const token = preview
-      ? process.env.SANITY_API_PREVIEW_TOKEN
-      : process.env.SANITY_API_READ_TOKEN;
-    if (!token) throw new Error("The website review read token is missing.");
-    const url = new URL(
-      `https://${project}.api.sanity.io/v2025-02-19/data/query/${dataset}`,
-    );
-    url.searchParams.set("query", query);
-    url.searchParams.set("perspective", preview ? "raw" : "published");
-    const response = await fetch(url, {
-      headers: { Authorization: `Bearer ${token}` },
-      ...(preview
-        ? { cache: "no-store" as const }
-        : { next: { revalidate: 60, tags: [reviewContentTag] } }),
-    });
-    if (!response.ok)
-      throw new Error(`Sanity review read failed (${response.status}).`);
-    const { result } = (await response.json()) as { result: ReviewSnapshot };
-    if (!Array.isArray(result?.documents) || !Array.isArray(result?.assets))
-      throw new Error("Invalid Sanity review response.");
-    return result;
-  },
+const readTimeoutMs = 8_000;
+
+async function fetchSnapshot(
+  token: string | undefined,
+  perspective: "published" | "raw",
+  caching: RequestInit,
+): Promise<ReviewSnapshot> {
+  const { project, dataset } = cmsSettings();
+  if (!token) throw new Error("The website's Sanity token is missing.");
+  const url = new URL(
+    `https://${project}.api.sanity.io/v2025-02-19/data/query/${dataset}`,
+  );
+  url.searchParams.set("query", query);
+  url.searchParams.set("perspective", perspective);
+  const response = await fetch(url, {
+    headers: { Authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(readTimeoutMs),
+    ...caching,
+  });
+  if (!response.ok) throw new Error(`Sanity read failed (${response.status}).`);
+  const { result } = (await response.json()) as { result: ReviewSnapshot };
+  if (!Array.isArray(result?.documents) || !Array.isArray(result?.assets))
+    throw new Error("Invalid Sanity response.");
+  return result;
+}
+
+export const readReviewSnapshot = cache((preview = false) =>
+  preview
+    ? fetchSnapshot(process.env.SANITY_API_PREVIEW_TOKEN, "raw", {
+        cache: "no-store",
+      })
+    : fetchSnapshot(process.env.SANITY_API_READ_TOKEN, "published", {
+        next: { revalidate: 60, tags: [cmsContentTag] },
+      }),
 );
+
+/** Whether Sanity answers right now, without using the cached copy. */
+export async function canReadPublishedContent() {
+  try {
+    await fetchSnapshot(process.env.SANITY_API_READ_TOKEN, "published", {
+      cache: "no-store",
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}

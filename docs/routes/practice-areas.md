@@ -56,7 +56,7 @@ site conventions and is locally checked rather than Figma-verified.
   (navy when current, clickable) and arrows on the right; services list as bullets. Optional page-specific FAQs reuse
   FaqSection with the shared FAQ heading; no unprovided Corporate FAQ is invented.
   In the CMS model each question picks its practice (`faq` with page "Practice
-  area pages") and shows only once approved and once the practice has its
+  area pages") and shows only once published and once the practice has its
   detail text (`projectPracticeFaqs` in `lib/editor/faqs.ts`).
 - Native no-JS navigation, disclosures and static case list preserve access.
   Reduced motion disables the menu fade and carousel movement. Static cards have
@@ -140,7 +140,7 @@ pages read today. The page itself still reads `content/`.
 - The detail sections appear only when the introduction, "Your needs" heading
   and "Your needs" text are all filled in. Until then the page shows the summary
   and the "being prepared" note, as it does now for eight practices.
-- The contact and people are references, so a withheld person drops out.
+- The contact and people are references, so an unpublished person drops out.
 - Named matters are not in the practice form yet; they need their own consent
   (batch 8.3).
 
@@ -152,4 +152,4 @@ in [`sanity/README.md`](../../sanity/README.md#local-matters-and-clients-models)
 
 ## Connected review
 
-Connected review mode reads the approved practice catalogue, detail, people references, optional FAQs and consent-gated examples from Sanity. The same published catalogue is used for enquiry choices and the share image. The live sample practice opened successfully.
+Connected review mode reads the published practice catalogue, detail, people references, optional FAQs and consent-gated examples from Sanity. The same published catalogue is used for enquiry choices and the share image. The live sample practice opened successfully.

@@ -6,12 +6,14 @@ import {
 } from "sanity/structure";
 import { beforeAll, describe, expect, it } from "vitest";
 import config from "@/sanity.config";
+import { studioSetupProblem } from "@/sanity/env";
 import { fixedDocuments } from "@/sanity/fixed-documents";
 import { structure } from "@/sanity/structure";
 
 type MenuItem = {
   type: string;
   title: string;
+  schemaType?: { name: string };
   child: { type: string; options?: object; items?: MenuItem[] };
   initialValueTemplates?: { templateId: string }[];
 };
@@ -57,74 +59,62 @@ describe("Studio menu, built by Sanity without a project", () => {
     expect([config].flat()[0].basePath).toBe("/admin");
   });
 
+  const titles = (list?: MenuItem[]) =>
+    list?.filter(({ type }) => type !== "divider").map(({ title }) => title);
+  const open = (list: MenuItem[] | undefined, name: string) =>
+    list?.find(({ title }) => title === name)?.child.items;
+
   it("lists content by task", () => {
-    expect(items.map(({ title }) => title)).toEqual([
-      "Home page",
+    expect(titles(items)).toEqual([
+      "Home",
       "Insights",
       "People",
       "Practice areas",
+      "Matters and clients",
       "Firm information",
       "Management",
+      "Editing guide",
     ]);
-    const firm = items.find(({ title }) => title === "Firm information");
-    expect(firm?.child.items?.map(({ title }) => title)).toEqual([
-      "The Firm",
-      "Matters and clients",
-      "SME retainer",
-      "FAQs",
-      "Privacy and Terms",
-    ]);
-    const management = items.find(({ title }) => title === "Management");
-    expect(
-      management?.child.items
-        ?.filter(({ type }) => type !== "divider")
-        .map(({ title }) => title),
-    ).toEqual(["Offices", "Site settings", "Editing guide"]);
-    const matters = firm?.child.items?.find(
-      ({ title }) => title === "Matters and clients",
-    );
-    expect(matters?.child.items?.map(({ title }) => title)).toEqual([
+    expect(titles(open(items, "Matters and clients"))).toEqual([
       "Selected matters",
       "Practice page examples",
       "Selected clients",
     ]);
-    const legal = firm?.child.items?.find(
-      ({ title }) => title === "Privacy and Terms",
-    );
-    expect(legal?.child.items?.map(({ title }) => title)).toEqual([
-      "Privacy Policy",
-      "Terms of Use",
+    const firm = open(items, "Firm information");
+    expect(titles(firm)).toEqual([
+      "The Firm",
+      "SME retainer",
+      "FAQs",
+      "Privacy and Terms",
     ]);
-    const faqs = firm?.child.items?.find(({ title }) => title === "FAQs");
-    expect(
-      faqs?.child.items
-        ?.filter(({ type }) => type !== "divider")
-        .map(({ title }) => title),
-    ).toEqual([
+    expect(titles(open(firm, "FAQs"))).toEqual([
       "Home",
       "The Firm",
       "Practice areas",
       "Insights",
       "Contact",
       "Practice area pages",
-      "Needs firm approval",
-      "Withheld",
+    ]);
+    expect(titles(open(firm, "Privacy and Terms"))).toEqual([
+      "Privacy Policy",
+      "Terms of Use",
+    ]);
+    expect(titles(open(items, "Management"))).toEqual([
+      "Offices",
+      "Site settings",
     ]);
   });
 
-  it("offers all content first, with only the decision and withheld shortcuts", () => {
-    for (const [title, allTitle] of [
-      ["Insights", "All articles"],
-      ["People", "All people"],
-      ["Practice areas", "All practice areas"],
-    ]) {
-      const section = items.find((item) => item.title === title);
-      expect(
-        section?.child.items
-          ?.filter(({ type }) => type !== "divider")
-          .map((item) => item.title),
-      ).toEqual([allTitle, "Needs firm approval", "Withheld"]);
-    }
+  it("opens Insights, People and Practice areas straight to their records", () => {
+    const listed = items.flatMap(({ title, schemaType }) =>
+      schemaType ? [[title, schemaType.name]] : [],
+    );
+    expect(listed).toEqual([
+      ["Home", "homePage"],
+      ["Insights", "insight"],
+      ["People", "person"],
+      ["Practice areas", "practice"],
+    ]);
   });
 
   it("offers only repeatable records in the Create menu", () => {
@@ -151,16 +141,20 @@ describe("Studio menu, built by Sanity without a project", () => {
     );
   });
 
-  it("starts a page's new FAQ on that page, as Pending", () => {
+  it("starts a page's new FAQ on that page", () => {
     const template = studio.templates.find(({ id }) => id === "faq-contact");
-    expect(template?.value).toEqual({
-      page: "contact",
-      publicationStatus: "pending",
-    });
+    expect(template?.value).toEqual({ page: "contact" });
     const practice = studio.templates.find(({ id }) => id === "faq-practice");
-    expect(practice?.value).toEqual({
-      page: "practice",
-      publicationStatus: "pending",
-    });
+    expect(practice?.value).toEqual({ page: "practice" });
+  });
+});
+
+describe("Studio setup", () => {
+  it("opens only with a valid project on a known dataset", () => {
+    expect(studioSetupProblem(undefined, undefined)).toContain("No Sanity");
+    expect(studioSetupProblem("not valid!", "review")).toContain("project ID");
+    expect(studioSetupProblem("abc123", "other")).toContain("review");
+    for (const dataset of ["review", "production", undefined])
+      expect(studioSetupProblem("abc123", dataset)).toBeNull();
   });
 });

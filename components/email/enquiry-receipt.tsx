@@ -4,6 +4,7 @@ import {
   emailColors,
   emailStyles,
 } from "@/components/email/email-shell";
+import { contact as siteContact } from "@/content/contact";
 import { emailBrand, receiptEmail as copy } from "@/content/enquiry-emails";
 import { getSiteUrl } from "@/lib/metadata";
 import { routes } from "@/lib/routes";
@@ -29,8 +30,10 @@ function officeLine(address: string, note?: string) {
  */
 export function EnquiryReceipt({
   logoSrc = `${getSiteUrl()}/brand/logo-white.png`,
+  contact = siteContact,
 }: {
   logoSrc?: string;
+  contact?: Pick<typeof siteContact, "email" | "offices">;
 }) {
   return (
     <EmailShell preview={copy.text}>
@@ -122,7 +125,7 @@ export function EnquiryReceipt({
           </Text>
           <Text style={emailStyles.small}>{emailBrand.descriptor}</Text>
           <Section style={{ marginTop: "20px" }}>
-            {emailBrand.offices.map(({ id, city, address, note }) => (
+            {contact.offices.map(({ id, city, address, note }) => (
               <Text key={id} style={{ ...emailStyles.small, marginTop: "4px" }}>
                 <strong style={{ color: navy }}>{city}</strong>&nbsp;{" "}
                 {officeLine(address, note)}
@@ -130,11 +133,8 @@ export function EnquiryReceipt({
             ))}
           </Section>
           <Text style={{ ...emailStyles.small, marginTop: "24px" }}>
-            <Link
-              href={`mailto:${emailBrand.address}`}
-              style={emailStyles.link}
-            >
-              {emailBrand.address}
+            <Link href={`mailto:${contact.email}`} style={emailStyles.link}>
+              {contact.email}
             </Link>
             &nbsp;&nbsp;&middot;&nbsp;{" "}
             <Link

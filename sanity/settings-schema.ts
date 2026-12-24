@@ -2,11 +2,7 @@ import type { Rule } from "sanity";
 import { footer } from "@/content/footer";
 import { homePeopleLimit } from "@/lib/editor/settings";
 import {
-  approvalFields,
-  approvalGroup,
-  approvalPreview,
   existingRecord,
-  pendingByDefault,
   permanentKey,
   requiredText,
   uniqueItems,
@@ -24,12 +20,10 @@ const officeDocument = {
   name: "office",
   title: "Office",
   type: "document",
-  initialValue: pendingByDefault,
-  preview: approvalPreview("title", "note"),
+  preview: { select: { title: "title", subtitle: "note" } },
   groups: [
     { name: "office", title: "Office", default: true },
     { name: "contact", title: "Address and phone" },
-    approvalGroup,
   ],
   fields: [
     {
@@ -95,9 +89,6 @@ const officeDocument = {
         coordinate("longitude", "Longitude", 180),
       ],
     },
-    ...approvalFields(
-      "Choose Approved only after the firm confirms this office’s details. Until then it stays out of the footer, the Contact page and the Office filter, even for people assigned to it.",
-    ),
   ],
 };
 
@@ -105,12 +96,10 @@ const siteSettings = {
   name: "siteSettings",
   title: "Site settings",
   type: "document",
-  initialValue: pendingByDefault,
   preview: { prepare: () => ({ title: "Site settings" }) },
   groups: [
     { name: "contact", title: "Contact details", default: true },
     { name: "footer", title: "Footer and social links" },
-    approvalGroup,
   ],
   fields: [
     {
@@ -146,7 +135,7 @@ const siteSettings = {
       type: "array",
       group: "contact",
       description:
-        "Drag to order. The footer, Contact page and The Firm list them this way. Addresses and numbers come from each office’s own record. An office that isn't approved is left out.",
+        "Drag to order. The footer, Contact page and The Firm list them this way. Addresses and numbers come from each office’s own record.",
       of: [existingRecord("office")],
       validation: (rule: Rule) => rule.required().min(1).unique(),
     },
@@ -175,9 +164,6 @@ const siteSettings = {
         validation: (rule: Rule) => rule.uri({ scheme: ["https"] }),
       })),
     },
-    ...approvalFields(
-      "Choose Approved only after the firm confirms these details.",
-    ),
   ],
 };
 
@@ -198,7 +184,7 @@ export const homePage = {
       type: "array",
       group: "insights",
       description:
-        "Drag to order. The first eligible article is the lead card.",
+        "Choose up to four and drag to order. The first article is the large card.",
       of: [existingRecord("insight")],
       validation: (rule: Rule) => rule.max(4).unique(),
     },
@@ -207,7 +193,7 @@ export const homePage = {
       title: "Featured people",
       type: "array",
       group: "people",
-      description: `Choose up to ${homePeopleLimit} and drag to order. Names, roles and portraits come from each person’s record, and anyone not approved is left out. Leave empty to hide the section.`,
+      description: `Choose up to ${homePeopleLimit} and drag to order. Names, roles and portraits come from each person’s record. Leave empty to hide the section.`,
       of: [existingRecord("person")],
       validation: (rule: Rule) => rule.max(homePeopleLimit).unique(),
     },
@@ -217,7 +203,7 @@ export const homePage = {
       type: "array",
       group: "practices",
       description:
-        "Drag to order the “Our areas of expertise” list. Names, summaries and images come from each practice’s record, and any not approved are left out. Leave empty to show every approved practice in its usual order.",
+        "Drag to order the “Our areas of expertise” list. Names, summaries and images come from each practice’s record. Leave empty to show every published practice in its usual order.",
       of: [existingRecord("practice")],
       validation: uniqueItems,
     },

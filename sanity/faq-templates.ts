@@ -1,5 +1,4 @@
 import { faqPlaces } from "@/lib/editor/faqs";
-import { pendingByDefault } from "./fields";
 
 export const faqTemplateId = (page: string) => `faq-${page}`;
 
@@ -8,7 +7,7 @@ export const faqTemplates = faqPlaces.map(({ value, title }) => ({
   id: faqTemplateId(value),
   title: `FAQ on ${title}`,
   schemaType: "faq",
-  value: { ...pendingByDefault, page: value },
+  value: { page: value },
 }));
 
 /** The Create menu offers one plain FAQ; each page's list has its own. */

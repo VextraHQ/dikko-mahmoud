@@ -9,14 +9,14 @@ import {
 } from "@/lib/people/profile-metadata";
 import { profileSlugs } from "@/lib/people/profiles";
 import { getSiteProfile } from "@/lib/people/site-data";
-import { reviewContentEnabled } from "@/lib/editor/sanity-review";
+import { cmsEnabled } from "@/lib/editor/sanity-review";
 import { previewOptions } from "@/lib/preview";
 import { routes } from "@/lib/routes";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  if (reviewContentEnabled()) return [];
+  if (cmsEnabled()) return [];
   return profileSlugs(previewOptions).map((slug) => ({ slug }));
 }
 
