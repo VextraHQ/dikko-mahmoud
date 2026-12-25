@@ -1469,3 +1469,21 @@ measure; it uses the same component.
 416 tests, format, lint, types, Knip and a production build passed.
 
 Open: the firm's domain and inbox for real delivery.
+
+## 2026-12-25 — Small layout fixes from a full site review
+
+Fixed:
+
+- Insights cards: a three-line summary touched the divider. There is now a 20px gap.
+- Insights on phones: long practice names were cut off. They now wrap.
+- Insights search: the hint text was cut mid-word on phones. It now ends in "…".
+- The Firm: the timeline photo has rounded corners, like the cards beside it.
+- Contact: phone numbers have a taller tap area, and "What brings you to us?" turns red
+  with the other labels when it is missed.
+
+Checks: every page of the site with its full local content was measured at eight widths from
+320 to 2200px, with no sideways scroll or content past the margin, and all 49 internal links
+work. 416 tests, format, lint, types, Knip and a production build passed.
+
+Open for a decision: the full menu starts at 1440px because it once had eight items. It now has
+five and fits from 1280px, but the change would show on Home, which is on visual hold.

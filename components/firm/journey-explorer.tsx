@@ -121,7 +121,7 @@ export function JourneyExplorer({ items }: { items: readonly JourneyItem[] }) {
         </Accordion>
         <div
           data-journey-desktop-media
-          className="hidden lg:absolute lg:top-0 lg:right-0 lg:grid lg:w-[49%] lg:overflow-hidden"
+          className="hidden lg:absolute lg:top-0 lg:right-0 lg:grid lg:w-[49%] lg:overflow-hidden lg:rounded-2xl"
         >
           {/* The previous picture stays underneath while the new one fades in
               on top, so the frame never dips to its background colour. */}

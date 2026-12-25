@@ -53,7 +53,7 @@ export async function ContactPanel() {
             <dd className="mt-1">
               <a
                 href={`tel:${office.telephone}`}
-                className={cn(link, "tabular-nums")}
+                className={cn(link, "inline-block py-0.5 tabular-nums")}
               >
                 {office.phone}
               </a>

@@ -109,7 +109,10 @@ export function ChoiceTiles({
     >
       <legend
         id={`${name}-legend`}
-        className="text-secondary w-full text-sm/6 font-semibold"
+        className={cn(
+          "w-full text-sm/6 font-semibold",
+          error ? "text-destructive" : "text-secondary",
+        )}
       >
         <span className="flex items-baseline justify-between gap-4">
           <span id={labelId}>{legend}</span>

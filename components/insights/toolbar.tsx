@@ -78,7 +78,7 @@ export function InsightsToolbar({
               autoComplete="off"
               className={cn(
                 underlineFieldClass,
-                "pr-14 pl-7 placeholder:text-slate-500 [&::-webkit-search-cancel-button]:appearance-none",
+                "pr-14 pl-7 text-ellipsis placeholder:text-slate-500 [&::-webkit-search-cancel-button]:appearance-none",
               )}
             />
             {draft.q && (

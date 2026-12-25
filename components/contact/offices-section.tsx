@@ -63,7 +63,7 @@ export async function ContactOfficesSection() {
                 {office.telephone && (
                   <a
                     href={`tel:${office.telephone}`}
-                    className="hover:text-primary mt-2 self-start text-[15px]/6 tabular-nums transition-colors"
+                    className="hover:text-primary mt-1.5 self-start py-1 text-[15px]/6 tabular-nums transition-colors"
                   >
                     {office.phone}
                   </a>

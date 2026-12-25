@@ -106,7 +106,7 @@ function ArticleCard({ article }: { article: InsightCard }) {
           <h3 className="group-hover/article:text-primary type-card mt-2 font-serif text-balance transition-colors duration-300 motion-reduce:transition-none">
             {article.title}
           </h3>
-          <p className="text-muted-foreground mt-3 line-clamp-3 text-sm/6">
+          <p className="text-muted-foreground mt-3 mb-5 line-clamp-3 text-sm/6">
             {article.excerpt}
           </p>
           <div className="border-border mt-auto flex items-end justify-between gap-4 border-t pt-5">
@@ -169,9 +169,7 @@ export function CompactArticleCard({
           />
         </div>
         <div className="min-w-0">
-          {!brief && (
-            <p className={cn(eyebrowClass, "truncate")}>{article.category}</p>
-          )}
+          {!brief && <p className={eyebrowClass}>{article.category}</p>}
           <h3 className="group-hover/compact:text-primary type-row line-clamp-2 font-serif transition-colors duration-300 motion-reduce:transition-none">
             {article.title}
           </h3>
