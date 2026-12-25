@@ -53,7 +53,7 @@ export function PracticeInsightsSection({
           />
         </SiteLink>
       </div>
-      <ul className="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+      <ul className="mt-6 grid gap-3">
         {insights.map((article) => (
           <li key={article.id} className="min-w-0">
             <CompactArticleCard article={article} brief />

@@ -189,12 +189,10 @@ rename to `/selected-matters`, no removal of the People destination. Keep real
 links/notices, active treatment, keyboard navigation, Sheet close behaviour and
 the practice mega menu's controlled state.
 
-Eight items need more width. Set the full-navigation breakpoint to **90rem
-(1440px)**; below it use the existing compact Sheet, rather than squeezing labels
-or hiding a destination. Update the shared desktopNavigation media query and
-all matching full-nav/compact-nav visibility and breakpoint-reset classes together.
-Do not change the `lg` hero or profile layout breakpoint, or use a new global
-Tailwind breakpoint. Check 1280/1366px uses the Sheet and 1440px fits the full row.
+The full menu starts at `xl` (1280px) since 25 December 2026. It was 1440px while
+the menu had eight items; it now has five and leaves 212px spare at 1280px. Below
+`xl` the compact Sheet is used. Measure the row again before adding items. The
+`mediaQueries.desktopNavigation` query and the header's `xl:` classes change together.
 The two new/current unbuilt parent entries remain preparation notices until
 launched; full-profile identity is clear in the page heading. Keep the existing
 availability-aware active-navigation semantics in this slice.
@@ -221,7 +219,7 @@ confirmation. The Selected matters source brief has separate outstanding gates.
 - Underlying scroll/selection and focus return survive modal open/close. Long
   text and close controls fit at 320/390/768/1024/1280/1366/1440px, keyboard zoom
   and reduced motion. Do not introduce nested reading scroll areas.
-- Both nav entries remain present; 1366px uses the Sheet and 1440px has no clipping.
+- Both nav entries remain present; 1279px uses the Sheet and 1280px has no clipping.
   Existing practice submenu, light/dark headers and unavailable notices still work.
 - Four profile paths have correct canonical/no-index metadata; unavailable and
   unknown slugs do not leak draft data or duplicate chrome. Unbuilt parent paths
@@ -265,8 +263,7 @@ Decisions made during implementation:
   are omitted pending confirmation (see people-review.ts). Bello's memberships
   use the brochure's "member of" wording; grades are unconfirmed.
 - No portraits are in the repository; every profile uses the initials fallback.
-- The footer logo keeps its `xl` size; only header/sheet visibility and logo
-  sizing moved to `min-[90rem]`. The sheet's logo stays compact at 80–90rem.
+- The footer and header logos share the `xl` breakpoint with the full menu.
 
 Remaining gaps: firm confirmation of all four profiles (all `pending`), approved
 portraits, whether Mahmoud's personal email is public, People directory and

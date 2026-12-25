@@ -149,7 +149,7 @@ export function InsightDetailPage({
                       rel="noopener noreferrer"
                       className="text-primary group/ref flex min-h-11 items-center gap-4 rounded-sm"
                     >
-                      <span className="text-muted-foreground text-xs/6">
+                      <span className="text-muted-foreground w-5 shrink-0 text-xs/6 tabular-nums">
                         {formatIndex(index)}
                       </span>
                       <span className="min-w-0 flex-1">

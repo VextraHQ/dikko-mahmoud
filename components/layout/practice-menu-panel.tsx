@@ -53,9 +53,9 @@ export function PracticeMenuPanel({
                 available={practices ? true : undefined}
                 onNavigate={onNavigate}
                 // Border and tint fade in together; the current page keeps them.
-                className="group/practice-link ease-editorial focus-visible:border-primary aria-[current=page]:border-primary/40 flex h-full min-h-16 items-center gap-3 rounded-xl border border-transparent px-4 py-4 text-base/6 transition-[background-color,border-color] duration-300 hover:border-sky-200 hover:bg-sky-50/70 focus-visible:bg-sky-50 aria-[current=page]:bg-sky-50 motion-reduce:transition-none"
+                className="group/practice-link ease-editorial focus-visible:border-primary aria-[current=page]:border-primary/40 flex h-full min-h-16 items-center gap-2.5 rounded-xl border border-transparent px-4 py-4 text-base/6 transition-[background-color,border-color] duration-300 hover:border-sky-200 hover:bg-sky-50/70 focus-visible:bg-sky-50 aria-[current=page]:bg-sky-50 motion-reduce:transition-none"
               >
-                <span className="text-muted-foreground group-aria-[current=page]/practice-link:text-primary shrink-0 text-xs/6">
+                <span className="text-muted-foreground group-aria-[current=page]/practice-link:text-primary w-4 shrink-0 text-xs/6 tabular-nums">
                   {formatIndex(index)}
                 </span>
                 <span className="min-w-0 flex-1">{practice.title}</span>

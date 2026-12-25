@@ -1363,6 +1363,29 @@ Committed as `b51f0f3`, pushed with `ddee7bc` and deployed to the protected CMS 
 There, all 11 sitemap pages answered 200 with the banner and no-index, `robots.txt`
 blocked crawling, and `/admin` said "noindex" and opened the review Studio.
 
+## 2026-12-25 — Full menu from 1280px and alignment fixes
+
+Hassan approved starting the full header menu at 1280px (it was 1440px), on
+every page including Home, and asked for the other breakpoints to be checked.
+
+- Menu: the header, phone menu and `mediaQueries.desktopNavigation` now switch
+  at `xl`. Practice areas dropdown numbers share one width so titles line up.
+- Footer (all pages): two-line links have the same spacing as single lines;
+  between 1024px and 1279px the email and social icons no longer wrap.
+- Practice page: related articles are one list, so titles are not cut off.
+- Contact: shorter phone hint, which was cut off at 1024px. Article reference
+  numbers share one width.
+
+Files: `components/layout/{site-header,mobile-navigation,practice-menu-panel,site-footer}.tsx`,
+`components/practices/insights-section.tsx`, `components/insights/detail-page.tsx`,
+`content/contact-page.ts`, `lib/media-queries.ts`, `docs/routes/people.md`.
+
+Checks: 16 pages measured at 21 widths (320 to 2560px) with the full local
+content; 416 tests, format, lint, types, Knip and a production build.
+
+Open for a decision: in Home's "The firm at a glance" row, "Our presence" sits
+16px lower than the other labels on desktop because its value takes two lines.
+
 ## 2026-12-25 — Turnstile, Upstash and WebP images
 
 DNS is waiting on the firm, so Hassan asked to continue on test keys and verify DNS and

@@ -13,7 +13,7 @@ import { readSiteContent } from "@/lib/editor/site-content";
 
 // Footer links brighten and draw their underline in on hover or focus.
 const footerLinkClass =
-  "group/underline inline-flex min-h-11 items-center gap-1.5 rounded-sm text-sm/6 text-sky-200 transition-colors duration-200 ease-editorial motion-reduce:transition-none hover:text-white focus-visible:text-white focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none sm:min-h-9";
+  "group/underline inline-flex min-h-11 items-center gap-1.5 rounded-sm py-1.5 text-sm/6 text-sky-200 transition-colors duration-200 ease-editorial motion-reduce:transition-none hover:text-white focus-visible:text-white focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none sm:min-h-9";
 
 function FooterLink({
   label,
@@ -159,7 +159,7 @@ export async function SiteFooter() {
                 </div>
               ))}
             </nav>
-            <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:mt-12 lg:grid-cols-3 lg:gap-6">
+            <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:mt-12 xl:grid-cols-3 xl:gap-6">
               {!!socials.length && (
                 <div>
                   <h2 className="text-sm/6 text-white/65">
@@ -197,7 +197,7 @@ export async function SiteFooter() {
                   </a>
                 </div>
               )}
-              <div className="sm:col-span-2 lg:col-span-1 lg:self-end">
+              <div className="sm:col-span-2 xl:col-span-1 xl:self-end">
                 <SiteLink
                   href={routes.contact}
                   className="inline-flex min-h-11 items-center gap-3 border-b border-sky-300 pb-1 text-left text-sm/6 text-white/85 transition-colors hover:border-white hover:text-white"

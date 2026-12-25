@@ -96,7 +96,7 @@ export const enquiryForm = {
   email: { label: "Email address", placeholder: "Enter your email address" },
   phone: {
     label: "Phone number",
-    placeholder: "Include your country code, e.g. +234",
+    placeholder: "Include country code, e.g. +234",
   },
   organisation: {
     label: "Organisation",
