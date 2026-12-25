@@ -72,7 +72,7 @@ export function InsightDetailPage({
               image={heroImage}
               title={article.title}
               eager
-              sizes="(min-width: 1440px) 680px, (min-width: 1024px) 48vw, 100vw"
+              sizes="(min-width: 1440px) 600px, (min-width: 1024px) 46vw, 100vw"
             />
           }
           footer={

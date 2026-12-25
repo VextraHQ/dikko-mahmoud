@@ -64,7 +64,7 @@ export function ProfileHero({ resolved }: { resolved: ResolvedProfile }) {
         media={
           <ProfilePortrait
             person={person}
-            sizes="(min-width: 1440px) 680px, (min-width: 1024px) 48vw, 100vw"
+            sizes="(min-width: 1440px) 600px, (min-width: 1024px) 46vw, 100vw"
             className="absolute inset-0 rounded-none"
           />
         }

@@ -4,8 +4,8 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 /**
  * Split hero for detail pages (articles, practice areas, profiles). Text and photo share
  * one height: the eyebrow (or heading) starts level with the photo's top edge and the
- * footer rule sits on its bottom edge. On desktop the photo runs to the page
- * edge; on phones it comes first, full width.
+ * footer rule sits on its bottom edge. On desktop the photo stays inside the
+ * page margins; on phones it comes first, full width.
  */
 export function DetailHero({
   headingId,
@@ -57,7 +57,7 @@ export function DetailHero({
           {footer}
         </div>
       </div>
-      <figure className="relative isolate aspect-16/10 overflow-hidden max-lg:order-1 max-sm:-mx-4 sm:rounded-xl lg:-mr-8 lg:aspect-auto lg:min-h-120 lg:rounded-r-none xl:-mr-20 min-[92rem]:rounded-r-xl">
+      <figure className="relative isolate aspect-16/10 overflow-hidden max-lg:order-1 max-sm:-mx-4 sm:rounded-xl lg:aspect-auto lg:min-h-120">
         {media}
         {credit && (
           <figcaption className="absolute right-3 bottom-3 rounded-full bg-black/45 px-2.5 py-1 text-[11px]/4 text-white backdrop-blur-sm">

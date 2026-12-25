@@ -84,7 +84,7 @@ export function PracticeDetailPage({
               alt={practice.image?.alt ?? ""}
               loading="eager"
               fill
-              sizes="(min-width: 1440px) 680px, (min-width: 1024px) 48vw, 100vw"
+              sizes="(min-width: 1440px) 600px, (min-width: 1024px) 46vw, 100vw"
               className="object-cover"
               fallback={<EditorialCover markClassName="pb-0" />}
             />

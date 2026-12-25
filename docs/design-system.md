@@ -227,14 +227,15 @@ the narrow client boundary and missing-content selection rules.
   profile and feature shows the same initials treatment until photographs
   arrive. Card grids use the 4:5 portrait crop.
 
-### Detail page hero (2026-11-10, updated 12 Nov)
+### Detail page hero (2026-11-10, updated 25 Dec)
 
 - Articles, practice areas and standalone profiles share `DetailHero`
   (`components/shared/detail-hero.tsx`), a split hero. The label (or the
   heading, when there is no label) starts level with the photo's top edge, and
   the footer rule (byline or enquiry button) sits on its bottom edge. On
-  desktop the photo runs to the page edge. On phones it comes first, full
-  width, then the text.
+  desktop the photo stays inside the page margins, level with the header (it
+  used to run to the page edge, which looked wrong on screens over 1440px). On
+  phones it comes first, full width, then the text.
 - Labels only where they add something (G2): articles show the type
   ("Article"), profiles the role. Practice and matter pages have no label,
   because the trail above already names the group.
