@@ -18,7 +18,8 @@ paths:
   link in `PreviewDestination`. External profiles (social icons) keep
   `PreviewDestination`.
 - Every page exports `createPageMetadata({ title, description, path })`.
-  `siteConfig.indexable` (`content/site.ts`) is the single no-index switch.
+  `siteConfig.indexable` (`content/site.ts`) is the single no-index check; it is
+  true only on the live site once `launchApproved` is on.
 - Use `formatIndex`/`formatCount` for "01"-style numbers.
 - Reuse shared pieces before adding new ones: `PersonCard`, `EmptyState`,
   `EnquiryLink`/`EnquiryButton`, `ArrowButton`, `Eyebrow`, the `components/ui`

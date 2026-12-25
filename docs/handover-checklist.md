@@ -136,9 +136,9 @@ See [email integration](integrations/email.md) and [environment settings](enviro
       25 agreed permanent redirects. Verify each destination and updated links.
 - [x] `/admin` opens only the dataset its deployment may use, and a misspelled or
       missing CMS setting stops the live site's build (24 December, local builds).
-- [ ] **Before launch:** decide indexing per deployment. `siteConfig.indexable` is one
-      switch in the code, and review builds stop while it is on, so the review site
-      could not be rebuilt after launch (`lib/editor/sanity-review.ts`).
+- [x] Only the live site can be indexed, and only once `launchApproved` is on
+      (`content/site.ts`). Review sites still build after launch, with their banner
+      and no-index (24 December, simulated launch in local builds).
 - [ ] Configure authorised production dataset, secrets, URLs, HTTPS and service
       integrations ([settings](environment.md#production-settings-prepared-and-switched-off)). Agree backup ownership, restore a sample into an isolated
       dataset and verify deployment rollback.

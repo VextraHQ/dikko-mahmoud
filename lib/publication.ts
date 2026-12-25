@@ -30,3 +30,9 @@ export function isPublishable(
 ) {
   return status === "approved" || (allowPreview && status === "pending");
 }
+
+export const isLiveSite = () => process.env.VERCEL_ENV === "production";
+
+/** Review and local builds stay out of search engines even after launch. */
+export const isIndexable = (launchApproved: boolean) =>
+  launchApproved && isLiveSite();

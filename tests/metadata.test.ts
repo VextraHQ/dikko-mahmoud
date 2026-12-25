@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { siteConfig } from "@/content/site";
+import { isIndexable } from "@/lib/publication";
 import {
   createPageMetadata,
   createSiteMetadata,
@@ -108,6 +109,19 @@ describe("createSiteMetadata", () => {
       follow: true,
     });
   });
+
+  it.each([
+    { launch: true, on: "production", indexable: true },
+    { launch: true, on: "preview", indexable: false },
+    { launch: true, on: undefined, indexable: false },
+    { launch: false, on: "production", indexable: false },
+  ])(
+    "launch approved: $launch, deployment: $on, indexable: $indexable",
+    ({ launch, on, indexable }) => {
+      vi.stubEnv("VERCEL_ENV", on);
+      expect(isIndexable(launch)).toBe(indexable);
+    },
+  );
 
   it("sets root share defaults with absolute deployment URLs", () => {
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://preview.example.com");

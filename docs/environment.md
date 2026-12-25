@@ -45,7 +45,7 @@ remaining settings are added in the
 
 The review dataset comes first; production values are added in phase 9.
 The website reads the review dataset only with `SANITY_CONTENT_MODE=review`, and
-never on the live site or while `siteConfig.indexable` is on. The published-only Viewer token is separate
+never on the live site. The published-only Viewer token is separate
 from the draft-capable Viewer token, which is used only after successful
 Draft Mode authentication. The six Sanity settings are restricted to the
 `feat/sanity-cms` Preview environment. The `review/presentation` branch uses
@@ -53,8 +53,7 @@ the existing, disconnected local content mode for the full presentation.
 The Studio at `/admin` reads the two `NEXT_PUBLIC_SANITY_*` values in
 `sanity/env.ts`. It shows a setup screen instead if there is no project ID, or if
 the dataset isn't the one that deployment may use: `production` on the live site,
-`review` everywhere else (`lib/editor/deployment.ts`, shared with the website). The
-page decides this on the server, because browsers can't see `VERCEL_ENV`. Both values are read as plain
+`review` everywhere else (`lib/editor/deployment.ts`, shared with the website). Both values are read as plain
 `process.env.NEXT_PUBLIC_*` expressions so Next copies them into the Studio's
 browser bundle. The Studio calls `*.api.sanity.io`, which the Report-Only
 security policy in `next.config.ts` logs but does not block; allow those hosts
@@ -134,7 +133,7 @@ live address as an allowed Studio origin. The live site refuses the review
 dataset, and every other deployment refuses production.
 
 With `SANITY_CONTENT_MODE` empty the site uses `content/`. A misspelled mode stops
-the build on any deployment. Once `siteConfig.indexable` is on, an empty mode stops
+the build on any deployment. Once launch is approved, an empty mode stops
 the live site's build too, so a missing setting can't replace the firm's published
 content. Vercel keeps the previous version live when a build fails.
 
@@ -166,9 +165,16 @@ checked.
 
 ## Search engines
 
-- `siteConfig.indexable` in `content/site.ts` is the one switch. While it is
-  `false`, `robots.txt` blocks crawling, every page says "noindex", and the
-  firm's structured data is not emitted.
+- `launchApproved` in `content/site.ts` is the one switch. It is `false` until the
+  firm approves launch in writing. Turning it on affects only the live site
+  (`VERCEL_ENV` is `production`).
+- Every other deployment, including local, stays a preview after launch:
+  `robots.txt` blocks crawling, every page says "noindex", the preview banner shows
+  and the firm's structured data is not emitted. The live site does the same until
+  launch is approved. Code reads the result as `siteConfig.indexable`.
+- `next.config.ts` copies `VERCEL_ENV` into the browser code when the site is built,
+  so menus and the banner follow the same rule there.
+- `/admin` says "noindex" on every deployment.
 - `app/sitemap.ts` lists launched pages (`launchedRoutes` in `lib/routes.ts`)
   and publishable Insights articles.
 - `lib/structured-data.ts` describes the firm for search engines using only
@@ -203,7 +209,7 @@ mention it before the site is public.
 The full cross-site checklist is [handover-checklist.md](handover-checklist.md).
 This shorter list covers the environment and publication switch.
 
-Before `siteConfig.indexable` becomes `true`:
+Before `launchApproved` in `content/site.ts` becomes `true`:
 
 - [ ] The firm has approved the content, people, matters and legal text.
 - [ ] Temporary images are replaced (`media-review.md`) and photos converted

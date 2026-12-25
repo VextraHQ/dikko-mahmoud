@@ -1329,3 +1329,32 @@ copies with made-up settings:
 Production stays off; no provider setting was changed. Open: Codex's review and the
 review deployment. Review builds stop while indexing is on, so indexing must be
 decided per deployment before launch ([checklist](handover-checklist.md)).
+
+## 2026-12-24 — Only the live site can be indexed
+
+- The launch switch applied to every deployment. After launch, the CMS review would
+  have stopped building, and the full presentation would have allowed indexing and
+  lost its preview banner.
+- Indexing now needs both `launchApproved` in `content/site.ts` and the live
+  deployment. It stays off for now, so nothing changes on today's sites.
+- Menus and the banner also run in the browser, which can't see which deployment it
+  is on. `next.config.ts` now gives it the value the site was built with.
+
+Files: `content/site.ts`, `lib/publication.ts`, `lib/editor/deployment.ts`,
+`lib/editor/sanity-review.ts`, `next.config.ts`, `app/robots.ts` (comment) and tests.
+
+Checks: format, lint, typecheck, Knip and 399 tests passed. A launch was simulated
+with nine real builds in separate copies, with made-up Sanity settings and empty
+results:
+
+- The CMS review and the full presentation built. Every sitemap page kept its banner
+  and no-index, and `robots.txt` blocked crawling.
+- The live site built with correct settings, allowed indexing and had no banner.
+- The live site refused to build with the mode missing, misspelled or set to review,
+  with the wrong dataset, or without a project ID or read token.
+- `/admin` said "noindex" on all three. Missing pages did too.
+
+The presentation was simulated with this branch's code. Its own branch has an older
+copy with its own switch, still off, and gets this rule when it is next updated.
+Codex approved the environment checks above for protected review. No provider setting
+or production data was changed. Open: the hosted check.

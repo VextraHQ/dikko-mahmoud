@@ -187,9 +187,8 @@ describe("which Sanity dataset the website reads", () => {
   });
 
   it("stops the launched live site when the mode is missing", () => {
-    vi.spyOn(siteConfig, "indexable", "get").mockReturnValue(true as never);
+    vi.spyOn(siteConfig, "indexable", "get").mockReturnValue(true);
     settings("");
-    expect(cmsEnabled()).toBe(false);
     vi.stubEnv("VERCEL_ENV", "production");
     expect(() => cmsEnabled()).toThrow("SANITY_CONTENT_MODE");
     settings("production");

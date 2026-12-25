@@ -44,6 +44,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Browsers can't see VERCEL_ENV otherwise, and menus and the preview banner
+  // must follow the same launch rule there as on the server.
+  env: { VERCEL_ENV: process.env.VERCEL_ENV ?? "" },
   images: {
     qualities: [75, 85],
     remotePatterns: ["review", "production"].map((dataset) => ({

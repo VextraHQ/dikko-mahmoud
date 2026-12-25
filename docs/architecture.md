@@ -114,7 +114,7 @@ remain outside this presentation checkpoint.
 | `content/`                     | Code-owned navigation, firm editorial collections, canonical people and contacts                                            |
 | `lib/routes.ts`                | Route registry (`routes.*`) and `launchedRoutes`, the list of live pages                                                    |
 | `lib/metadata.ts`              | Shared site/page metadata builders and site URL resolution                                                                  |
-| `content/site.ts`              | Site name, description, fallback URL, locale and the `indexable` launch switch                                              |
+| `content/site.ts`              | Site name, description, fallback URL, locale and the `launchApproved` switch                                                |
 | `content/system-pages.ts`      | Copy for the 404 and error pages                                                                                            |
 | `app/robots.ts`, `sitemap.ts`  | Robots rules from `indexable`; sitemap from `launchedRoutes`                                                                |
 | `app/not-found.tsx`            | Branded 404 inside `SiteShell`, no-index                                                                                    |
@@ -194,8 +194,8 @@ Carousel) keep their own internal state, as generated.
   each page also gets its own Twitter title/description. A supplied page image
   replaces both defaults. See [social-sharing.md](social-sharing.md) for the
   export master, local checks and external-preview limits.
-- `siteConfig.indexable = false` keeps every page no-index and robots.txt
-  disallowing all until launch.
+- `siteConfig.indexable` is true only on the live site after launch is approved.
+  Everywhere else every page is no-index and robots.txt disallows all.
 - System pages: `app/not-found.tsx` (404 status, inside `SiteShell`),
   `app/(site)/error.tsx` (keeps chrome), `app/error.tsx` (shell failure) and
   `app/global-error.tsx` (root layout failure; brings its own html, fonts and

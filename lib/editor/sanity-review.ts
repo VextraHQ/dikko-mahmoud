@@ -39,17 +39,12 @@ const contentMode = () => process.env.SANITY_CONTENT_MODE ?? "";
 export function cmsEnabled() {
   const mode = contentMode();
   if (contentModes.includes(mode)) return true;
-  const isLaunched =
-    siteConfig.indexable && deploymentDataset() === "production";
-  if (mode || isLaunched)
+  if (mode || siteConfig.indexable)
     throw new Error("SANITY_CONTENT_MODE is missing or misspelled.");
   return false;
 }
 
-/**
- * The live site reads only production, and nothing else can. Review content
- * never renders on a site that search engines may index.
- */
+/** The live site reads only production, and nothing else can. */
 export function cmsSettings() {
   const project = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;
   const dataset = contentMode();
@@ -58,8 +53,7 @@ export function cmsSettings() {
     !project ||
     !/^[a-z0-9-]+$/.test(project) ||
     process.env.NEXT_PUBLIC_SANITY_DATASET !== dataset ||
-    dataset !== deploymentDataset() ||
-    (dataset === "review" && siteConfig.indexable)
+    dataset !== deploymentDataset()
   )
     throw new Error("The website's Sanity dataset is not configured.");
   return { project, dataset };
