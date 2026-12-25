@@ -4,7 +4,8 @@ import {
   createStructureBuilder,
   type StructureResolverContext,
 } from "sanity/structure";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { deploymentDataset } from "@/lib/editor/deployment";
 import config from "@/sanity.config";
 import { studioSetupProblem } from "@/sanity/env";
 import { fixedDocuments } from "@/sanity/fixed-documents";
@@ -151,10 +152,26 @@ describe("Studio menu, built by Sanity without a project", () => {
 
 describe("Studio setup", () => {
   it("opens only with a valid project on a known dataset", () => {
-    expect(studioSetupProblem(undefined, undefined)).toContain("No Sanity");
-    expect(studioSetupProblem("not valid!", "review")).toContain("project ID");
-    expect(studioSetupProblem("abc123", "other")).toContain("review");
-    for (const dataset of ["review", "production", undefined])
-      expect(studioSetupProblem("abc123", dataset)).toBeNull();
+    expect(studioSetupProblem(undefined, "review", "review")).toContain(
+      "No Sanity",
+    );
+    expect(studioSetupProblem("not valid!", "review", "review")).toContain(
+      "project ID",
+    );
+    expect(studioSetupProblem("abc123", "review", "review")).toBeNull();
+  });
+
+  it.each([
+    { on: "production", opens: "production", refuses: "review" },
+    { on: "preview", opens: "review", refuses: "production" },
+    { on: undefined, opens: "review", refuses: "production" },
+  ])("opens only $opens when VERCEL_ENV is $on", ({ on, opens, refuses }) => {
+    vi.stubEnv("VERCEL_ENV", on);
+    const problem = (dataset: string) =>
+      studioSetupProblem("abc123", dataset, deploymentDataset());
+    expect(problem(opens)).toBeNull();
+    for (const dataset of [refuses, "other"])
+      expect(problem(dataset)).toContain(`only the ${opens} dataset`);
+    vi.unstubAllEnvs();
   });
 });

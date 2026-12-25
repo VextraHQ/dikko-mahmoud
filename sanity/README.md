@@ -182,7 +182,7 @@ checks approved, withheld, draft and incomplete records with sample names.
 `/admin` runs Sanity Studio inside the site, configured in
 [`sanity.config.ts`](../sanity.config.ts). Until a project ID is set it shows a
 setup screen and loads nothing from Sanity. It uses the `review` dataset, or
-`production` once that is set up ([`env.ts`](env.ts)); any other dataset setting
+on the live site only `production` ([`env.ts`](env.ts)); any other dataset setting
 shows the setup screen.
 The previous `/studio` address redirects to `/admin`, including its nested
 editing links.

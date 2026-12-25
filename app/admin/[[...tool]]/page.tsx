@@ -1,14 +1,9 @@
-"use client";
-
-import dynamic from "next/dynamic";
+import { StudioLoader } from "@/sanity/components/studio-loader";
 import { StudioSetup } from "@/sanity/components/studio-setup";
-import { setupProblem } from "@/sanity/env";
-
-const Studio = dynamic(() => import("@/sanity/components/studio"), {
-  ssr: false,
-});
+import { deploymentDataset } from "@/lib/editor/deployment";
+import { dataset, projectId, studioSetupProblem } from "@/sanity/env";
 
 export default function AdminPage() {
-  if (setupProblem) return <StudioSetup problem={setupProblem} />;
-  return <Studio />;
+  const problem = studioSetupProblem(projectId, dataset, deploymentDataset());
+  return problem ? <StudioSetup problem={problem} /> : <StudioLoader />;
 }

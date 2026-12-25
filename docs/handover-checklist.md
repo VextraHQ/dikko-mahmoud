@@ -134,10 +134,11 @@ See [email integration](integrations/email.md) and [environment settings](enviro
       Preserve existing email service during any DNS changes.
 - [ ] Obtain old-site backup, public URL inventory and access; prepare up to
       25 agreed permanent redirects. Verify each destination and updated links.
-- [ ] **Medium, before production access:** give the Studio the website's
-      environment check, since `/admin` accepts the production dataset on a review
-      deployment (`sanity/env.ts`). Make an indexable live site stop on an invalid
-      CMS setting instead of loading demo content (`lib/editor/sanity-review.ts`).
+- [x] `/admin` opens only the dataset its deployment may use, and a misspelled or
+      missing CMS setting stops the live site's build (24 December, local builds).
+- [ ] **Before launch:** decide indexing per deployment. `siteConfig.indexable` is one
+      switch in the code, and review builds stop while it is on, so the review site
+      could not be rebuilt after launch (`lib/editor/sanity-review.ts`).
 - [ ] Configure authorised production dataset, secrets, URLs, HTTPS and service
       integrations ([settings](environment.md#production-settings-prepared-and-switched-off)). Agree backup ownership, restore a sample into an isolated
       dataset and verify deployment rollback.

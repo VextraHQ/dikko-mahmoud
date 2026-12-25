@@ -51,8 +51,10 @@ Draft Mode authentication. The six Sanity settings are restricted to the
 `feat/sanity-cms` Preview environment. The `review/presentation` branch uses
 the existing, disconnected local content mode for the full presentation.
 The Studio at `/admin` reads the two `NEXT_PUBLIC_SANITY_*` values in
-`sanity/env.ts`. Without a project ID, or with a dataset other than `review` or
-`production`, it shows a setup screen instead. They are read as plain
+`sanity/env.ts`. It shows a setup screen instead if there is no project ID, or if
+the dataset isn't the one that deployment may use: `production` on the live site,
+`review` everywhere else (`lib/editor/deployment.ts`, shared with the website). The
+page decides this on the server, because browsers can't see `VERCEL_ENV`. Both values are read as plain
 `process.env.NEXT_PUBLIC_*` expressions so Next copies them into the Studio's
 browser bundle. The Studio calls `*.api.sanity.io`, which the Report-Only
 security policy in `next.config.ts` logs but does not block; allow those hosts
@@ -117,8 +119,8 @@ minute of it coming back.
 
 Nothing uses these until launch is approved. The website accepts a `production`
 dataset only when all of these are set in the hosting provider's **Production**
-environment. The Studio does not check the environment yet; that fix is on
-the [checklist](handover-checklist.md):
+environment. The Studio
+follows the same rule:
 
 | Setting                                                                         | Value                                            |
 | ------------------------------------------------------------------------------- | ------------------------------------------------ |
@@ -129,8 +131,12 @@ the [checklist](handover-checklist.md):
 
 Production needs its own webhook, with the filter and projection above, and the
 live address as an allowed Studio origin. The live site refuses the review
-dataset, and every other deployment refuses production. With
-`SANITY_CONTENT_MODE` empty the site uses `content/`.
+dataset, and every other deployment refuses production.
+
+With `SANITY_CONTENT_MODE` empty the site uses `content/`. A misspelled mode stops
+the build on any deployment. Once `siteConfig.indexable` is on, an empty mode stops
+the live site's build too, so a missing setting can't replace the firm's published
+content. Vercel keeps the previous version live when a build fails.
 
 ## Security headers
 

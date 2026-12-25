@@ -2,6 +2,7 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { draftMode } from "next/headers";
 import { siteConfig } from "@/content/site";
+import { deploymentDataset } from "@/lib/editor/deployment";
 import {
   clientConsentTypes,
   isDraft,
@@ -31,8 +32,18 @@ const contentModes = ["review", "production"];
 
 const contentMode = () => process.env.SANITY_CONTENT_MODE ?? "";
 
+/**
+ * An empty mode uses the content in the code. A misspelled mode, or a missing
+ * one on the launched live site, stops the build instead.
+ */
 export function cmsEnabled() {
-  return contentModes.includes(contentMode());
+  const mode = contentMode();
+  if (contentModes.includes(mode)) return true;
+  const isLaunched =
+    siteConfig.indexable && deploymentDataset() === "production";
+  if (mode || isLaunched)
+    throw new Error("SANITY_CONTENT_MODE is missing or misspelled.");
+  return false;
 }
 
 /**
@@ -42,14 +53,13 @@ export function cmsEnabled() {
 export function cmsSettings() {
   const project = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;
   const dataset = contentMode();
-  const isProduction = dataset === "production";
   if (
     !cmsEnabled() ||
     !project ||
     !/^[a-z0-9-]+$/.test(project) ||
     process.env.NEXT_PUBLIC_SANITY_DATASET !== dataset ||
-    isProduction !== (process.env.VERCEL_ENV === "production") ||
-    (!isProduction && siteConfig.indexable)
+    dataset !== deploymentDataset() ||
+    (dataset === "review" && siteConfig.indexable)
   )
     throw new Error("The website's Sanity dataset is not configured.");
   return { project, dataset };

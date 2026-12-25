@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { NextRequest } from "next/server";
+import { siteConfig } from "@/content/site";
 import { POST } from "@/app/api/sanity/revalidate/route";
 import {
   cmsEnabled,
@@ -49,6 +50,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
+  vi.restoreAllMocks();
   vi.clearAllMocks();
 });
 
@@ -165,13 +167,33 @@ describe("which Sanity dataset the website reads", () => {
     expect(cmsSettings().dataset).toBe("production");
   });
 
-  it("stays off without a known mode, and needs matching settings", () => {
+  it("needs matching settings", () => {
     settings();
     vi.stubEnv("NEXT_PUBLIC_SANITY_DATASET", "production");
     expect(() => cmsSettings()).toThrow();
-    for (const mode of ["", "other"]) {
-      vi.stubEnv("SANITY_CONTENT_MODE", mode);
-      expect(cmsEnabled()).toBe(false);
+  });
+
+  it("uses the content in the code when no mode is set", () => {
+    settings("");
+    expect(cmsEnabled()).toBe(false);
+  });
+
+  it("stops on a misspelled mode anywhere", () => {
+    settings("prodution");
+    for (const deployment of ["production", "preview", undefined]) {
+      vi.stubEnv("VERCEL_ENV", deployment);
+      expect(() => cmsEnabled()).toThrow("SANITY_CONTENT_MODE");
     }
+  });
+
+  it("stops the launched live site when the mode is missing", () => {
+    vi.spyOn(siteConfig, "indexable", "get").mockReturnValue(true as never);
+    settings("");
+    expect(cmsEnabled()).toBe(false);
+    vi.stubEnv("VERCEL_ENV", "production");
+    expect(() => cmsEnabled()).toThrow("SANITY_CONTENT_MODE");
+    settings("production");
+    vi.stubEnv("VERCEL_ENV", "production");
+    expect(cmsEnabled()).toBe(true);
   });
 });

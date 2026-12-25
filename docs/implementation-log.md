@@ -1301,3 +1301,31 @@ left alone. Codex approved `1130af3` for protected review.
 Open: an outage can't be tried on the review site, so that part is proven only
 locally. Identical retries for Resend and the environment checks for the Studio and live site remain
 on the [checklist](handover-checklist.md).
+
+## 2026-12-24 — Environment checks for the Studio and live site
+
+- `/admin` could open the production dataset on a review deployment. It now follows
+  the website's rule: production on the live site, review everywhere else. Otherwise
+  it shows the setup screen. The page checks this on the server, because browsers
+  can't see which deployment they are on.
+- A misspelled `SANITY_CONTENT_MODE` quietly switched the site to the content in the
+  code. It now stops the build on any deployment. A missing mode also stops the live
+  site once indexing is on; before launch it still means "use the content in the code".
+
+Files: `lib/editor/deployment.ts` (new), `lib/editor/sanity-review.ts`,
+`sanity/env.ts`, `sanity/components/studio-loader.tsx` (new), the `/admin` page and
+tests. The rules are in [the environment guide](environment.md).
+
+Checks: format, lint, typecheck, Knip and 395 tests passed. Real builds in separate
+copies with made-up settings:
+
+- A misspelled mode, and a launched live site without a mode, both failed to build.
+- A preview with the production dataset showed the setup screen. So did a live build
+  served as a preview.
+- A launched live site with correct settings built, its main pages answered 200 and
+  `/admin` started the Studio.
+- The local Studio still opens on review.
+
+Production stays off; no provider setting was changed. Open: Codex's review and the
+review deployment. Review builds stop while indexing is on, so indexing must be
+decided per deployment before launch ([checklist](handover-checklist.md)).
