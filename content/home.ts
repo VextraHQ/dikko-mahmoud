@@ -9,7 +9,7 @@ const sourceHeroSlides = [
     title: ["Clarity in", "complexity."],
     description:
       "Clear advice and determined representation when a dispute puts your business, reputation or interests at stake.",
-    image: "/images/hero/dispute-resolution.png",
+    image: "/images/hero/dispute-resolution.webp",
     darkenImage: true,
   },
   {
@@ -18,7 +18,7 @@ const sourceHeroSlides = [
     title: ["Counsel for", "business."],
     description:
       "Practical legal support for the decisions, structures and obligations that keep your organisation moving forward.",
-    image: "/images/hero/corporate-secretarial.png",
+    image: "/images/hero/corporate-secretarial.webp",
     darkenImage: true,
   },
   {
@@ -27,7 +27,7 @@ const sourceHeroSlides = [
     title: ["Confidence in", "transactions."],
     description:
       "Commercially informed advice to help you assess risk, structure agreements and pursue opportunities with confidence.",
-    image: "/images/hero/capital-markets-commercial.png",
+    image: "/images/hero/capital-markets-commercial.webp",
     darkenImage: true,
   },
   {
@@ -36,7 +36,7 @@ const sourceHeroSlides = [
     title: ["Supporting", "our power"],
     description:
       "Legal guidance for projects, investment and regulatory questions across the energy and natural resources sectors.",
-    image: "/images/hero/energy-natural-resources.png",
+    image: "/images/hero/energy-natural-resources.webp",
     darkenImage: false,
   },
   {
@@ -45,7 +45,7 @@ const sourceHeroSlides = [
     title: ["Insight that", "shapes policy."],
     description:
       "Grounded legal analysis for public institutions and organisations navigating policy, regulation and government.",
-    image: "/images/hero/policy-government-advisory.png",
+    image: "/images/hero/policy-government-advisory.webp",
     darkenImage: true,
   },
 ] as const;

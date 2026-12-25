@@ -155,8 +155,12 @@ export function EditingGuide() {
               "The Firm, SME retainer, FAQs, Privacy and Terms.",
             ],
             [
-              "Management",
-              "Offices, contact details, opening hours and social links. Change them once and every page follows.",
+              "Offices",
+              "Each office’s address, phone number and map position.",
+            ],
+            [
+              "Site settings",
+              "The general email, opening hours, which offices are shown, footer text and social links.",
             ],
           ]}
         />

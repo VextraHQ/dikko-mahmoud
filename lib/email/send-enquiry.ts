@@ -14,6 +14,13 @@ export type OutgoingEmail = EmailBody & {
   subject: string;
 };
 
+/** What a retry must repeat, so the provider sees the same email again. */
+export type FirstAttempt = {
+  receivedAt: string;
+  firmEmail: string;
+  practiceLabel?: string;
+};
+
 export type EnquiryServices = GuardServices & {
   /**
    * Resolves once the provider accepts the email. Throws `DeliveryRejected`
@@ -22,8 +29,8 @@ export type EnquiryServices = GuardServices & {
    * including when two attempts with the same key arrive at once.
    */
   deliver: (email: OutgoingEmail, key: string) => Promise<void>;
-  /** When this submission first arrived: `now`, or the time kept from a retry. */
-  firstReceivedAt: (id: string, now: Date) => Promise<Date>;
+  /** This submission's first attempt: the one given, or the one already kept. */
+  firstAttempt: (id: string, attempt: FirstAttempt) => Promise<FirstAttempt>;
 };
 
 export type EnquiryTemplates = {
@@ -97,6 +104,7 @@ async function attempt(
 export async function sendEnquiry({
   input,
   submissionId,
+  spamToken,
   address,
   firmEmail,
   services,
@@ -105,6 +113,7 @@ export async function sendEnquiry({
 }: {
   input: unknown;
   submissionId: unknown;
+  spamToken: unknown;
   address: string;
   firmEmail: string;
   services: EnquiryServices;
@@ -121,18 +130,26 @@ export async function sendEnquiry({
     (option) => option.value === enquiry.practice,
   )?.label;
 
-  const guard = await guardEnquiry({ enquiry, address }, services);
+  const guard = await guardEnquiry({ enquiry, address, spamToken }, services);
   if (guard !== "allowed") return { status: "refused", reason: guard };
 
   const id = enquiryKey(submission.data, enquiry);
 
   async function notification() {
-    const receivedAt = await services.firstReceivedAt(id, new Date());
+    const first = await services.firstAttempt(id, {
+      receivedAt: new Date().toISOString(),
+      firmEmail,
+      practiceLabel,
+    });
     return {
-      to: firmEmail,
+      to: first.firmEmail,
       replyTo: enquiry.email,
-      subject: enquirySubject(enquiry, practiceLabel),
-      ...(await templates.notification(enquiry, receivedAt, practiceLabel)),
+      subject: enquirySubject(enquiry, first.practiceLabel),
+      ...(await templates.notification(
+        enquiry,
+        new Date(first.receivedAt),
+        first.practiceLabel,
+      )),
     };
   }
 

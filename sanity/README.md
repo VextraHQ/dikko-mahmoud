@@ -189,11 +189,11 @@ editing links.
 
 - **Menu** ([`structure.ts`](structure.ts)): Home, Insights, People, Practice areas
   and Matters and clients come first. Firm information holds The Firm, SME
-  retainer, FAQs and legal text; Management holds Offices and Site settings. The
-  Editing guide is last.
+  retainer, FAQs and legal text. Offices, Site settings and the Editing guide are
+  last.
 - **Publishing** is Sanity's own: draft and published states, badges, Publish,
-  Discard changes, Unpublish and version history. Two built-in roles use it,
-  Administrator and Editor.
+  Discard changes, Unpublish and version history. On Sanity's Free plan
+  everyone who edits is an Administrator.
 - **Client agreement** (`clientConsent` in [`fields.ts`](fields.ts)) is the one
   extra rule, on matters, practice page examples and clients. Publish stays off
   until it is ticked. The website checks it again (`recordStatus` in

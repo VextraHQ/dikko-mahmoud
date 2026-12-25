@@ -26,7 +26,7 @@ import {
   reasonCopy,
 } from "@/content/contact-page";
 import { practiceEnquiryOptions } from "@/content/practice-index";
-import { messageLimits, type EnquiryResult } from "@/lib/enquiry";
+import { messageLimits, type SubmitEnquiry } from "@/lib/enquiry";
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
@@ -55,10 +55,7 @@ export function EnquiryForm({
   arrivalLabel?: string;
   practiceOptions?: typeof practiceEnquiryOptions;
   firmEmail?: string;
-  submitAction: (
-    values: unknown,
-    submissionId: string,
-  ) => Promise<EnquiryResult>;
+  submitAction: SubmitEnquiry;
 }) {
   const {
     form,
@@ -66,6 +63,7 @@ export function EnquiryForm({
     failed,
     sent,
     confirmationRef,
+    spamCheckRef,
     onSubmit,
     chooseReason,
     startAgain,
@@ -253,16 +251,20 @@ export function EnquiryForm({
                 : copy.failedHeading}
             </p>
             <p>
-              {failed === "uncertain" ? copy.uncertainText : copy.failedText}{" "}
+              {failed === "uncertain" ? copy.uncertainText : copy.failedText}
               {firmEmail && (
-                <a
-                  href={`mailto:${firmEmail}`}
-                  className="underline underline-offset-4"
-                >
-                  {firmEmail}
-                </a>
+                <>
+                  {" "}
+                  {copy.emailInstead}{" "}
+                  <a
+                    href={`mailto:${firmEmail}`}
+                    className="underline underline-offset-4"
+                  >
+                    {firmEmail}
+                  </a>
+                  .
+                </>
               )}
-              .
             </p>
           </div>
         )}
@@ -287,6 +289,7 @@ export function EnquiryForm({
           >
             {sending ? copy.sending : failed ? copy.retry : copy.send}
           </ArrowButton>
+          <div ref={spamCheckRef} className="mt-4 empty:hidden" />
         </div>
       </form>
     </Form>

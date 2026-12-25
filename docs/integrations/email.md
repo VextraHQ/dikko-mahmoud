@@ -1,9 +1,10 @@
 # Enquiry email
 
-**Status: built locally with simulated services. Nothing is sent.** The
-templates, guards, retries and failure handling run for real when someone
-submits the Contact form; the email provider, spam check and rate-limit store
-are in-memory stand-ins. Live delivery still needs the decisions and accounts
+**Status: built, with simulated delivery. Nothing is sent.** The templates,
+guards, retries and failure handling run for real when someone submits the
+Contact form. The spam check is Cloudflare Turnstile, on its test keys. The rate
+limit uses Upstash once its settings exist, and memory until then. Only the email
+provider is still a stand-in. Live delivery needs the decisions and accounts
 below, and its own approval.
 
 ## What happens to an enquiry
@@ -52,7 +53,17 @@ at most one email per key, including when two attempts arrive at once. So:
 - details changed after a failed attempt are a different email. If the first
   attempt was only uncertain, the firm may then get both versions.
 
-The first arrival time is kept per key, so a retry is the same email.
+The first try's arrival time, inbox and practice name are kept per key for 24
+hours (`firstAttempt`), so a retry is the same email even if Sanity changed in
+between. Nothing the visitor typed is stored.
+
+### Spam check
+
+Turnstile runs when the visitor presses Send (`hooks/use-turnstile.ts`), so every
+try gets a fresh token and nothing loads from Cloudflare before then. Most
+visitors see nothing. If Cloudflare is unsure, its tick box appears under the
+button; the visitor has a minute. If the check fails or is blocked, the form keeps
+every entry and offers the firm's email.
 
 ### Uncertain delivery
 
@@ -127,6 +138,9 @@ or rejection says nothing about the attempt that may already have arrived.
 | HTML and plain text     | `lib/email/render.ts`                                                                 |
 | Guards                  | `lib/email/guard.ts`                                                                  |
 | Order, retries, timeout | `lib/email/send-enquiry.ts`                                                           |
+| Which services are used | `lib/email/services.ts`                                                               |
+| Turnstile               | `lib/email/turnstile.ts`, `hooks/use-turnstile.ts`                                    |
+| Upstash                 | `lib/email/upstash.ts`                                                                |
 | Simulated providers     | `lib/email/simulated-services.ts`                                                     |
 
 This follows iProduce's split, with templates in `components/` because `lib/`
@@ -156,15 +170,17 @@ On the Contact form, these sender addresses trigger a problem in the simulation:
 | `rejected@example.com`   | The provider refuses the firm's notification                                                   |
 | `slow@example.com`       | No answer for 8 seconds ("couldn't confirm"); "Try again" then succeeds without a second email |
 | `no-receipt@example.com` | The firm is notified but the receipt fails                                                     |
-| `spam@example.com`       | The spam check refuses the sender                                                              |
 
 The sixth enquiry within 10 minutes shows the rate limit. Restarting the server
-clears it.
+clears it unless Upstash is set up. To see the spam check, put one of
+[Cloudflare's test keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/)
+in `.env.local`: secret `2x0000000000000000000000000000000AA` always refuses, and
+site key `3x00000000000000000000FF` always shows the tick box.
 
 ## Going live
 
-Replace `simulatedServices()` with real services of the same shape
-(`EnquiryServices`). Each has something to check with the provider:
+Add Resend's `deliver` in `lib/email/services.ts`, then set the real keys. Each
+service has something to check:
 
 - **Resend:** pass the key as its idempotency key and confirm how long keys
   last (Resend documents 24 hours). Throw `DeliveryRejected` only when Resend
@@ -172,14 +188,13 @@ Replace `simulatedServices()` with real services of the same shape
   Check what a second request returns while the first is running. That answer
   must count as "uncertain", never as a refusal, or the form would say nothing
   was sent when it was. Resend also rejects a key reused with a changed
-  email, and a practice's name or the firm's inbox can change in Sanity between
-  a first try and its retry. Keep the first try's recipient, subject and text for
-  its retries, as `firstReceivedAt` already does for the time, and test that the
+  email; `firstAttempt` prevents that for the notification. The receipt can still
+  change if an office does, which counts only as a failed receipt. Test that the
   firm receives the enquiry once.
-- **Turnstile:** the form needs its widget, and the token joins the spam check.
-  A token works once, so a retry needs a new one.
-- **Upstash:** holds the rate limit and the first arrival time, shared by every
-  server. Confirm the limit suits visitors who share a mobile-network address.
+- **Turnstile:** create the widget for the final domain and set both real keys.
+  The live site refuses Cloudflare's test keys, which let everyone through.
+- **Upstash:** create the database and set both settings. Confirm the limit suits
+  visitors who share a mobile-network address.
 
 ## Decisions to make before live delivery
 
@@ -207,16 +222,13 @@ until that connection is approved, and replace or revoke the temporary key
 after the pilot.
 [Resend sending-key permissions](https://resend.com/docs/dashboard/api-keys/permissions)
 
-When Turnstile is added, its script and frame hosts must be added to the
-content policy in `next.config.ts`.
-
 ## Done means
 
 - A real enquiry reaches the firm's inbox and the sender gets a receipt.
 - A failed send shows the form's failure message with entries kept.
 - A bot filling the hidden field, or a flood from one address, sends nothing.
 - Tests cover the action's results: received, invalid, failed, uncertain.
-- The "Preview only" badge and toast wording are removed.
+- The "Test complete. No email was sent." note on the confirmation is removed.
 
 ## Account ownership
 

@@ -7,7 +7,7 @@ export const contactHero = {
   description:
     "Tell us what you need help with. Our team will help identify the appropriate next step.",
   // Temporary: The Firm photo until the photoshoot.
-  image: { src: "/images/firm/the-firm-hero.png", alt: "" },
+  image: { src: "/images/firm/the-firm-hero.webp", alt: "" },
 };
 
 export const contactPanel = {
@@ -109,18 +109,18 @@ export const enquiryForm = {
   send: "Send enquiry",
   sending: "Sending…",
   failedHeading: "We couldn’t send your enquiry.",
-  failedText: "Your details are still here. Try again, or email",
+  failedText: "Your details are still here. Please try again.",
   // Draft: the provider took too long, so the enquiry may have arrived.
   uncertainHeading: "We couldn’t confirm your enquiry was sent.",
   uncertainText:
-    "It may have reached us. Your details are still here, and trying again will not send a second copy. You can also email",
+    "It may have reached us. Your details are still here, and trying again will not send a second copy.",
+  emailInstead: "You can also email",
   retry: "Try again",
   // Shown instead of the form after a preview submission.
   received: {
     eyebrow: "Enquiry received",
     heading: (firstName: string) => `Thank you, ${firstName}.`,
-    previewNote:
-      "Preview only: nothing was sent. On the live site this confirms your enquiry reached the firm.",
+    previewNote: "Test complete. No email was sent.",
     summary: "Your enquiry",
     about: "About",
     topic: "Topic",
@@ -133,7 +133,6 @@ export const enquiryForm = {
       // Draft: no reply promise until the firm confirms its process.
       "The team will review your enquiry and get in touch if we can help. For anything urgent, call one of our offices.",
     again: "Send another enquiry",
-    toast: "Enquiry received (preview)",
   },
 };
 

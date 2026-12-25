@@ -9,11 +9,11 @@ import { outagePracticeOptions } from "@/lib/email/enquiry-details";
 import { visitorAddress } from "@/lib/email/guard";
 import { renderEmail } from "@/lib/email/render";
 import { sendEnquiry, type EnquiryTemplates } from "@/lib/email/send-enquiry";
-import { simulatedServices } from "@/lib/email/simulated-services";
+import { enquiryServices } from "@/lib/email/services";
 import { readSiteContent } from "@/lib/editor/site-content";
 import type { EnquiryResult } from "@/lib/enquiry";
 
-const services = simulatedServices();
+const services = enquiryServices();
 
 const templatesFor = (firmContact: typeof contact): EnquiryTemplates => ({
   notification: (enquiry, receivedAt, practiceLabel) =>
@@ -49,18 +49,19 @@ async function enquiryDetails(input: unknown) {
 }
 
 /**
- * Receives a Contact enquiry. The whole workflow runs, but the services are
- * simulated, so nothing is sent. Real providers replace `simulatedServices`.
- * Plan: docs/integrations/email.md.
+ * Receives a Contact enquiry. The whole workflow runs, but delivery is
+ * simulated, so nothing is sent. Plan: docs/integrations/email.md.
  */
 export async function submitEnquiry(
   input: unknown,
   submissionId: unknown,
+  spamToken: unknown,
 ): Promise<EnquiryResult> {
   const { firmContact, practiceOptions } = await enquiryDetails(input);
   const outcome = await sendEnquiry({
     input,
     submissionId,
+    spamToken,
     address: visitorAddress(await headers()),
     firmEmail: firmContact.email,
     practiceOptions,

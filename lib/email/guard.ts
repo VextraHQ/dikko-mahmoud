@@ -1,7 +1,12 @@
 import type { Enquiry } from "@/lib/enquiry";
 import { withTimeout } from "@/lib/with-timeout";
 
-export type Visit = { enquiry: Enquiry; address: string };
+export type Visit = {
+  enquiry: Enquiry;
+  address: string;
+  /** What the form got from Turnstile. Unchecked browser input. */
+  spamToken: unknown;
+};
 
 export type GuardServices = {
   passesSpamCheck: (visit: Visit) => Promise<boolean>;

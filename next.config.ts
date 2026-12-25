@@ -7,7 +7,7 @@ import type { NextConfig } from "next";
 const contentPolicy = [
   "default-src 'self'",
   // Next.js needs inline scripts; development also needs eval for reloads.
-  `script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com${
+  `script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com https://challenges.cloudflare.com${
     process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""
   }`,
   "style-src 'self' 'unsafe-inline'",
@@ -15,8 +15,8 @@ const contentPolicy = [
   "font-src 'self'",
   "media-src 'self'",
   "connect-src 'self'",
-  // Office maps on Contact. Add the video host here when a film is embedded.
-  "frame-src 'self' https://www.google.com",
+  // Office maps and the spam check on Contact. Add the video host here when a film is embedded.
+  "frame-src 'self' https://www.google.com https://challenges.cloudflare.com",
   "frame-ancestors 'self'",
   "base-uri 'self'",
   "form-action 'self'",

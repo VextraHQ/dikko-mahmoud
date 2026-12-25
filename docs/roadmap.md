@@ -28,14 +28,14 @@ activation follows the [Sanity plan](integrations/sanity.md).
 
 ## Status
 
-| Milestone                     | Status                  | Remaining                                                                                                                           |
-| ----------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Foundation, design and motion | Built for review        | Written firm approval, identity, content and imagery. The homepage is on visual review hold.                                        |
-| Website pages                 | Built for review        | Final copy, practice names, biographies, permissions, SME/legal text and office details.                                            |
-| Review CMS                    | Technically verified    | Hosted check of the environment and indexing rules, Editor walkthrough at training, asset strategy, ongoing plan and final content. |
-| Enquiry emails                | Local workflow accepted | Actual sender/recipient, DNS, delivery services, spam/rate-limit checks and real email verification.                                |
-| Production                    | Pending                 | Approved content and media, domain, migration, final QA, release approval and public deployment.                                    |
-| Handover                      | Pending                 | Editing guide built; tutorial recording, training, recovery and ownership.                                                          |
+| Milestone                     | Status               | Remaining                                                                                        |
+| ----------------------------- | -------------------- | ------------------------------------------------------------------------------------------------ |
+| Foundation, design and motion | Built for review     | Written firm approval, identity, content and imagery. The homepage is on visual review hold.     |
+| Website pages                 | Built for review     | Final copy, practice names, biographies, permissions, SME/legal text and office details.         |
+| Review CMS                    | Technically verified | The firm's own editing walkthrough, asset strategy and final content.                            |
+| Enquiry emails                | Built with test keys | Actual sender/recipient, DNS, real service keys and real email verification.                     |
+| Production                    | Pending              | Approved content and media, domain, migration, final QA, release approval and public deployment. |
+| Handover                      | Pending              | Editing guide built; tutorial recording, training, recovery and ownership.                       |
 
 The partners' written approval remains outstanding after the 24 November
 meeting with Mustapha. Careers and Awards are held at the firm's request.
@@ -46,13 +46,14 @@ are in scope, awaiting written acknowledgement. See
 
 ## Open reminders
 
-- **Photos to WebP.** Convert photos in `public/images/` after replacing the
-  temporary imagery, using [media-review.md](media-review.md).
+- **Photos to WebP.** The hero and firm PNGs were converted on 25 December. Convert
+  each final photo when it replaces a temporary one ([media-review.md](media-review.md)).
 - **Motion.** Signed off on 15 November; use the existing rules in the
   [design system](design-system.md).
 - **Training.** Record the CMS tutorial and guide the designated staff through
   editing, previewing, approving, publishing and withdrawal, including the
-  restricted Editor role check Hassan deferred to training.
+  firm's own signed-in walkthrough Hassan deferred to training. On Sanity's Free
+  plan they sign in as Administrators.
 
 The [delivery plan](delivery-plan.md) records the staging sequence. The actual
 release date depends on the firm's remaining inputs and written approval.

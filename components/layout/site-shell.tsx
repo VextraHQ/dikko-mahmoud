@@ -6,10 +6,18 @@ import { previewBanner, siteConfig } from "@/content/site";
 
 // Skip link, header, main landmark and footer. Used by the (site) layout and
 // by app/not-found.tsx, which renders outside that layout.
-export function SiteShell({ children }: { children: ReactNode }) {
+// Editors previewing a draft have their own notice, so they skip this one.
+export function SiteShell({
+  editorPreview = false,
+  children,
+}: {
+  editorPreview?: boolean;
+  children: ReactNode;
+}) {
+  const showNotice = !siteConfig.indexable && !editorPreview;
   return (
     <div
-      data-preview={siteConfig.indexable ? undefined : ""}
+      data-preview={showNotice ? "" : undefined}
       className="group/site-shell relative flex min-h-svh flex-col"
     >
       <a
@@ -27,7 +35,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       )}
       {/* Phones get a thin line that scrolls away instead of the floating
           pill, which covered text there. */}
-      {!siteConfig.indexable && (
+      {showNotice && (
         <p className="bg-navy-deep relative z-50 h-6 truncate px-4 text-center text-[11px]/6 text-white/80 lg:hidden print:hidden">
           {previewBanner.message}
         </p>
@@ -37,7 +45,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         {children}
       </main>
       <SiteFooter />
-      {!siteConfig.indexable && <PreviewBanner />}
+      {showNotice && <PreviewBanner />}
     </div>
   );
 }

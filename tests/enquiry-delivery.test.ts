@@ -22,6 +22,23 @@ vi.mock("next/headers", () => ({
   headers: async () => new Headers({ "x-forwarded-for": "192.0.2.1" }),
 }));
 
+const verifyUrl = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+const goodToken = "XXXX.DUMMY.TOKEN.XXXX";
+
+/** Turnstile accepts only `goodToken`; anything else goes to `others`. */
+function answerFetch(
+  others: () => Promise<Response> = () => Promise.reject(new Error("offline")),
+) {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string | URL, init?: RequestInit) => {
+      if (String(url) !== verifyUrl) return others();
+      const { response } = JSON.parse(String(init?.body));
+      return Response.json({ success: response === goodToken });
+    }),
+  );
+}
+
 vi.mock("next/cache", () => ({
   unstable_cache: (read: () => Promise<unknown>) => read,
 }));
@@ -52,6 +69,7 @@ function setup(overrides: Partial<EnquiryServices> = {}) {
     sendEnquiry({
       input,
       submissionId: id,
+      spamToken: goodToken,
       address,
       firmEmail,
       services,
@@ -115,6 +133,7 @@ describe("enquiries that must send nothing", () => {
     const result = await sendEnquiry({
       input: fullEnquiry,
       submissionId: id,
+      spamToken: goodToken,
       address: "192.0.2.1",
       firmEmail,
       services: simulatedServices(),
@@ -260,7 +279,7 @@ describe("delivery problems", () => {
     const deliver = vi.fn<EnquiryServices["deliver"]>();
     const { send } = setup({
       deliver,
-      firstReceivedAt: () => Promise.reject(new Error("offline")),
+      firstAttempt: () => Promise.reject(new Error("offline")),
     });
     await expect(send()).resolves.toMatchObject({ status: "not-delivered" });
     expect(deliver).not.toHaveBeenCalled();
@@ -295,6 +314,36 @@ describe("delivery problems", () => {
     await send();
     expect(bodies[0]).toBe("2026-12-20T09:30:00.000Z");
     expect(bodies[1]).toBe(bodies[0]);
+  });
+
+  it("repeats the first try's inbox and practice name if they change", async () => {
+    const emails: OutgoingEmail[] = [];
+    const services = {
+      ...simulatedServices(),
+      deliver: async (email: OutgoingEmail, key: string) => {
+        if (key.startsWith("notification")) emails.push(email);
+        if (emails.length === 1) throw new Error("offline");
+      },
+    };
+    for (const [inbox, label] of [
+      [firmEmail, "Tax disputes"],
+      ["new-inbox@example.com", "Tax and revenue"],
+    ]) {
+      await sendEnquiry({
+        input: { ...fullEnquiry, practice: "tax" },
+        submissionId: submission,
+        spamToken: goodToken,
+        address: "192.0.2.1",
+        firmEmail: inbox,
+        practiceOptions: [{ value: "tax", label }],
+        services,
+        templates,
+      });
+    }
+    expect(emails).toHaveLength(2);
+    expect(emails[1]).toEqual(emails[0]);
+    expect(emails[0].to).toBe(firmEmail);
+    expect(emails[0].subject).toContain("Tax disputes");
   });
 
   it("still counts as received when only the receipt fails", async () => {
@@ -345,25 +394,33 @@ describe("visitor address", () => {
 describe("the Contact action", () => {
   beforeEach(() => {
     vi.useRealTimers();
+    answerFetch();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it("answers invalid for malformed input instead of failing", async () => {
-    await expect(submitEnquiry(null, submission)).resolves.toEqual({
+    await expect(submitEnquiry(null, submission, goodToken)).resolves.toEqual({
       status: "invalid",
     });
     await expect(
       submitEnquiry(
         { ...fullEnquiry, reason: "other", topic: null },
         submission,
+        goodToken,
       ),
     ).resolves.toEqual({ status: "invalid" });
-    await expect(submitEnquiry(fullEnquiry, null)).resolves.toEqual({
+    await expect(submitEnquiry(fullEnquiry, null, goodToken)).resolves.toEqual({
       status: "invalid",
     });
   });
 
   it("receives a valid enquiry as a preview", async () => {
-    await expect(submitEnquiry(fullEnquiry, submission)).resolves.toEqual({
+    await expect(
+      submitEnquiry(fullEnquiry, submission, goodToken),
+    ).resolves.toEqual({
       status: "received",
       preview: true,
     });
@@ -373,7 +430,7 @@ describe("the Contact action", () => {
     vi.stubEnv("SANITY_CONTENT_MODE", "review");
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     await expect(
-      submitEnquiry(fullEnquiry, crypto.randomUUID()),
+      submitEnquiry(fullEnquiry, crypto.randomUUID(), goodToken),
     ).resolves.toEqual({ status: "received", preview: true });
     expect(error).toHaveBeenCalledWith(
       "Enquiry used the site's own contact details",
@@ -390,7 +447,7 @@ describe("the Contact action", () => {
       vi.stubEnv("NEXT_PUBLIC_SANITY_PROJECT_ID", "sample");
       vi.stubEnv("NEXT_PUBLIC_SANITY_DATASET", "review");
       vi.stubEnv("SANITY_API_READ_TOKEN", "sample");
-      vi.stubGlobal("fetch", vi.fn(response));
+      answerFetch(response);
       vi.spyOn(console, "error").mockImplementation(() => {});
       vi.resetModules();
       vi.doMock("@/lib/email/simulated-services", () => ({
@@ -399,7 +456,7 @@ describe("the Contact action", () => {
       }));
       const { submitEnquiry: submit } =
         await import("@/app/(site)/contact/actions");
-      return (input: unknown) => submit(input, crypto.randomUUID());
+      return (input: unknown) => submit(input, crypto.randomUUID(), goodToken);
     }
 
     afterEach(() => {
@@ -455,7 +512,7 @@ describe("the Contact action", () => {
       await import("@/app/(site)/contact/actions");
     const slow = from(simulatedProblems.slow);
 
-    const first = submit(slow, submission);
+    const first = submit(slow, submission, goodToken);
     let answered = false;
     void first.finally(() => (answered = true));
     while (!answered) {
@@ -466,9 +523,9 @@ describe("the Contact action", () => {
     expect(failure).toBe("uncertain");
 
     for (let n = 1; n < rateLimit.max; n++) {
-      await submit(fullEnquiry, crypto.randomUUID());
+      await submit(fullEnquiry, crypto.randomUUID(), goodToken);
     }
-    const retry = await submit(slow, submission);
+    const retry = await submit(slow, submission, goodToken);
     expect(retry).toEqual({ status: "failed" });
     expect(warn).toHaveBeenLastCalledWith("Enquiry refused: rate-limited");
     expect(failureAfter(failure, statusOf(retry))).toBe("uncertain");
@@ -478,13 +535,17 @@ describe("the Contact action", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     await expect(
-      submitEnquiry(from(simulatedProblems.rejected), submission),
+      submitEnquiry(from(simulatedProblems.rejected), submission, goodToken),
     ).resolves.toEqual({ status: "failed" });
     await expect(
-      submitEnquiry(from(simulatedProblems.spam), submission),
+      submitEnquiry(fullEnquiry, submission, "wrong"),
     ).resolves.toEqual({ status: "failed" });
     await expect(
-      submitEnquiry(from(simulatedProblems.receiptRejected), another),
+      submitEnquiry(
+        from(simulatedProblems.receiptRejected),
+        another,
+        goodToken,
+      ),
     ).resolves.toEqual({ status: "received", preview: true });
     const logged = JSON.stringify([...error.mock.calls, ...warn.mock.calls]);
     expect(logged).toContain("not delivered");

@@ -3,7 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { EnquiryForm } from "@/components/contact/enquiry-form";
 import { practiceEnquiryOptions } from "@/content/practice-index";
-import { practiceFromQuery, type EnquiryResult } from "@/lib/enquiry";
+import { practiceFromQuery, type SubmitEnquiry } from "@/lib/enquiry";
 
 /**
  * The enquiry form for a visitor arriving from a practice page: it reads
@@ -20,10 +20,7 @@ export function EnquiryArrival({
 }: {
   practiceOptions?: typeof practiceEnquiryOptions;
   firmEmail?: string;
-  submitAction: (
-    values: unknown,
-    submissionId: string,
-  ) => Promise<EnquiryResult>;
+  submitAction: SubmitEnquiry;
 }) {
   const practice = practiceFromQuery(
     useSearchParams().get("practice") ?? undefined,

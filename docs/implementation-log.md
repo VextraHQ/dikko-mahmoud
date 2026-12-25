@@ -1357,4 +1357,56 @@ results:
 The presentation was simulated with this branch's code. Its own branch has an older
 copy with its own switch, still off, and gets this rule when it is next updated.
 Codex approved the environment checks above for protected review. No provider setting
-or production data was changed. Open: the hosted check.
+or production data was changed.
+
+Committed as `b51f0f3`, pushed with `ddee7bc` and deployed to the protected CMS review.
+There, all 11 sitemap pages answered 200 with the banner and no-index, `robots.txt`
+blocked crawling, and `/admin` said "noindex" and opened the review Studio.
+
+## 2026-12-25 — Turnstile, Upstash and WebP images
+
+DNS is waiting on the firm, so Hassan asked to continue on test keys and verify DNS and
+real email together later.
+
+- **Spam check.** The Contact form now uses Cloudflare Turnstile. It runs on Send, so
+  each try gets a fresh token. Without real keys it uses Cloudflare's test keys. The
+  live site refuses to send without real keys, even if test keys are set by mistake.
+- **Rate limit.** Upstash holds it once its settings exist, and memory until then. An
+  answer without a valid count is refused, never read as zero.
+- **Failure message.** With no firm email in Sanity, it no longer ends "or email .".
+- **Retries.** A retry repeats the first try's inbox, practice name and time, even if
+  Sanity changed in between. Nothing the visitor typed is stored.
+- **Images.** Seven temporary hero and firm PNGs became WebP: about 10 MB down to 1 MB
+  at the same dimensions. Logos, icons and share images stay PNG, because email apps
+  and social sites handle WebP badly.
+- **Sanity plan.** Hassan decided the Free plan is enough unless the firm chooses to
+  pay. What the firm must agree to first is on the
+  [checklist](handover-checklist.md).
+- **Repeated notices.** Editors previewing a draft see only "Draft preview · You may
+  see unpublished changes". Everyone else sees "Review site · Awaiting firm approval",
+  which replaces "Presentation preview". The test confirmation says "Test complete. No
+  email was sent." The toast after sending an enquiry is
+  gone, as the confirmation already says it. Copy-link toasts stay: they are the only
+  visible message when a copy fails.
+- **Home slides.** The five slides stay in code for launch.
+- **Studio menu.** The Management folder is gone. Offices and Site settings sit
+  directly above the Editing guide. No content or publishing change.
+
+Codex reviewed this work, asked for the test key, count and message fixes above, and
+approved the push to protected review.
+
+Files: `lib/email/` (`turnstile.ts`, `upstash.ts` and `services.ts` are new),
+`hooks/use-turnstile.ts` (new), the Contact form, action and tests, `next.config.ts`
+(Turnstile added to the content policy), `public/images/`, `content/`,
+`sanity/structure.ts` and the editing guide.
+
+Checks: 413 tests, format, lint, types, Knip and a production build passed. In the local browser: a
+send, a refused delivery and a successful retry, a failed check, and Cloudflare's tick
+box at phone width (shown, not ticked). Both failure messages were
+checked with and without a firm email. The new menu is checked by the Studio menu test,
+not yet in a signed-in Studio. The Upstash code ran against a real local
+Redis: five enquiries allowed, the sixth refused, another visitor unaffected, and a
+retry kept its first inbox. It has not run against Upstash itself.
+
+Open: an Upstash database, the real Turnstile widget, and Resend with the firm's
+domain. No provider setting was changed and nothing was sent.

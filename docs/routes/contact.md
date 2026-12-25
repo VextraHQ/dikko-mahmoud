@@ -111,7 +111,8 @@ the preselection follows once the page has loaded.
   received" eyebrow in green with a small tick, "Thank you, {first name}." serif heading, a quiet
   amber-ruled line saying nothing was sent, the entered details as hairline
   rows like the fields, "What happens next" without promising a response time,
-  and a "Send another enquiry" button. A toast backs it up; the result never lives only in the toast.
+  and a "Send another enquiry" button. There is no toast: the confirmation takes focus and
+  already says it.
 - **Failed:** an inline alert keeps every entry and offers "Try again" or the
   firm's email. When the provider refused, it says "We couldn't send your
   enquiry." When the answer never came, it says "We couldn't confirm your

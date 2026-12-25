@@ -277,8 +277,9 @@ the narrow client boundary and missing-content selection rules.
   (`@media (scripting: none)`) the full shell shows.
 - The desktop menu leaves out "Home" (the logo links home); the phone menu
   keeps it.
-- Phones show the preview notice as a thin line above the header that
-  scrolls away (G5). Desktop keeps the floating pill.
+- Phones show the review site notice as a thin line above the header that
+  scrolls away (G5). Desktop keeps the floating pill. Editors previewing a draft see
+  the "Draft preview" bar instead of either.
 - Person cards have no arrow circle; hover underlines the name (PE1).
 
 ### Typesetting

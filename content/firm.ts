@@ -68,7 +68,7 @@ export const firmHero = {
   heading: ["Built on experience.", "Guided by principles."],
   description:
     "A full-service Nigerian law firm bringing experience, perspective and personal commitment to the decisions that matter.",
-  poster: { src: "/images/firm/the-firm-hero.png", alt: "hero image" },
+  poster: { src: "/images/firm/the-firm-hero.webp", alt: "hero image" },
 } as const;
 
 export const firmStory = {
@@ -233,5 +233,5 @@ export const firmPresence = {
   heading: ["Rooted in Nigeria.", "A wider outlook."],
   description:
     "Our practice works across offices in Abuja and Kano, with a liaison office in Lagos. Connect with the firm through the location most relevant to your enquiry.",
-  media: { src: "/images/firm/our-presence.png", alt: "our presence" },
+  media: { src: "/images/firm/our-presence.webp", alt: "our presence" },
 } as const;

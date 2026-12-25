@@ -1,6 +1,7 @@
 import {
   DeliveryRejected,
   type EnquiryServices,
+  type FirstAttempt,
   type OutgoingEmail,
 } from "@/lib/email/send-enquiry";
 
@@ -22,7 +23,7 @@ export function simulatedServices({
 }: { onAccept?: (email: OutgoingEmail) => void } = {}): EnquiryServices {
   const accepted = new Set<string>();
   const sending = new Map<string, Promise<void>>();
-  const arrivals = new Map<string, Date>();
+  const attempts = new Map<string, FirstAttempt>();
   const visits = new Map<string, number[]>();
 
   async function send(email: OutgoingEmail, key: string) {
@@ -56,9 +57,9 @@ export function simulatedServices({
       return allowed;
     },
 
-    async firstReceivedAt(id, now) {
-      const first = arrivals.get(id) ?? now;
-      arrivals.set(id, first);
+    async firstAttempt(id, attempt) {
+      const first = attempts.get(id) ?? attempt;
+      attempts.set(id, first);
       return first;
     },
 

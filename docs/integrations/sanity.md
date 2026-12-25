@@ -45,7 +45,7 @@ appear. See `sanity/README.md` → References and listing rules.
 
 ## What makes a record public
 
-1. An Editor or Administrator presses **Publish**. Drafts show only in the
+1. Someone with editing access presses **Publish**. Drafts show only in the
    signed-in preview.
 2. A selected matter, practice page example or selected client also needs
    **The client has agreed to be named on the website** ticked. Publish stays off
@@ -61,14 +61,14 @@ when other records still use the one being unpublished.
 
 ## Decisions and owners
 
-| Decision                   | Starting point                                                                                                                                                                                                                       | Owner                                                                        |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| Scope of the exception     | Allow review-only Studio and dataset work first. Widen it explicitly when a phase needs protected hosting or production access.                                                                                                      | Hassan                                                                       |
-| Project and Studio         | The firm owns the Sanity project. Run Studio locally against a `review` dataset first. The editor-facing address is `/admin` within the site.                                                                                        | Hassan approves the setup. The firm approves ownership, access and the plan. |
-| Roles                      | Sanity's built-in roles: Administrator (the firm's owner and Vextra) and Editor (whoever manages content). Both can publish. Contributor, which can't publish, is there if the firm wants it later. The website gets read-only keys. | The firm names people and approves permissions.                              |
-| Review and production data | A private review dataset with disposable samples. Production is set up in phase 9. Agree which data may go into each dataset before importing client material.                                                                       | Hassan approves the design. The firm approves visibility and any paid plan.  |
-| Files and photos           | A harmless sample PDF or TXT and image for the pilot. Agree who clears uploads and how restricted files are stored before any sensitive upload.                                                                                      | The firm approves rights and access. Hassan approves delivery.               |
-| Demo Insights articles     | Delete them, or replace them one for one with approved articles. They never count as firm content.                                                                                                                                   | Hassan and the firm                                                          |
+| Decision                   | Starting point                                                                                                                                                                                                 | Owner                                                                        |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Scope of the exception     | Allow review-only Studio and dataset work first. Widen it explicitly when a phase needs protected hosting or production access.                                                                                | Hassan                                                                       |
+| Project and Studio         | The firm owns the Sanity project. Run Studio locally against a `review` dataset first. The editor-facing address is `/admin` within the site.                                                                  | Hassan approves the setup. The firm approves ownership, access and the plan. |
+| Roles                      | On the Free plan, everyone who edits is an Administrator; it has no Editor role. Keep that to people the firm trusts with the whole project. A paid plan adds an Editor role. The website gets read-only keys. | The firm names people and approves permissions.                              |
+| Review and production data | A private review dataset with disposable samples. Production is set up in phase 9. Agree which data may go into each dataset before importing client material.                                                 | Hassan approves the design. The firm approves visibility and any paid plan.  |
+| Files and photos           | A harmless sample PDF or TXT and image for the pilot. Agree who clears uploads and how restricted files are stored before any sensitive upload.                                                                | The firm approves rights and access. Hassan approves delivery.               |
+| Demo Insights articles     | Delete them, or replace them one for one with approved articles. They never count as firm content.                                                                                                             | Hassan and the firm                                                          |
 
 Privacy depends on the plan and dataset. A private dataset restricts document
 queries, but ordinary image and file links can be opened by anyone who has the
@@ -117,7 +117,7 @@ the exact revision that is approved.
     references it. The Studio and the editing guide say which reference to
     remove first.
   - Confirm before Unpublish, in plain words.
-- **Help.** The Editing guide under Management covers the publication and
+- **Help.** The Editing guide at the end of the menu covers the publication and
   withdrawal steps in a concise handover reference.
 - **Proof:** Hassan approves the mockup revision and these rules. Permission
   checks with real editor and approver accounts happen in phase 4.
@@ -156,7 +156,7 @@ the exact revision that is approved.
   approved navigation, fixed Home selection and field help. Seed one
   disposable article, author and practice, named so they are easy to remove.
   Real office assignments wait for the confirmed roster.
-- **Proof:** with an Editor account, check sign-in, permissions, validation,
+- **Proof:** with the firm's editing account (an Administrator on Free), check sign-in, permissions, validation,
   reference labels, address locks, draft/publish, crop and alt text, the
   optional download, the client agreement box and the removal actions from
   phase 1.
@@ -261,7 +261,7 @@ Rules for every screen:
 - Menu by task. Home, Insights, People, Practice areas and Matters and clients
   come first; Insights, People and Practice areas open straight to their
   records. Then Firm information (The Firm, SME retainer, FAQs, Privacy and
-  Terms), Management (Offices, Site settings) and the Editing guide. Careers and
+  Terms), Offices, Site settings and the Editing guide. Careers and
   Awards are held.
 - Group fields by what the editor sees on the page. Titles, help text and
   previews use plain words, not schema names. Help says where a value appears,

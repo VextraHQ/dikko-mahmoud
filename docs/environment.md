@@ -15,13 +15,17 @@ Copy `.env.example` to `.env.local`. Never commit `.env.local`.
 The address is chosen in `getSiteUrl` (`lib/metadata.ts`): the variable first,
 then Vercel's address, then the fallback in `content/site.ts`.
 
-Planned, not read by any code yet:
+The enquiry form (`integrations/email.md`):
 
-| Variable                                                 | For                                     |
-| -------------------------------------------------------- | --------------------------------------- |
-| `RESEND_API_KEY`, `ENQUIRY_TO_EMAIL`                     | Enquiry email (`integrations/email.md`) |
-| `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Spam check on the enquiry form          |
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`     | Rate limit on the enquiry form          |
+| Variable                                                 | For                         | When empty                                                        |
+| -------------------------------------------------------- | --------------------------- | ----------------------------------------------------------------- |
+| `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Spam check                  | Cloudflare's test keys, which always pass. The live site refuses. |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`     | Rate limit and safe retries | Kept in memory. The live site refuses.                            |
+| `RESEND_API_KEY`, `ENQUIRY_TO_EMAIL`                     | Enquiry email               | Not read by any code yet: delivery is simulated.                  |
+
+"Refuses" means the form says it couldn't send and offers the firm's email address.
+Set each pair together: test and real Turnstile keys don't work with each other.
+The live site treats Cloudflare's test keys as empty, even if they are set.
 
 Anything starting with `NEXT_PUBLIC_` is visible to visitors. Keys and tokens
 never get that prefix.
@@ -114,6 +118,17 @@ deliver the event. If it can't, the site can't know about the withdrawal. If San
 fails just after answering the refresh, the hidden sections return within about a
 minute of it coming back.
 
+### What each name means
+
+| Name          | What it is                                                                      | Notice                                          |
+| ------------- | ------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Review site   | The protected site shared with the firm before launch, with its own CMS content | Review site · Awaiting firm approval            |
+| Live site     | The public website after launch, with its own CMS content                       | None                                            |
+| Draft preview | A signed-in editor's view of unpublished changes, on either site                | Draft preview · You may see unpublished changes |
+
+The older presentation site is the design demo, with its content in the code. It stays
+until the CMS version has been checked against it.
+
 ### Production settings (prepared and switched off)
 
 Nothing uses these until launch is approved. The website accepts a `production`
@@ -160,7 +175,7 @@ checked.
    send a test enquiry.
 3. If the console shows no "Content Security Policy" reports, rename the header
    in `next.config.ts` to `Content-Security-Policy`.
-4. Any new outside service (a video host, Turnstile, Sanity images) is added to
+4. Any new outside service (a video host, Sanity images) is added to
    the policy in the same change that adds the service.
 
 ## Search engines
@@ -169,7 +184,7 @@ checked.
   firm approves launch in writing. Turning it on affects only the live site
   (`VERCEL_ENV` is `production`).
 - Every other deployment, including local, stays a preview after launch:
-  `robots.txt` blocks crawling, every page says "noindex", the preview banner shows
+  `robots.txt` blocks crawling, every page says "noindex", the "Review site" notice shows
   and the firm's structured data is not emitted. The live site does the same until
   launch is approved. Code reads the result as `siteConfig.indexable`.
 - `next.config.ts` copies `VERCEL_ENV` into the browser code when the site is built,

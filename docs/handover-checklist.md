@@ -76,12 +76,20 @@ detailed decisions and evidence.
 - [x] Simpler publishing deployed to the review site (`8b561ab`) and checked
       there: client agreement, publish, preview, leaving preview and unpublish
       (24 December).
-- [ ] **Before any real client content:** find the Sanity trial's end date, choose
-      the ongoing plan before it and confirm the dataset stays private.
-      When a trial ends or a project moves to the Free plan, Sanity makes private
-      datasets public, and upgrading later does not make them private again.
-- [ ] Confirm account ownership, named Administrator and Editor and
-      asset access strategy. Review read and preview tokens expire on
+- [x] Sanity plan: Free is enough, unless the firm chooses to pay (Hassan,
+      25 December). When the trial ends the datasets become public: anyone can read
+      published records, but not drafts. Matters and clients can't be published
+      before the client agrees. If the firm upgrades later, set each dataset back to
+      private by hand.
+- [ ] **Before adding real client material,** get the firm's agreement to what Free
+      means. Everyone who edits is an Administrator, which suits one trusted person
+      managing the website. Anyone can read every field of a published record in a
+      public dataset, even ones the website doesn't show. Codex reports production is
+      already public; review becomes public when the trial ends. Keep confidential
+      material and internal notes out of Sanity, drafts included: anyone with a file's
+      link can open it, on every plan.
+- [ ] Confirm account ownership, who is an Administrator and the asset access
+      strategy. Review read and preview tokens expire on
       22 January 2027. Direct file access requires attention before sensitive
       material is uploaded.
 - [x] Unpublishing a matter, client or practice example clears it from the website
@@ -98,8 +106,8 @@ detailed decisions and evidence.
       Preserve existing addresses and exclude the 27 demo articles.
 - [ ] Verify final references, media, downloads, filtering, preview and
       publication on the migrated catalogue. Exercise missing/empty records
-      and provider failures. The independent signed-in Editor walkthrough
-      is deferred to training by Hassan.
+      and provider failures. The signed-in walkthrough by the
+      firm's own editor is deferred to training by Hassan.
 
 ## 6. Enquiry delivery and email
 
@@ -112,16 +120,20 @@ See [email integration](integrations/email.md) and [environment settings](enviro
       recipient and approved wording. Verify sender authentication and install
       the live sending-access key. Revoke the temporary key after successful
       replacement.
-- [ ] Configure Turnstile and Upstash for the approved environment and complete
-      live spam, rate-limit and idempotency wiring.
+- [x] Turnstile and Upstash connected to the form (25 December). Turnstile uses
+      Cloudflare's test keys; Upstash was checked against a local Redis.
+- [ ] Create the Upstash database and, once the domain is confirmed, the Turnstile
+      widget. Set their real keys, never the test ones, on the live site.
 - [x] Enquiries about a practice added in Sanity are accepted when Sanity goes
       down before the visitor submits, and addressed to the site's own inbox
       (24 December, delivery still simulated). The inbox in `content/contact.ts`
       still needs the firm's confirmation, below.
-- [ ] **When connecting Resend:** keep a retry identical to the first try: the
-      same recipient, subject and text. A practice name or inbox can change in
-      Sanity between the two, and Resend rejects a changed email under the same
-      key. Test that the firm receives the enquiry once.
+- [x] A retry repeats the first try's inbox, subject and text (25 December).
+- [ ] **When connecting Resend:** remove "Test complete. No email was sent." from the
+      form's confirmation, in the same change that turns real sending on.
+- [ ] **When connecting Resend:** test that the firm receives a retried enquiry
+      once. Test the visitor's receipt too: it can still change if office details
+      change between tries.
 - [ ] Verify actual firm notification, visitor receipt, reply-to, failure/timeout
       and retry behaviour, and bounce handling. Test the templates in real
       mail clients and confirm the firm's intake owner. Enable live delivery
@@ -159,8 +171,9 @@ See [email integration](integrations/email.md) and [environment settings](enviro
       and agree the contact for enquiries, service alerts and recovery.
 - [ ] Record a short CMS tutorial and provide the written editing guide and
       one staff training session. Include editing, media, preview, client
-      agreement, publishing and unpublishing, plus the deferred independent
-      Editor walkthrough.
+      agreement, publishing and unpublishing, what must never go into Sanity, and
+      the deferred walkthrough by the firm's own editor, as an Administrator on
+      Free.
 - [ ] Record final acceptance and actual launch date. Verify search ownership,
       submit the sitemap and inspect representative public URLs after launch.
 
@@ -170,10 +183,17 @@ separate agreement.
 
 ## Recommended order from here
 
-1. Collect the firm's consolidated content, approvals, domain and inbox details.
-2. Configure and verify enquiry services once authorised; prepare confirmed
+1. Show the firm one real page to approve. Test one lawyer profile as a draft, opened
+   by the firm's reviewer through `/admin` and Website preview: signing in to the
+   review site alone doesn't show drafts. If they prefer a plain link, use the
+   presentation site for sign-off. Then move the agreed content in batches.
+2. Collect the firm's consolidated content, approvals, domain and inbox details.
+3. Configure and verify enquiry services once authorised; prepare confirmed
    content and media for migration in parallel.
-3. Migrate and verify the final release, configure the domain and redirects,
+4. Check what `main` deploys before merging. If it updates a public address, wait for
+   written launch approval or protect it first. Blocking search engines doesn't
+   restrict access.
+5. Migrate and verify the final release, configure the domain and redirects,
    then request written launch approval.
-4. Launch, hand over access and documentation, record the tutorial and train
+6. Launch, hand over access and documentation, record the tutorial and train
    the designated staff.

@@ -24,6 +24,6 @@ export const siteConfig = {
 
 /** Shown site-wide while the site is not indexable. */
 export const previewBanner = {
-  message: "Presentation preview · content pending firm approval",
-  dismiss: "Hide preview notice",
+  message: "Review site · Awaiting firm approval",
+  dismiss: "Hide notice",
 };

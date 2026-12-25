@@ -19,7 +19,7 @@ export default async function SiteLayout({
     <>
       {preview && (
         <div className="bg-navy-deep flex items-center justify-center gap-3 px-4 py-2 text-sm text-white">
-          <span>Editor preview · unpublished changes may be visible</span>
+          <span>Draft preview · You may see unpublished changes</span>
           <SiteLink
             available
             fullPageLoad
@@ -30,7 +30,7 @@ export default async function SiteLayout({
           </SiteLink>
         </div>
       )}
-      <SiteShell>{children}</SiteShell>
+      <SiteShell editorPreview={preview}>{children}</SiteShell>
       {profile}
       {preview && <VisualEditing />}
     </>

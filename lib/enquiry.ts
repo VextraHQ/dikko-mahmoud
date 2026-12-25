@@ -141,6 +141,13 @@ export function failureAfter(
     : "failed";
 }
 
+/** The Server Action that receives the form. */
+export type SubmitEnquiry = (
+  values: unknown,
+  submissionId: string,
+  spamToken: string,
+) => Promise<EnquiryResult>;
+
 export type EnquiryResult =
   | { status: "received"; preview: true }
   | { status: "invalid" }

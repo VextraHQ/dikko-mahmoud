@@ -76,10 +76,8 @@ export const structure: StructureResolver = (S) =>
           page(S, legalDocumentId("terms")),
         ]),
       ]),
-      folder(S, "management", "Management", [
-        records(S, "office", "Offices"),
-        page(S, siteSettingsId),
-      ]),
+      records(S, "office", "Offices"),
+      page(S, siteSettingsId),
       S.listItem()
         .id("editing-guide")
         .title("Editing guide")

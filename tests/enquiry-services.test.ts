@@ -1,0 +1,148 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { passesTurnstile, turnstileSiteKey } from "@/lib/email/turnstile";
+import { upstashServices } from "@/lib/email/upstash";
+import { rateLimit } from "@/lib/email/simulated-services";
+
+function answer(body: unknown, status = 200) {
+  const request = vi.fn<typeof fetch>(async () =>
+    Response.json(body, { status }),
+  );
+  vi.stubGlobal("fetch", request);
+  return request;
+}
+
+function upstash() {
+  vi.stubEnv("UPSTASH_REDIS_REST_URL", "https://sample.upstash.test");
+  vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "sample");
+}
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+
+describe("Turnstile", () => {
+  it("accepts only a token Cloudflare confirms", async () => {
+    answer({ success: true });
+    await expect(passesTurnstile("token")).resolves.toBe(true);
+    answer({ success: false, "error-codes": ["timeout-or-duplicate"] });
+    await expect(passesTurnstile("token")).resolves.toBe(false);
+  });
+
+  it("refuses a missing or malformed token without asking", async () => {
+    const request = answer({ success: true });
+    for (const token of ["", null, undefined, 7, "a".repeat(2049)])
+      await expect(passesTurnstile(token)).resolves.toBe(false);
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it("breaks, rather than passes, when Cloudflare has a problem", async () => {
+    answer({}, 500);
+    await expect(passesTurnstile("token")).rejects.toThrow();
+  });
+
+  it.each([
+    ["missing", "", ""],
+    [
+      "always-pass test",
+      "1x00000000000000000000AA",
+      "1x0000000000000000000000000000000AA",
+    ],
+    [
+      "always-fail test",
+      "2x00000000000000000000AB",
+      "2x0000000000000000000000000000000AA",
+    ],
+    [
+      "other test",
+      "3x00000000000000000000FF",
+      "3x0000000000000000000000000000000AA",
+    ],
+  ])("refuses %s keys on the live site", async (_name, site, secret) => {
+    vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", site);
+    vi.stubEnv("TURNSTILE_SECRET_KEY", secret);
+    expect(turnstileSiteKey()).toBe(site || "1x00000000000000000000AA");
+    vi.stubEnv("VERCEL_ENV", "production");
+    const request = answer({ success: true });
+    expect(turnstileSiteKey()).toBe("");
+    await expect(passesTurnstile("token")).rejects.toThrow("missing");
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it("uses real keys on the live site", async () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+    vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", "0x-sample-site");
+    vi.stubEnv("TURNSTILE_SECRET_KEY", "0x-sample-secret");
+    const request = answer({ success: true });
+    expect(turnstileSiteKey()).toBe("0x-sample-site");
+    await expect(passesTurnstile("token")).resolves.toBe(true);
+    expect(String(request.mock.calls[0][1]?.body)).toContain(
+      "0x-sample-secret",
+    );
+  });
+});
+
+describe("Upstash", () => {
+  it("allows visits up to the limit", async () => {
+    upstash();
+    answer([{ result: null }, { result: rateLimit.max }]);
+    await expect(upstashServices.withinRateLimit("192.0.2.1")).resolves.toBe(
+      true,
+    );
+    answer([{ result: null }, { result: rateLimit.max + 1 }]);
+    await expect(upstashServices.withinRateLimit("192.0.2.1")).resolves.toBe(
+      false,
+    );
+  });
+
+  it("does not store the visitor's address as written", async () => {
+    upstash();
+    const request = answer([{ result: "OK" }, { result: 1 }]);
+    await upstashServices.withinRateLimit("192.0.2.1");
+    expect(String(request.mock.calls[0][1]?.body)).not.toContain("192.0.2.1");
+  });
+
+  it("returns the first attempt already kept", async () => {
+    upstash();
+    const first = {
+      receivedAt: "2026-12-20T09:30:00.000Z",
+      firmEmail: "firm@example.com",
+    };
+    answer([{ result: null }, { result: JSON.stringify(first) }]);
+    await expect(
+      upstashServices.firstAttempt("id", {
+        ...first,
+        firmEmail: "new@example.com",
+      }),
+    ).resolves.toEqual(first);
+  });
+
+  it("breaks when the answer has no usable count or attempt", async () => {
+    upstash();
+    for (const result of [undefined, null, "", "1", 0, -1, 1.5]) {
+      answer([{ result: "OK" }, { result }]);
+      await expect(upstashServices.withinRateLimit("a")).rejects.toThrow();
+    }
+    answer([{ result: "OK" }, { result: 1 }], 503);
+    await expect(upstashServices.withinRateLimit("a")).rejects.toThrow();
+    answer([{ result: "OK" }, { result: null }]);
+    await expect(
+      upstashServices.firstAttempt("id", {
+        receivedAt: "2026-12-20T09:30:00.000Z",
+        firmEmail: "firm@example.com",
+      }),
+    ).rejects.toThrow();
+  });
+
+  it("breaks when a command fails or the settings are missing", async () => {
+    upstash();
+    answer({ error: "ERR unauthorized" }, 401);
+    await expect(upstashServices.withinRateLimit("a")).rejects.toThrow();
+    answer([{ result: "OK" }, { error: "ERR" }]);
+    await expect(upstashServices.withinRateLimit("a")).rejects.toThrow();
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
+    await expect(upstashServices.withinRateLimit("a")).rejects.toThrow(
+      "missing",
+    );
+  });
+});

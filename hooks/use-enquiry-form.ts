@@ -3,16 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { toast } from "sonner";
-import { enquiryForm as copy } from "@/content/contact-page";
+import { useTurnstile } from "@/hooks/use-turnstile";
 import {
   emptyEnquiry,
   createEnquirySchema,
   failureAfter,
   type Enquiry,
   type EnquiryFailure,
-  type EnquiryResult,
   type EnquiryValues,
+  type SubmitEnquiry,
 } from "@/lib/enquiry";
 
 // The fields top to bottom, so a failed send focuses the first problem on
@@ -43,7 +42,7 @@ export function useEnquiryForm({
 }: {
   practice: string;
   practiceSlugs?: string[];
-  submit: (values: Enquiry, submissionId: string) => Promise<EnquiryResult>;
+  submit: SubmitEnquiry;
 }) {
   const form = useForm<EnquiryValues, unknown, Enquiry>({
     resolver: zodResolver(createEnquirySchema(practiceSlugs)),
@@ -57,6 +56,7 @@ export function useEnquiryForm({
   const [submissionId, setSubmissionId] = useState(() => crypto.randomUUID());
   const [sent, setSent] = useState<Enquiry | null>(null);
   const confirmationRef = useRef<HTMLDivElement>(null);
+  const { containerRef: spamCheckRef, getToken } = useTurnstile();
 
   // Move focus to the confirmation so screen readers announce the outcome
   // and keyboard users are not left on a button that no longer exists.
@@ -67,14 +67,13 @@ export function useEnquiryForm({
   const onSubmit = form.handleSubmit(
     async (values) => {
       try {
-        const result = await submit(values, submissionId);
+        const result = await submit(values, submissionId, await getToken());
         const { status } = result;
         if (status !== "received")
           return setFailed((previous) => failureAfter(previous, status));
         setFailed(null);
         setSubmissionId(crypto.randomUUID());
         setSent(values);
-        toast.success(copy.received.toast);
       } catch {
         setFailed("uncertain");
       }
@@ -110,6 +109,7 @@ export function useEnquiryForm({
     failed: sending ? null : failed,
     sent,
     confirmationRef,
+    spamCheckRef,
     onSubmit,
     chooseReason,
     startAgain,

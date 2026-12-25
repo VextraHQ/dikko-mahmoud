@@ -73,7 +73,8 @@ describe("Studio menu, built by Sanity without a project", () => {
       "Practice areas",
       "Matters and clients",
       "Firm information",
-      "Management",
+      "Offices",
+      "Site settings",
       "Editing guide",
     ]);
     expect(titles(open(items, "Matters and clients"))).toEqual([
@@ -100,13 +101,9 @@ describe("Studio menu, built by Sanity without a project", () => {
       "Privacy Policy",
       "Terms of Use",
     ]);
-    expect(titles(open(items, "Management"))).toEqual([
-      "Offices",
-      "Site settings",
-    ]);
   });
 
-  it("opens Insights, People and Practice areas straight to their records", () => {
+  it("opens each main item straight to its records", () => {
     const listed = items.flatMap(({ title, schemaType }) =>
       schemaType ? [[title, schemaType.name]] : [],
     );
@@ -115,6 +112,8 @@ describe("Studio menu, built by Sanity without a project", () => {
       ["Insights", "insight"],
       ["People", "person"],
       ["Practice areas", "practice"],
+      ["Offices", "office"],
+      ["Site settings", "siteSettings"],
     ]);
   });
 
