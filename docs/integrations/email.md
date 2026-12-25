@@ -1,10 +1,10 @@
 # Enquiry email
 
-**Status: built, with simulated delivery. Nothing is sent.** The templates,
+**Status: built, with simulated delivery. The firm and visitors are never emailed.** The templates,
 guards, retries and failure handling run for real when someone submits the
 Contact form. The spam check is Cloudflare Turnstile, on its test keys. The rate
-limit uses Upstash once its settings exist, and memory until then. Only the email
-provider is still a stand-in. Live delivery needs the decisions and accounts
+limit uses Upstash once its settings exist, and memory until then. The email
+provider is a stand-in, except for the [local test emails](#test-emails-on-your-computer). Live delivery needs the decisions and accounts
 below, and its own approval.
 
 ## What happens to an enquiry
@@ -177,17 +177,32 @@ clears it unless Upstash is set up. To see the spam check, put one of
 in `.env.local`: secret `2x0000000000000000000000000000000AA` always refuses, and
 site key `3x00000000000000000000FF` always shows the tick box.
 
+## Test emails on your computer
+
+`pnpm dev` sends real emails through Resend when `RESEND_API_KEY` and
+`ENQUIRY_TO_EMAIL` are both set (`lib/email/resend.ts`). The notification and the
+receipt both go to `ENQUIRY_TO_EMAIL`, whatever the visitor typed. The confirmation
+then says "The emails went to the test inbox, not to the firm."
+
+- `delivered@resend.dev` is Resend's own test address. It reaches nobody; open the
+  emails in Resend under Emails.
+- To get them in an inbox, use the address that owns the Resend account. Resend refuses
+  any other until a domain is verified. The account was set up for the firm, so check
+  whose inbox that is first.
+- Leave `ENQUIRY_TO_EMAIL` empty to go back to simulated delivery. The `@example.com`
+  addresses that simulate problems work only then.
+
+Hosted sites and `pnpm start` never send, even with both settings.
+
 ## Going live
 
-Add Resend's `deliver` in `lib/email/services.ts`, then set the real keys. Each
+Extend `lib/email/resend.ts` to send from the firm's verified domain to the real
+recipients, use it on the live site, then set the real keys. Each
 service has something to check:
 
-- **Resend:** pass the key as its idempotency key and confirm how long keys
-  last (Resend documents 24 hours). Throw `DeliveryRejected` only when Resend
-  answers that it will not send the email; let every other error through.
-  Check what a second request returns while the first is running. That answer
-  must count as "uncertain", never as a refusal, or the form would say nothing
-  was sent when it was. Resend also rejects a key reused with a changed
+- **Resend:** the retry key goes with every email and lasts 24 hours. A 409 or a
+  server error counts as "uncertain", because the email may have gone; any other
+  refusal is certain. Resend also rejects a key reused with a changed
   email; `firstAttempt` prevents that for the notification. The receipt can still
   change if an office does, which counts only as a failed receipt. Test that the
   firm receives the enquiry once.
@@ -217,7 +232,7 @@ server in the ignored local environment. Resend's `onboarding@resend.dev`
 sender can deliver only to the account's own address. This can verify a test
 message and its rendering before DNS access is available. Normal visitor
 receipts and the real firm notification require the verified sending domain,
-approved recipients and live delivery approval. Keep the website form simulated
+approved recipients and live delivery approval. Keep hosted sites simulated
 until that connection is approved, and replace or revoke the temporary key
 after the pilot.
 [Resend sending-key permissions](https://resend.com/docs/dashboard/api-keys/permissions)
@@ -228,7 +243,7 @@ after the pilot.
 - A failed send shows the form's failure message with entries kept.
 - A bot filling the hidden field, or a flood from one address, sends nothing.
 - Tests cover the action's results: received, invalid, failed, uncertain.
-- The "Test complete. No email was sent." note on the confirmation is removed.
+- The "Test complete." notes on the confirmation are removed.
 
 ## Account ownership
 

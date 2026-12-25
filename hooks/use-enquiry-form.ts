@@ -9,6 +9,7 @@ import {
   createEnquirySchema,
   failureAfter,
   type Enquiry,
+  type EnquiryDelivery,
   type EnquiryFailure,
   type EnquiryValues,
   type SubmitEnquiry,
@@ -54,7 +55,10 @@ export function useEnquiryForm({
   // One ID per submission, ready before the first click so a double click
   // shares it. Kept for every retry, replaced once received or started again.
   const [submissionId, setSubmissionId] = useState(() => crypto.randomUUID());
-  const [sent, setSent] = useState<Enquiry | null>(null);
+  const [sent, setSent] = useState<{
+    enquiry: Enquiry;
+    delivery: EnquiryDelivery;
+  } | null>(null);
   const confirmationRef = useRef<HTMLDivElement>(null);
   const { containerRef: spamCheckRef, getToken } = useTurnstile();
 
@@ -68,12 +72,13 @@ export function useEnquiryForm({
     async (values) => {
       try {
         const result = await submit(values, submissionId, await getToken());
-        const { status } = result;
-        if (status !== "received")
+        if (result.status !== "received") {
+          const { status } = result;
           return setFailed((previous) => failureAfter(previous, status));
+        }
         setFailed(null);
         setSubmissionId(crypto.randomUUID());
-        setSent(values);
+        setSent({ enquiry: values, delivery: result.delivery });
       } catch {
         setFailed("uncertain");
       }

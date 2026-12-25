@@ -1446,3 +1446,26 @@ draft pages were not viewed in a signed-in Studio. 413 tests, format, lint,
 types, Knip and a production build passed.
 
 Open: the older REVIEW SAMPLE records are still published on the review site.
+
+## 2026-12-25 — Test emails, matching env files and the detail page photo
+
+- **Test emails.** `pnpm dev` now sends the enquiry notification and receipt through
+  Resend, both to `ENQUIRY_TO_EMAIL` (`lib/email/resend.ts`). Hosted and built sites still
+  simulate delivery. The confirmation says which happened. Hassan approved this for his own
+  computer.
+- **Test inbox.** It is set to `delivered@resend.dev`, Resend's own test address, because
+  the Resend account was set up for the firm and only its owner's address can receive real
+  mail before a domain is verified.
+- **Env files.** `.env.example` and `.env.local` list the same 14 keys in the same order,
+  with a note on each.
+- **Detail page photo.** On articles, practice areas and profiles the desktop photo ran past
+  the header's margin and, over 1440px, stopped short of the screen edge. It now ends at the
+  page margin. Phones are unchanged.
+
+Checks: one enquiry sent through the local form and accepted by Resend. The photo was
+measured on an article and a practice page at seven widths from 360 to 2200px: it ends at
+the margin from 768px up, with no sideways scroll. No profile page was available to
+measure; it uses the same component.
+416 tests, format, lint, types, Knip and a production build passed.
+
+Open: the firm's domain and inbox for real delivery.

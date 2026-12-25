@@ -5,7 +5,8 @@ the site locally: `pnpm install`, then `pnpm dev`.
 
 ## Variables
 
-Copy `.env.example` to `.env.local`. Never commit `.env.local`.
+Copy `.env.example` to `.env.local`. Never commit `.env.local`. Both files list every
+key in the same order.
 
 | Variable                                                    | Needed         | What it does                                                                   |
 | ----------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------ |
@@ -17,11 +18,11 @@ then Vercel's address, then the fallback in `content/site.ts`.
 
 The enquiry form (`integrations/email.md`):
 
-| Variable                                                 | For                         | When empty                                                        |
-| -------------------------------------------------------- | --------------------------- | ----------------------------------------------------------------- |
-| `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Spam check                  | Cloudflare's test keys, which always pass. The live site refuses. |
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`     | Rate limit and safe retries | Kept in memory. The live site refuses.                            |
-| `RESEND_API_KEY`, `ENQUIRY_TO_EMAIL`                     | Enquiry email               | Not read by any code yet: delivery is simulated.                  |
+| Variable                                                 | For                         | When empty                                                                                                                  |
+| -------------------------------------------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Spam check                  | Cloudflare's test keys, which always pass. The live site refuses.                                                           |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`     | Rate limit and safe retries | Kept in memory. The live site refuses.                                                                                      |
+| `RESEND_API_KEY`, `ENQUIRY_TO_EMAIL`                     | Enquiry email               | Delivery is simulated. With both set, `pnpm dev` sends test emails to `ENQUIRY_TO_EMAIL` only. Hosted sites never send yet. |
 
 "Refuses" means the form says it couldn't send and offers the firm's email address.
 Set each pair together: test and real Turnstile keys don't work with each other.

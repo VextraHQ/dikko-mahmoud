@@ -422,7 +422,7 @@ describe("the Contact action", () => {
       submitEnquiry(fullEnquiry, submission, goodToken),
     ).resolves.toEqual({
       status: "received",
-      preview: true,
+      delivery: "simulated",
     });
   });
 
@@ -431,7 +431,10 @@ describe("the Contact action", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     await expect(
       submitEnquiry(fullEnquiry, crypto.randomUUID(), goodToken),
-    ).resolves.toEqual({ status: "received", preview: true });
+    ).resolves.toEqual({
+      status: "received",
+      delivery: "simulated",
+    });
     expect(error).toHaveBeenCalledWith(
       "Enquiry used the site's own contact details",
     );
@@ -546,7 +549,10 @@ describe("the Contact action", () => {
         another,
         goodToken,
       ),
-    ).resolves.toEqual({ status: "received", preview: true });
+    ).resolves.toEqual({
+      status: "received",
+      delivery: "simulated",
+    });
     const logged = JSON.stringify([...error.mock.calls, ...warn.mock.calls]);
     expect(logged).toContain("not delivered");
     expect(logged).not.toMatch(/example\.com|Test Sender|sample message/);

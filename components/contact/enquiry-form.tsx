@@ -85,10 +85,12 @@ export function EnquiryForm({
     return (
       <EnquiryReceived
         ref={confirmationRef}
-        enquiry={sent}
+        enquiry={sent.enquiry}
+        delivery={sent.delivery}
         practiceLabel={
-          practiceOptions.find((option) => option.value === sent.practice)
-            ?.label
+          practiceOptions.find(
+            (option) => option.value === sent.enquiry.practice,
+          )?.label
         }
         onStartAgain={startAgain}
       />

@@ -129,7 +129,9 @@ See [email integration](integrations/email.md) and [environment settings](enviro
       (24 December, delivery still simulated). The inbox in `content/contact.ts`
       still needs the firm's confirmation, below.
 - [x] A retry repeats the first try's inbox, subject and text (25 December).
-- [ ] **When connecting Resend:** remove "Test complete. No email was sent." from the
+- [x] Resend connected for test emails from the local development server only
+      (25 December). Hosted sites still simulate delivery.
+- [ ] **When turning on live email:** remove the "Test complete." notes from the
       form's confirmation, in the same change that turns real sending on.
 - [ ] Verify actual firm notification, visitor receipt, reply-to, failure/timeout
       and bounce handling. A retried enquiry must reach the firm once; the visitor's

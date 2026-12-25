@@ -1,4 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { deliverTestEmail, sendsTestEmails } from "@/lib/email/resend";
+import { DeliveryRejected } from "@/lib/email/send-enquiry";
+import { enquiryServices } from "@/lib/email/services";
 import { passesTurnstile, turnstileSiteKey } from "@/lib/email/turnstile";
 import { upstashServices } from "@/lib/email/upstash";
 import { rateLimit } from "@/lib/email/simulated-services";
@@ -144,5 +147,61 @@ describe("Upstash", () => {
     await expect(upstashServices.withinRateLimit("a")).rejects.toThrow(
       "missing",
     );
+  });
+});
+
+describe("Resend test emails", () => {
+  const email = {
+    to: "visitor@example.com",
+    replyTo: "visitor@example.com",
+    subject: "Sample",
+    html: "<p>Sample</p>",
+    text: "Sample",
+  };
+
+  function resend(mode = "development") {
+    vi.stubEnv("NODE_ENV", mode);
+    vi.stubEnv("RESEND_API_KEY", "sample");
+    vi.stubEnv("ENQUIRY_TO_EMAIL", "inbox@example.com");
+  }
+
+  it("sends to the test inbox only, with the retry key", async () => {
+    resend();
+    const request = answer({ id: "sample" });
+    await enquiryServices().deliver(email, "key");
+    const options = request.mock.calls[0][1];
+    expect(JSON.parse(String(options?.body))).toMatchObject({
+      to: "inbox@example.com",
+      reply_to: "visitor@example.com",
+    });
+    expect(options?.headers).toMatchObject({ "Idempotency-Key": "key" });
+  });
+
+  it("sends nothing from a hosted or built site, or without both settings", async () => {
+    const request = answer({ id: "sample" });
+    resend("production");
+    expect(sendsTestEmails()).toBe(false);
+    await enquiryServices().deliver(email, "key");
+    resend();
+    vi.stubEnv("ENQUIRY_TO_EMAIL", "");
+    expect(sendsTestEmails()).toBe(false);
+    await enquiryServices().deliver(email, "key");
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it("is certain nothing was sent only when Resend refuses", async () => {
+    resend();
+    for (const [status, isRefused] of [
+      [403, true],
+      [422, true],
+      [429, true],
+      [409, false],
+      [500, false],
+    ] as const) {
+      answer({}, status);
+      const error = await deliverTestEmail(email, "key").catch((e) => e);
+      expect(error).toBeInstanceOf(Error);
+      expect(error instanceof DeliveryRejected).toBe(isRefused);
+    }
   });
 });

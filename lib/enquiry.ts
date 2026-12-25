@@ -148,8 +148,11 @@ export type SubmitEnquiry = (
   spamToken: string,
 ) => Promise<EnquiryResult>;
 
+/** Nothing was sent, or it went to the test inbox only. */
+export type EnquiryDelivery = "simulated" | "test";
+
 export type EnquiryResult =
-  | { status: "received"; preview: true }
+  | { status: "received"; delivery: EnquiryDelivery }
   | { status: "invalid" }
   | { status: "failed" }
   | { status: "uncertain" };

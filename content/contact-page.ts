@@ -120,7 +120,10 @@ export const enquiryForm = {
   received: {
     eyebrow: "Enquiry received",
     heading: (firstName: string) => `Thank you, ${firstName}.`,
-    previewNote: "Test complete. No email was sent.",
+    testNotes: {
+      simulated: "Test complete. No email was sent.",
+      test: "Test complete. The emails went to the test inbox, not to the firm.",
+    },
     summary: "Your enquiry",
     about: "About",
     topic: "Topic",

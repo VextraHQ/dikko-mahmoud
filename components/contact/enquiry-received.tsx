@@ -4,6 +4,7 @@ import { ArrowButton } from "@/components/ui/arrow-button";
 import { Eyebrow, eyebrowClass } from "@/components/ui/eyebrow";
 import { enquiryForm, reasonCopy } from "@/content/contact-page";
 import { practiceTitle } from "@/content/practice-index";
+import type { EnquiryDelivery } from "@/lib/enquiry";
 import { cn } from "@/lib/utils";
 
 const copy = enquiryForm.received;
@@ -11,13 +12,14 @@ const copy = enquiryForm.received;
 /**
  * Shown in place of the form after sending, in the form's own language:
  * an eyebrow, a serif heading and hairline rows like the fields above it.
- * During the preview it says plainly that nothing was sent, repeats what the
+ * Until real delivery it says plainly that this was a test, repeats what the
  * visitor entered and explains what happens next without promising a
  * response time.
  */
 export function EnquiryReceived({
   ref,
   enquiry,
+  delivery,
   onStartAgain,
   practiceLabel,
 }: {
@@ -30,6 +32,7 @@ export function EnquiryReceived({
     email: string;
     message: string;
   };
+  delivery: EnquiryDelivery;
   onStartAgain: () => void;
   practiceLabel?: string;
 }) {
@@ -65,7 +68,7 @@ export function EnquiryReceived({
         {copy.heading(enquiry.name.split(" ")[0])}
       </h3>
       <p className="text-muted-foreground mt-4 border-l-2 border-amber-300 pl-4 text-sm/6">
-        {copy.previewNote}
+        {copy.testNotes[delivery]}
       </p>
 
       <h4 className={cn(eyebrowClass, "text-muted-foreground mt-10")}>

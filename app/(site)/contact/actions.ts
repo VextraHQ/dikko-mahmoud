@@ -8,6 +8,7 @@ import { contact } from "@/content/contact";
 import { outagePracticeOptions } from "@/lib/email/enquiry-details";
 import { visitorAddress } from "@/lib/email/guard";
 import { renderEmail } from "@/lib/email/render";
+import { sendsTestEmails } from "@/lib/email/resend";
 import { sendEnquiry, type EnquiryTemplates } from "@/lib/email/send-enquiry";
 import { enquiryServices } from "@/lib/email/services";
 import { readSiteContent } from "@/lib/editor/site-content";
@@ -49,8 +50,8 @@ async function enquiryDetails(input: unknown) {
 }
 
 /**
- * Receives a Contact enquiry. The whole workflow runs, but delivery is
- * simulated, so nothing is sent. Plan: docs/integrations/email.md.
+ * Receives a Contact enquiry. The whole workflow runs, but the firm and the
+ * visitor are never emailed yet. Plan: docs/integrations/email.md.
  */
 export async function submitEnquiry(
   input: unknown,
@@ -87,5 +88,8 @@ export async function submitEnquiry(
   if (outcome.receipt === "failed") {
     console.warn(`Enquiry ${outcome.id.slice(0, 12)}: receipt not sent`);
   }
-  return { status: "received", preview: true };
+  return {
+    status: "received",
+    delivery: sendsTestEmails() ? "test" : "simulated",
+  };
 }
