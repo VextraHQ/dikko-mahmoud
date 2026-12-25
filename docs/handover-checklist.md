@@ -1,9 +1,10 @@
 # Website delivery and handover checklist
 
-**Status: 23 December 2026.** Website development and the connected CMS review
-are technically complete for the agreed review scope. The firm has yet to
-approve the final content, identity and release. Both hosted reviews are
-protected. Live enquiry delivery and production activation remain pending.
+**Status: 25 December 2026.** Website development is complete for the agreed review
+scope, and the site's existing content is in the review CMS as drafts. The firm has yet
+to approve the final content, identity and release. Both hosted reviews are protected;
+the older `main` address is still public. Live enquiry delivery and production
+activation remain pending.
 
 Checked items record completed work within its verified scope. The
 [roadmap](roadmap.md) links both reviews; the [implementation log](implementation-log.md),
@@ -68,42 +69,41 @@ detailed decisions and evidence.
       authenticated draft preview and signed publish/refresh webhook.
       See the [Sanity review handoff](archive/handoffs/sanity-review-2026-12-23.md)
       and [integration plan](integrations/sanity.md).
-- [x] Simpler publishing built locally (24 December): Sanity's own Publish, a
-      required client agreement box on matters, examples and clients, a shorter
-      menu and editing guide, and production settings prepared but switched off.
-- [x] Signed-in Studio check passed locally: create, edit, preview, publish,
-      unpublish and delete with temporary samples (24 December).
-- [x] Simpler publishing deployed to the review site (`8b561ab`) and checked
-      there: client agreement, publish, preview, leaving preview and unpublish
-      (24 December).
+- [x] Simpler publishing: Sanity's own Publish, a required client agreement box on
+      matters, examples and clients, a shorter menu and editing guide, and production
+      settings prepared but switched off. Checked signed in, locally and on the review
+      site (24 December).
 - [x] Sanity plan: Free is enough, unless the firm chooses to pay (Hassan,
       25 December). When the trial ends the datasets become public: anyone can read
       published records, but not drafts. Matters and clients can't be published
       before the client agrees. If the firm upgrades later, set each dataset back to
       private by hand.
-- [ ] **Before adding real client material,** get the firm's agreement to what Free
-      means. Everyone who edits is an Administrator, which suits one trusted person
-      managing the website. Anyone can read every field of a published record in a
-      public dataset, even ones the website doesn't show. Codex reports production is
-      already public; review becomes public when the trial ends. Keep confidential
-      material and internal notes out of Sanity, drafts included: anyone with a file's
-      link can open it, on every plan.
+- [x] The site's existing content is in the review CMS as 53 drafts (25 December, at
+      Hassan's request): 3 offices, 4 people, 9 practices, 2 practice examples, 4 matters,
+      25 FAQs, and the Home, The Firm, SME, Privacy, Terms and Site settings records.
+      Nothing was published. The 27 demo articles and temporary images were left out.
+- [ ] **Before publishing real content or adding confidential material,** get the firm's
+      agreement to what Free means. Everyone who edits is an Administrator, which suits
+      one trusted person managing the website. Anyone can read every field of a published
+      record in a public dataset, even ones the website doesn't show. Production is
+      already public and empty; review is private until the trial ends (checked
+      25 December). Keep confidential material and internal notes out of Sanity, drafts
+      included: anyone with a file's link can open it, on every plan.
 - [ ] Confirm account ownership, who is an Administrator and the asset access
       strategy. Review read and preview tokens expire on
       22 January 2027. Direct file access requires attention before sensitive
       material is uploaded.
 - [x] Unpublishing a matter, client or practice example clears it from the website
       even while Sanity cannot be read; ordinary updates keep the last good copy
-      (24 December, tested locally against a fake Sanity server).
-- [x] That fix is on the review site, where a normal publish and unpublish still
-      work (24 December).
-- [ ] Confirm existing draft content against the firm's approved sources.
-      After production approval, migrate the core firm and office information,
-      agreed practices, up to 30 profiles, five Insights and six approved
-      matters into Sanity. Only firm-approved content is published, and each
-      client agreement is confirmed first. Publish the founder's profile with
-      the address `ab-mahmoud`, which Home and The Firm look for.
-      Preserve existing addresses and exclude the 27 demo articles.
+      (24 December, outage tested locally; normal publishing checked on the review site).
+- [ ] The firm checks and completes the drafts: 8 FAQ answers, 8 practice pages, photos,
+      SME descriptions, Privacy and Terms, and whether A.B. Mahmoud's email is public (it
+      was left out of the draft).
+- [ ] Add what the firm supplies, up to 30 profiles, five Insights and six approved
+      matters. After production approval, copy the approved records to the live dataset.
+      Only firm-approved content is published, and each client agreement is confirmed
+      first. Publish the founder's profile with the address `ab-mahmoud`, which Home and
+      The Firm look for. Preserve existing addresses and exclude the 27 demo articles.
 - [ ] Verify final references, media, downloads, filtering, preview and
       publication on the migrated catalogue. Exercise missing/empty records
       and provider failures. The signed-in walkthrough by the
@@ -131,11 +131,9 @@ See [email integration](integrations/email.md) and [environment settings](enviro
 - [x] A retry repeats the first try's inbox, subject and text (25 December).
 - [ ] **When connecting Resend:** remove "Test complete. No email was sent." from the
       form's confirmation, in the same change that turns real sending on.
-- [ ] **When connecting Resend:** test that the firm receives a retried enquiry
-      once. Test the visitor's receipt too: it can still change if office details
-      change between tries.
 - [ ] Verify actual firm notification, visitor receipt, reply-to, failure/timeout
-      and retry behaviour, and bounce handling. Test the templates in real
+      and bounce handling. A retried enquiry must reach the firm once; the visitor's
+      receipt can still change if office details change between tries. Test the templates in real
       mail clients and confirm the firm's intake owner. Enable live delivery
       only with approval.
 
@@ -144,6 +142,8 @@ See [email integration](integrations/email.md) and [environment settings](enviro
 - [ ] Confirm firm-owned domain, hosting, Sanity and email/supporting services,
       delegated access, approved plans and billing/recovery ownership.
       Preserve existing email service during any DNS changes.
+- [ ] Move the Vercel project to Vextra ([transfer checklist](vercel-transfer.md)). Turn on
+      login protection for the public `main` address first; it needn't wait for the move.
 - [ ] Obtain old-site backup, public URL inventory and access; prepare up to
       25 agreed permanent redirects. Verify each destination and updated links.
 - [x] `/admin` opens only the dataset its deployment may use, and a misspelled or
@@ -183,17 +183,16 @@ separate agreement.
 
 ## Recommended order from here
 
-1. Show the firm one real page to approve. Test one lawyer profile as a draft, opened
-   by the firm's reviewer through `/admin` and Website preview: signing in to the
-   review site alone doesn't show drafts. If they prefer a plain link, use the
-   presentation site for sign-off. Then move the agreed content in batches.
+1. The firm's reviewer opens the drafts through `/admin` and Website preview: signing in
+   to the review site alone doesn't show drafts. If they prefer a plain link, use the
+   presentation site for sign-off. Start with one lawyer profile.
 2. Collect the firm's consolidated content, approvals, domain and inbox details.
-3. Configure and verify enquiry services once authorised; prepare confirmed
-   content and media for migration in parallel.
-4. Check what `main` deploys before merging. If it updates a public address, wait for
-   written launch approval or protect it first. Blocking search engines doesn't
-   restrict access.
-5. Migrate and verify the final release, configure the domain and redirects,
-   then request written launch approval.
+3. Configure and verify enquiry services once authorised.
+4. Don't merge to `main` yet. It deploys to the public address
+   `dikko-mahmoud.vercel.app` (checked 25 December, signed out), which shows the older
+   presentation. Protect that address first, or wait for written launch approval.
+   Blocking search engines doesn't restrict access.
+5. Copy the approved content to the live dataset, verify the final release, configure the
+   domain and redirects, then request written launch approval.
 6. Launch, hand over access and documentation, record the tutorial and train
    the designated staff.

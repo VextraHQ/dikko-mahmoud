@@ -1410,3 +1410,39 @@ retry kept its first inbox. It has not run against Upstash itself.
 
 Open: an Upstash database, the real Turnstile widget, and Resend with the firm's
 domain. No provider setting was changed and nothing was sent.
+
+## 2026-12-25 — Existing content in the review CMS, and cleanup
+
+Hassan asked for everything the site already had to go into the CMS at once, so that what
+is still missing is clearly the firm's to supply.
+
+- **Content.** 53 drafts were added to the `review` dataset: 3 offices, 4 people,
+  9 practices, 2 practice examples, 4 matters, 25 FAQs, and one record each for Home, The
+  Firm, SME, Privacy, Terms and Site settings. Nothing was published and no existing
+  record changed. `production` was not touched.
+- **Blank for the firm.** 8 FAQ answers (4 on The Firm, 4 on Practice areas), 8 of the
+  9 practice pages, SME track descriptions, Privacy and Terms, and portraits. The client
+  agreement box is unticked on all matters and examples, so they can't be published.
+- **Left out.** The 27 demo articles; temporary images, which the site still shows where
+  the CMS field is blank; and A.B. Mahmoud's personal email, until the firm confirms it is
+  public.
+- **Method.** A one-time script, not kept, reused the converters in
+  `tests/fixtures/local-records.ts` and Sanity's import tool. The import skips records that
+  already exist.
+- **Counts corrected.** There are 25 FAQs, 17 with real answers. An earlier summary said 20
+  and 12 because it missed the Insights page.
+- **Datasets.** `review` is private and `production` is public, read from Sanity's own
+  settings. `production` is empty.
+- **Branches.** Deleted the local `feat/a11y-improvements`. It was merged in pull request
+  1, had no unique commits and no deployment on its address. The GitHub copy awaits
+  Hassan's approval.
+- **Docs.** Merged repeated checklist items, updated the roadmap and added
+  [vercel-transfer.md](vercel-transfer.md).
+
+Checks: the live CMS records match the import file exactly. Run through the site's own
+code, the drafts give the same content as today's site, apart from that email and the
+older samples. Sanity's validation found only the expected blanks and unticked boxes. The
+draft pages were not viewed in a signed-in Studio. 413 tests, format, lint,
+types, Knip and a production build passed.
+
+Open: the older REVIEW SAMPLE records are still published on the review site.

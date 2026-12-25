@@ -4,10 +4,10 @@
 
 Prepare the firm-approved release while the remaining content and imagery are
 supplied. The firm asked Vextra to continue development on 14 December 2026.
-The connected Sanity review workflow passed on 23 December; the next integration
-is enquiry delivery when the firm confirms the sender, recipient and DNS access.
-In parallel, confirm the existing draft content and gather missing material for
-the agreed initial migration. Production activation follows written approval.
+Development on `feat/sanity-cms` is complete for the agreed review scope. The site's
+existing content went into the review CMS as drafts on 25 December, ready for the firm to
+check and complete. The next integration is enquiry delivery, when the firm confirms the
+sender, recipient and DNS access. Production activation follows written approval.
 
 Use the [delivery checklist](handover-checklist.md) for acceptance and remaining
 work. The [implementation log](implementation-log.md) and archived handoffs
@@ -15,13 +15,16 @@ retain the dated decisions and verification history.
 
 ## Review environments
 
-| Environment                                                                                              | Purpose                                                          |
-| -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| [Full presentation](https://dikko-mahmoud-git-review-pr-86dca8-hassan-umar-hassans-projects.vercel.app)  | Original website design and fixture content for client review.   |
-| [Connected review](https://dikko-mahmoud-git-feat-sanity-cms-hassan-umar-hassans-projects.vercel.app)    | Published sample content from the private Sanity review dataset. |
-| [CMS at /admin](https://dikko-mahmoud-git-feat-sanity-cms-hassan-umar-hassans-projects.vercel.app/admin) | Edit, preview and publish sample content.                        |
+| Environment                                                                                              | Purpose                                                                       |
+| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| [Full presentation](https://dikko-mahmoud-git-review-pr-86dca8-hassan-umar-hassans-projects.vercel.app)  | Original website design and fixture content for client review.                |
+| [Connected review](https://dikko-mahmoud-git-feat-sanity-cms-hassan-umar-hassans-projects.vercel.app)    | Published samples only. The real content is in drafts, seen through `/admin`. |
+| [CMS at /admin](https://dikko-mahmoud-git-feat-sanity-cms-hassan-umar-hassans-projects.vercel.app/admin) | Edit and preview the drafts. Publish only samples until the firm approves.    |
 
-Both hosted sites are protected by Vercel Authentication. The review integration
+Both hosted sites are protected by Vercel Authentication. The older presentation on
+`main` is public at `dikko-mahmoud.vercel.app`, so don't merge to `main` until that address
+is protected or launch is approved. Moving the project to Vextra has its own
+[checklist](vercel-transfer.md). The review integration
 and its proof are in the [Sanity handoff](archive/handoffs/sanity-review-2026-12-23.md).
 Environment settings are in [environment.md](environment.md), and production
 activation follows the [Sanity plan](integrations/sanity.md).
@@ -32,7 +35,7 @@ activation follows the [Sanity plan](integrations/sanity.md).
 | ----------------------------- | -------------------- | ------------------------------------------------------------------------------------------------ |
 | Foundation, design and motion | Built for review     | Written firm approval, identity, content and imagery. The homepage is on visual review hold.     |
 | Website pages                 | Built for review     | Final copy, practice names, biographies, permissions, SME/legal text and office details.         |
-| Review CMS                    | Technically verified | The firm's own editing walkthrough, asset strategy and final content.                            |
+| Review CMS                    | Technically verified | The firm checks the drafts and supplies what is missing; editing walkthrough and asset strategy. |
 | Enquiry emails                | Built with test keys | Actual sender/recipient, DNS, real service keys and real email verification.                     |
 | Production                    | Pending              | Approved content and media, domain, migration, final QA, release approval and public deployment. |
 | Handover                      | Pending              | Editing guide built; tutorial recording, training, recovery and ownership.                       |
