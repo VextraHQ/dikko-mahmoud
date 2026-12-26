@@ -90,10 +90,6 @@ export const insightsFaqIntro: FaqIntro = {
   heading: ["Understanding our", "legal insights."],
   description:
     "Helpful answers about our publications, their relevance to your needs and how to discuss an issue with our team.",
-  supportHeading: "Still have questions?",
-  supportDescription:
-    "Can’t find the answer you’re looking for? Contact the firm.",
-  supportAction: "Contact the firm",
 };
 
 export const insightsFaqs: Faq[] = [

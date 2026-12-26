@@ -75,7 +75,6 @@ export default async function ContactPage() {
       <FaqSection
         intro={contactFaqIntro}
         items={review ? review.faqs("contact") : contactFaqs}
-        askFirm={false}
       />
     </>
   );

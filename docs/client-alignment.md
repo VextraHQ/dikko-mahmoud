@@ -53,7 +53,9 @@ From the client's review email; implemented for local review.
 - Home firm-story card: the 1993 / 30+ / presence figures are removed; they
   stay in "The firm at a glance". The branded D&M cover stays until the
   photoshoot supplies the office photograph.
-- FAQ "Still have questions?": the stock avatar circles are removed.
+- FAQ "Still have questions?": the stock avatar circles are removed. The whole box
+  was removed on 26 December 2026 with Hassan's approval, because the enquiry card
+  straight after it asks for the same thing. Tell the client at the next review.
 - Social icons (Facebook, LinkedIn, Instagram, X) stay visible for design
   review while their URLs await confirmation. Final links and media are checked
   before launch.

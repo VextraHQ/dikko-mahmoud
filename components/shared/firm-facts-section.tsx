@@ -2,6 +2,7 @@ import { RevealGroup } from "@/components/shared/reveal-group";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { firmFacts, firmHomePreview } from "@/content/firm";
 import { readSiteContent } from "@/lib/editor/site-content";
+import { keepTogether } from "@/lib/typography";
 import { cn } from "@/lib/utils";
 
 export async function FirmFactsSection({
@@ -58,14 +59,14 @@ export async function FirmFactsSection({
                   className={cn(
                     "text-primary order-first font-serif",
                     "compact" in fact
-                      ? "text-xl/7 xl:text-2xl/8"
+                      ? "text-xl/7 text-balance sm:min-h-10 sm:text-lg/5 xl:min-h-12 xl:text-xl/6"
                       : "text-4xl/10 xl:text-[44px]/12",
                     !("compact" in fact) &&
                       fact.value.length > 10 &&
                       "xl:text-[clamp(2rem,2.5vw,2.25rem)]/12",
                   )}
                 >
-                  {fact.value}
+                  {keepTogether(fact.value)}
                 </dd>
                 {fact.detail && (
                   <dd className="text-muted-foreground mt-3 text-sm/6">

@@ -23,6 +23,12 @@ describe("keepTogether", () => {
     );
   });
 
+  it("never starts a line with a middle dot", () => {
+    expect(keepTogether("Abuja office · Lagos")).toBe(
+      `Abuja office${nbsp}· Lagos`,
+    );
+  });
+
   it("leaves ordinary sentences alone", () => {
     const text = "Abuja, Kano and Lagos offices. Call us on 0701.";
     expect(keepTogether(text)).toBe(text);

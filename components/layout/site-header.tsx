@@ -30,6 +30,9 @@ export async function SiteHeader() {
                 ? (review.settings?.contact.officeSummary ?? "")
                 : undefined
             }
+            offices={
+              review ? (review.settings?.contact.offices ?? []) : undefined
+            }
           />
         </div>
       </StickyHeader>

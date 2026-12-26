@@ -72,7 +72,7 @@ export async function FirmStorySection() {
             <p className="text-muted-foreground mt-6 text-sm/5 xl:text-sm/6">
               {story.story}
             </p>
-            <div className="mt-auto text-xs/5 xl:pt-12">
+            <div className="mt-auto pt-8 text-xs/5 xl:pt-12">
               <p className="font-semibold">{story.name}</p>
               <p className="text-muted-foreground mt-1">{story.descriptor}</p>
             </div>

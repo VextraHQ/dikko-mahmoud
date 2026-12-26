@@ -1510,3 +1510,26 @@ work. 416 tests, format, lint, types, Knip and a production build passed.
 
 Open for a decision: the full menu starts at 1440px because it once had eight items. It now has
 five and fits from 1280px, but the change would show on Home, which is on visual hold.
+
+## 2026-12-26 — Small fixes to the menu, FAQ and Home
+
+Hassan approved these, including the parts that show on Home.
+
+- **Phone menu.** The office panel now has tap-to-call numbers for Abuja and Kano.
+- **FAQ.** The empty "D&M" picture is hidden until a real photo is supplied.
+- **The firm at a glance.** "Our presence" now lines up with the other three labels. It was
+  16px low on laptops and tablets.
+- **Home story card.** There is now a gap above "Dikko & Mahmoud" on phones.
+- **One prompt to get in touch.** The "Still have questions?" box is gone from every FAQ. The
+  "Let's talk about what comes next" panel follows straight after and opens the same page.
+
+Files: `components/layout/mobile-navigation.tsx`, `components/layout/site-header.tsx`,
+`components/shared/faq-section.tsx`, `components/shared/firm-facts-section.tsx`,
+`components/home/firm-story-section.tsx`, `lib/typography.ts`, `content/faqs.ts`,
+`content/insight-copy.ts`, `app/(site)/contact/page.tsx`.
+
+Checks: labels measured at seven widths from 390 to 1920px, and the menu at six screen sizes.
+417 tests, format, lint, types, Knip and a production build passed.
+
+Open: tell the firm the box is gone, since they commented on it in November, and bring the
+Figma file up to date once the firm approves the site.

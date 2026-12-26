@@ -363,8 +363,8 @@ are restrained and respect reduced motion. Content uses 260ms opening and
 200ms closing keyframes with the Radix content-height variable; reduced motion
 switches immediately. There are no JavaScript measurements or Motion dependency.
 The user-authorized FAQ starter copy
-renders without editorial-status badges. The support card uses supplied team records with initials
-fallbacks; it does not introduce stock portraits or a live-chat claim.
+renders without editorial-status badges. There is no support card after
+the questions; the enquiry card is the one prompt to get in touch.
 
 The reusable enquiry card has two approved surfaces: `pale` uses Tailwind
 `sky-50`, while `white` uses white. Both reuse the primary ArrowButton and the

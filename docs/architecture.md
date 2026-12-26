@@ -323,8 +323,9 @@ Accordion. Its first item opens initially, at most one stays open, and every ite
 can close. Radix owns state, ARIA relationships and arrow/Home/End keyboard
 navigation; there is no section-level accordion state or height measurement.
 A `noscript` native disclosure list reuses the same server-rendered answers.
-The office thumbnail keeps ImageWithFallback. The FAQ support panel has no
-identity circles (removed at the client's request, 11 November 2026).
+The office thumbnail keeps ImageWithFallback and only renders with a real photo.
+There is no "Still have questions?" panel (removed 26 December 2026): the page's
+enquiry card follows straight after.
 Starter copy and the `Faq` record shape live
 in `content/faqs.ts`. The shared section accepts explicit `intro` and ordered `items`; its narrow
 heading class override matches the Firm mobile reference. Home retains a thin

@@ -1,4 +1,3 @@
-import { EnquiryButton } from "@/components/shared/enquiry-button";
 import { ImageWithFallback } from "@/components/shared/image-with-fallback";
 import {
   Accordion,
@@ -18,7 +17,7 @@ function FaqAnswer({ item, onCard = false }: { item: Faq; onCard?: boolean }) {
       className={cn(
         "grid gap-6 pb-7",
         onCard && "px-5 pb-6 sm:px-6",
-        item.media && "lg:grid-cols-[1fr_15rem] lg:gap-12",
+        item.media?.src && "lg:grid-cols-[1fr_15rem] lg:gap-12",
       )}
     >
       <p
@@ -29,7 +28,7 @@ function FaqAnswer({ item, onCard = false }: { item: Faq; onCard?: boolean }) {
       >
         {item.answer}
       </p>
-      {item.media && (
+      {item.media?.src && (
         <div className="relative isolate aspect-video overflow-hidden rounded-xl">
           <ImageWithFallback
             src={item.media.src}
@@ -55,11 +54,9 @@ function FaqAnswer({ item, onCard = false }: { item: Faq; onCard?: boolean }) {
 export function FaqSection({
   items,
   intro: content,
-  askFirm = true,
 }: {
   items: readonly Faq[];
   intro: FaqIntro;
-  askFirm?: boolean;
 }) {
   const visibleItems = visibleFaqs(items);
   if (!visibleItems.length) return null;
@@ -130,19 +127,6 @@ export function FaqSection({
             ))}
           </noscript>
         </div>
-        {askFirm && (
-          <div className="mt-8 rounded-2xl bg-white px-5 py-8 text-center sm:p-10 lg:mt-12">
-            <h3 className="type-card font-serif font-semibold">
-              {content.supportHeading}
-            </h3>
-            <p className="text-muted-foreground mx-auto mt-2 max-w-2xl text-sm/6 sm:text-base/7">
-              {content.supportDescription}
-            </p>
-            <EnquiryButton size="sm" className="mt-6">
-              {content.supportAction}
-            </EnquiryButton>
-          </div>
-        )}
       </div>
     </section>
   );

@@ -14,10 +14,6 @@ export const faqIntro = {
   heading: ["Clarity before", "your next step."],
   description:
     "Practical answers to help you understand our services and start a conversation with the right team.",
-  supportHeading: "Still have questions?",
-  supportDescription:
-    "Can’t find the answer you’re looking for? Contact the firm.",
-  supportAction: "Get in touch",
 };
 
 // Sanity can later supply this same ordered record shape.

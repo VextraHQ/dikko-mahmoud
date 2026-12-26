@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import { Menu, Phone, X } from "lucide-react";
 import { useState } from "react";
 import { useHeaderAction } from "@/hooks/use-header-action";
 import { useQuietFocusReturn } from "@/hooks/use-quiet-focus-return";
@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/sheet";
 import { SiteNavigation } from "@/components/layout/site-navigation";
 import { SiteLink } from "@/components/layout/site-link";
-import { contact } from "@/content/contact";
+import { contact, type Office } from "@/content/contact";
 import { firmBrand } from "@/content/firm";
 import { mobileMenuFooter } from "@/content/navigation";
 
@@ -28,11 +28,13 @@ export function MobileNavigation({
   hasPeople,
   hasMatters,
   officeSummary = contact.officeSummary,
+  offices = contact.offices,
 }: {
   practices?: readonly { slug: string; title: string }[];
   hasPeople?: boolean;
   hasMatters?: boolean;
   officeSummary?: string;
+  offices?: readonly Office[];
 } = {}) {
   const [open, setOpen] = useState(false);
   const action = useHeaderAction();
@@ -102,9 +104,32 @@ export function MobileNavigation({
             <p className="text-[11px]/4 font-semibold tracking-[0.18em] text-sky-200 uppercase">
               {mobileMenuFooter.eyebrow}
             </p>
-            <p className="short:mt-2 short:text-lg/7 mt-3 max-w-sm font-serif text-xl/8 text-white/85">
+            <p className="short:hidden mt-3 max-w-sm font-serif text-xl/8 text-white/85">
               {officeSummary}
             </p>
+            <ul className="mt-2 flex flex-wrap gap-x-5">
+              {offices.map(
+                (office) =>
+                  office.telephone && (
+                    <li key={office.id}>
+                      <a
+                        href={`tel:${office.telephone}`}
+                        className="short:text-xs inline-flex min-h-11 items-center gap-2 rounded-sm text-sm/6 text-white/85 hover:text-white"
+                      >
+                        <Phone
+                          aria-hidden="true"
+                          strokeWidth={1.5}
+                          className="size-3.5"
+                        />
+                        <span className="font-medium text-white">
+                          {office.city}
+                        </span>
+                        {office.phone}
+                      </a>
+                    </li>
+                  ),
+              )}
+            </ul>
           </footer>
         </SheetContent>
       </Sheet>

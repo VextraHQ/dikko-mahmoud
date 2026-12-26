@@ -43,9 +43,7 @@ Approved wireframe: https://claude.ai/artifact/7pDBPikTonXoHnRH4uBF3B
    address, phone link where one exists (Lagos has none yet) and "Get
    directions" through `directionsUrl`.
 5. **FAQ.** The shared FAQ section with Contact questions ("Before you get in
-   touch."). Answers are drafts for the firm. No "Still have questions?" box
-   (`askFirm={false}`): the form is on this page. Elsewhere that box's button
-   goes to this page's form, not to email.
+   touch."). Answers are drafts for the firm.
 6. **No closing enquiry band** (it would link back to this page), then the
    shared footer.
 

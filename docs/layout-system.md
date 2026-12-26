@@ -194,8 +194,10 @@ empty cards; anonymous development collections remain visibly under review.
 
 FAQ has a two-column introduction from `lg`, then full-width disclosure rows.
 The source first answer pairs copy with a 240px-wide office thumbnail on desktop;
-below `lg`, the thumbnail follows its answer. Other answers use natural text
-height. The support card sits below the list with small overlapping team circles.
+below `lg`, the thumbnail follows its answer. The thumbnail only appears once a
+real photo is supplied; there is no initials stand-in. Other answers use natural text
+height. There is no support card below the
+list; the enquiry card that follows is the one prompt to get in touch.
 
 The enquiry card stacks copy/action below `lg` and pairs them on desktop.
 It uses the shared cap/gutters, rounded-2xl surface and natural content height.
@@ -248,7 +250,8 @@ one column below `md`, two from `md` and three from `xl`; filter pills wrap.
 The desktop menu opens at the existing `xl` navigation breakpoint in a centered
 viewport-bounded panel: editorial introduction plus two numbered link columns.
 It scrolls within short viewports. Mobile retains the existing Sheet, with a
-practice disclosure and all nine destinations.
+practice disclosure and all nine destinations. Its office panel lists each
+office's phone number as a tap-to-call link.
 
 Practice detail uses the supplied light header treatment, a wrapping breadcrumb
 and an editorial hero pair from `lg`. Existing white logo artwork uses a monochrome
