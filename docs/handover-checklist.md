@@ -131,8 +131,16 @@ See [email integration](integrations/email.md) and [environment settings](enviro
       replacement.
 - [x] Turnstile and Upstash connected to the form (25 December). Turnstile uses
       Cloudflare's test keys; Upstash was checked against a local Redis.
-- [ ] Create the Upstash database and, once the domain is confirmed, the Turnstile
-      widget. Set their real keys, never the test ones, on the live site.
+- [x] Upstash database `dikko-mahmoud-website` created on the Free plan in N. Virginia,
+      next to the website's server (27 December).
+- [x] Real Upstash and Turnstile keys work locally (27 December): the limit, a retry and
+      the secret key were checked, and the form shows Cloudflare's box.
+- [ ] Add the four Upstash and Turnstile keys in Vercel for Preview and Production, redeploy,
+      and send a test enquiry on the review site. Add the firm's domain to the Turnstile
+      widget once it is confirmed.
+- [ ] Before launch, choose who gets Upstash's warning emails, or a paid plan. It deletes a
+      free database after about 30 days without a request, and without it the live form
+      refuses enquiries.
 - [x] Enquiries about a practice added in Sanity are accepted when Sanity goes
       down before the visitor submits, and addressed to the site's own inbox
       (24 December, delivery still simulated). The inbox in `content/contact.ts`

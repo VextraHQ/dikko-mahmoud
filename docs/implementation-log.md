@@ -1725,3 +1725,18 @@ these fixes.
   Five addresses, including `main`, were checked signed out.
 - Remaining: take unconfirmed contact details out of the source, and look up the trial's
   end date.
+
+## 2026-12-27 — Upstash and Turnstile keys, and one branch fewer
+
+- **Upstash.** At Hassan's request, created the free `dikko-mahmoud-website` database in
+  N. Virginia, the region the website runs in. Hassan added its keys and the Turnstile keys
+  to `.env.local`. The code already used Upstash's REST address, so no package was added.
+- **Checked against the real services.** Upstash allowed the limit, refused the next
+  enquiry, left another visitor alone and repeated a retry's first details. Cloudflare
+  recognised the secret key, and the local form showed its "Verify you are human" box.
+- **Branch.** Deleted `review/presentation` from this computer and GitHub, at Hassan's
+  request. Its only extra commit was empty. Its preview link is out of the docs.
+- Files: `docs/` only.
+- Checks: 431 tests, format, lint and types.
+- Remaining: a person ticks the box and completes one test enquiry; add the four keys in
+  Vercel, redeploy and repeat it on the review site.

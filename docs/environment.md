@@ -53,8 +53,7 @@ The website reads the review dataset only with `SANITY_CONTENT_MODE=review`, and
 never on the live site. The published-only Viewer token is separate
 from the draft-capable Viewer token, which is used only after successful
 Draft Mode authentication. The six Sanity settings are restricted to the
-`feat/sanity-cms` Preview environment. The `review/presentation` branch uses
-the existing, disconnected local content mode for the full presentation.
+`feat/sanity-cms` Preview environment.
 The Studio at `/admin` reads the two `NEXT_PUBLIC_SANITY_*` values in
 `sanity/env.ts`. It shows a setup screen instead if there is no project ID, or if
 the dataset isn't the one that deployment may use: `production` on the live site,
@@ -67,11 +66,8 @@ The old `/studio` address redirects to `/admin`. The allowed local origin is
 still `http://localhost:3000` because CORS uses the origin rather than the path.
 Values are handed over through a secure channel, never written in this repo.
 
-The protected [CMS review](https://dikko-mahmoud-git-feat-sanity-cms-hassan-umar-hassans-projects.vercel.app)
-and [full presentation](https://dikko-mahmoud-git-review-pr-86dca8-hassan-umar-hassans-projects.vercel.app)
-are both Ready and redirect signed-out visitors to Vercel authentication.
-The presentation branch has the original fixture copy and layouts and no
-Sanity dataset connection. Use the CMS review link to edit or test publishing.
+The [review site](https://dikko-mahmoud-git-feat-sanity-cms-hassan-umar-hassans-projects.vercel.app)
+redirects signed-out visitors to Vercel authentication. Use it to edit or test publishing.
 
 ### Review refresh webhook
 

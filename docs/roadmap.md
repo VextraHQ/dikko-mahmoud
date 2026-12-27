@@ -49,7 +49,6 @@ the firm's approval, content and access.
 
 | Site                                                                                                     | Shows                                                                 |
 | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| [Full presentation](https://dikko-mahmoud-git-review-pr-86dca8-hassan-umar-hassans-projects.vercel.app)  | The original design with example content                              |
 | [Connected review](https://dikko-mahmoud-git-feat-sanity-cms-hassan-umar-hassans-projects.vercel.app)    | What is published in the review CMS; unpublished sections stay hidden |
 | [CMS at /admin](https://dikko-mahmoud-git-feat-sanity-cms-hassan-umar-hassans-projects.vercel.app/admin) | Edit and preview the drafts                                           |
 

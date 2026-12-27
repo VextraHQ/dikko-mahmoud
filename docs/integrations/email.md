@@ -206,10 +206,11 @@ service has something to check:
   email; `firstAttempt` prevents that for the notification. The receipt can still
   change if an office does, which counts only as a failed receipt. Test that the
   firm receives the enquiry once.
-- **Turnstile:** create the widget for the final domain and set both real keys.
+- **Turnstile:** add the final domain to the widget and set both real keys.
   The live site refuses Cloudflare's test keys, which let everyone through.
-- **Upstash:** create the database and set both settings. Confirm the limit suits
-  visitors who share a mobile-network address.
+- **Upstash:** the free database exists; set both settings on the live site. It is deleted after about 30
+  days without a request ([Upstash FAQ](https://upstash.com/docs/redis/help/faq)). Confirm
+  the limit suits visitors who share a mobile-network address.
 
 ## Decisions to make before live delivery
 
