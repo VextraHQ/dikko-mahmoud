@@ -530,7 +530,7 @@ describe("the Contact action", () => {
 
     it("is refused when Sanity answers and does not list it", async () => {
       const submit = await submitWith(async () =>
-        Response.json({ result: { documents: [], assets: [] } }),
+        Response.json({ result: [] }),
       );
       await expect(submit(enquiry)).resolves.toEqual({ status: "invalid" });
       expect(sent).toEqual([]);

@@ -374,6 +374,27 @@ checks, firm approvals and launch approval separate in the checklist.
   indexable site.
 - An editor can add an article, preview it and publish it without a developer.
 
+## How content is read
+
+Next can't save a copy of more than 2 MB, and without a saved copy the site is slower
+and goes down with Sanity. So `lib/editor/sanity-review.ts` reads in parts:
+
+| Read                                     | When                | Size with 500 articles of 1,500 words |
+| ---------------------------------------- | ------------------- | ------------------------------------- |
+| People, practices, pages and settings    | Every page          | 0.2 MB with 150 people                |
+| Article list: no text, only a word count | Every page          | 0.2 MB                                |
+| Matters, examples and clients            | Every page          | 0.3 MB with 200 matters               |
+| One article with its text and sources    | That article's page | 14 KB                                 |
+| Article words, 25 articles at a time     | An Insights search  | 0.2 MB each                           |
+
+- Drafts keep their text in the list, because preview checks whether each is finished.
+- The Studio refuses to publish an article whose text the site couldn't show, such as
+  a citation without its source. An article imported around the Studio could still be
+  listed and have no page.
+- While Sanity is down, saved pages and lists keep working and search covers titles,
+  summaries and keywords. An article nobody has opened yet shows an error until Sanity is back.
+- Image addresses and sizes come from Sanity's image ID, so unused uploads are never read.
+
 ## Accounts and handover
 
 Hosting, Sanity and other production accounts belong to the firm, with Vextra

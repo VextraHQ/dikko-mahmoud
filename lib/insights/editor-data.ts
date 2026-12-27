@@ -9,7 +9,7 @@ import {
   type AddressedDocument,
   type References,
 } from "@/lib/editor/records";
-import { validInsightImage } from "@/lib/insights/article";
+import { readTimeMinutes, validInsightImage } from "@/lib/insights/article";
 import { contentIssues, isFields } from "@/lib/insights/content-rules";
 import type { PreviewOptions } from "@/lib/publication";
 import {
@@ -55,6 +55,8 @@ export type InsightEditorDocument = AddressedDocument &
     image?: EditorImage | null;
     heroImage?: EditorImage | null;
     attachment?: EditorFile | null;
+    /** Set when a list left the text out. */
+    wordCount?: number | null;
   };
 
 export type InsightEditorData = {
@@ -120,8 +122,8 @@ function normalizeBlock(block: unknown) {
     : block;
 }
 
-/** The text and sources, or null when a page could not render them. */
-function finishedContent(document: InsightEditorDocument) {
+/** The text and sources, or undefined when a page could not render them. */
+export function finishedContent(document: InsightEditorDocument) {
   const blocks: unknown[] = Array.isArray(document.body) ? document.body : [];
   const sources: unknown[] = Array.isArray(document.references)
     ? document.references
@@ -131,7 +133,7 @@ function finishedContent(document: InsightEditorDocument) {
     references: sources,
     download: normalizeDownload(document.attachment),
   } as InsightContent;
-  return contentIssues(content).length ? null : content;
+  return contentIssues(content).length ? undefined : content;
 }
 
 /** Every row resolves. A blank, malformed or deleted one does not. */
@@ -150,7 +152,8 @@ function finishedArticle(
   input: InsightEditorData,
 ) {
   const { title, type, publishedAt, revisedAt, authors, practices } = document;
-  const content = finishedContent(document);
+  const isTextLeftOut = Boolean(document.wordCount);
+  const content = isTextLeftOut ? null : finishedContent(document);
   const authorIds = resolveReferences(authors, input.authorIds);
   const image = normalizeImage(document.image);
   const heroImage = normalizeImage(document.heroImage);
@@ -161,7 +164,7 @@ function finishedArticle(
     !publishedAt ||
     !Number.isFinite(Date.parse(publishedAt)) ||
     (revisedAt && !(Date.parse(revisedAt) >= Date.parse(publishedAt))) ||
-    !content ||
+    content === undefined ||
     !authorIds.length ||
     !allResolve(authors, input.authorIds) ||
     !allResolve(practices, input.practiceIds) ||
@@ -183,7 +186,9 @@ function finishedArticle(
       demoOnly: document.demoOnly === true,
       image,
       heroImage: heroImage ?? undefined,
-      readTimeOverride: document.readTimeOverride,
+      readTimeOverride:
+        document.readTimeOverride ??
+        (document.wordCount ? readTimeMinutes(document.wordCount) : undefined),
       relatedIds: document.relatedIds,
       seo: document.seo,
     },

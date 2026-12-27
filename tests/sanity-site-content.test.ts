@@ -51,7 +51,7 @@ const home = {
 };
 const documents = [person, practice, office, faq, settings, home];
 const snapshot = (items: object[] = documents) =>
-  ({ documents: items, assets: [] }) as ReviewSnapshot;
+  ({ documents: items }) as ReviewSnapshot;
 
 describe("connected review pages", () => {
   it("projects the same published references into the directory, Home, FAQs and settings", () => {

@@ -2,12 +2,14 @@ import { cache } from "react";
 import { referenceKeys, selectVersions } from "@/lib/editor/records";
 import {
   prepareReviewDocuments,
+  readPublishedArticle,
   readReviewSnapshot,
   cmsEnabled,
   cmsSettings,
   type ReviewSnapshot,
 } from "@/lib/editor/sanity-review";
 import {
+  finishedContent,
   projectInsightEditorData,
   type InsightEditorDocument,
 } from "@/lib/insights/editor-data";
@@ -79,6 +81,12 @@ export const readSanityInsights = cache(async (preview = false) => {
   return projectSanityInsights(await readReviewSnapshot(preview), {
     allowPreview: preview,
   });
+});
+
+/** The text, sources and download, read only for the article's own page. */
+export const readSanityArticleContent = cache(async (slug: string) => {
+  const article = await readPublishedArticle(slug);
+  return article && finishedContent(article as InsightEditorDocument);
 });
 
 /** The asset path is derived from a validated Sanity file ID, never an editor URL. */

@@ -1,5 +1,7 @@
 import { Newspaper } from "lucide-react";
-import type { Rule } from "sanity";
+import type { Rule, SanityDocument } from "sanity";
+import { contentIssues } from "@/lib/insights/content-rules";
+import type { InsightContent } from "@/lib/insights/repository";
 import { insightTypes } from "@/types/insights";
 import { maxAddressLength } from "@/lib/editor/records";
 import {
@@ -233,6 +235,22 @@ const articleBody = [
   },
 ];
 
+/** Stops an article from publishing when the website could not show its text. */
+export function checkArticleText(
+  body: { _type: string }[] | undefined,
+  document: SanityDocument | undefined,
+) {
+  if (!body?.length) return true;
+  const issues = contentIssues({
+    body: body.filter((block) => block._type !== "articleImage"),
+    references: document?.references ?? [],
+  } as InsightContent);
+  if (!issues.length) return true;
+  return issues.includes("citation")
+    ? "A citation uses a key that isn't in Sources. Correct the key or add the source."
+    : "Part of the text or a source is empty. Fill it in or remove it.";
+}
+
 export const insightDocument = {
   name: "insight",
   icon: Newspaper,
@@ -330,7 +348,13 @@ export const insightDocument = {
       description:
         "Use headings for sections and add sources with a citation key.",
       of: articleBody,
-      validation: (rule: Rule) => rule.required().min(1),
+      validation: (rule: Rule) =>
+        rule
+          .required()
+          .min(1)
+          .custom<{ _type: string }[]>((body, { document }) =>
+            checkArticleText(body, document),
+          ),
     },
     {
       name: "references",

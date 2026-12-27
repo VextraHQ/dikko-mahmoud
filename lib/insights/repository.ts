@@ -28,8 +28,15 @@ import {
   normalizeInsightQuery,
   type RawInsightQuery,
 } from "@/lib/insights/query";
-import { readSanityInsights } from "./sanity-data";
-import { cmsEnabled, reviewPreview } from "@/lib/editor/sanity-review";
+import {
+  readSanityArticleContent,
+  readSanityInsights,
+} from "@/lib/insights/sanity-data";
+import {
+  cmsEnabled,
+  readArticleTexts,
+  reviewPreview,
+} from "@/lib/editor/sanity-review";
 import {
   insightTypes,
   type InsightArticle,
@@ -51,7 +58,10 @@ export type InsightContent = {
 
 export type InsightData = {
   index: readonly InsightSource[];
-  bodies: Record<string, InsightContent>;
+  /** Null when a list left the text out. Its own page reads it. */
+  bodies: Record<string, InsightContent | null>;
+  /** The words of those articles, read only for a search. */
+  texts?: Record<string, string>;
   homeIds?: readonly string[];
   authors?: ReadonlyMap<string, InsightAuthor>;
   practices?: { slug: string; title: string; summary: string }[];
@@ -94,7 +104,7 @@ function authorsFor(source: InsightSource, data = localData): InsightAuthor[] {
 
 export function insightIssues(
   source: InsightSource,
-  content: InsightContent | undefined,
+  content: InsightContent | null | undefined,
   options: Options,
   data = localData,
 ): string[] {
@@ -129,7 +139,7 @@ export function insightIssues(
     )
   )
     issues.push("practice");
-  issues.push(...contentIssues(content));
+  if (content !== null) issues.push(...contentIssues(content));
   return [...new Set(issues)];
 }
 
@@ -143,12 +153,11 @@ function insightCategory(source: InsightSource, data: InsightData) {
 }
 
 function toCard(source: InsightSource, data: InsightData): InsightCard {
+  const body = data.bodies[source.id]?.body ?? [];
   return {
     id: source.id,
     title: source.title,
-    excerpt:
-      source.excerpt.trim() ||
-      shortenText(articlePlainText(data.bodies[source.id].body), 200),
+    excerpt: source.excerpt.trim() || shortenText(articlePlainText(body), 200),
     type: source.type,
     practiceIds: source.practiceIds,
     publishedAt: source.publishedAt,
@@ -158,10 +167,7 @@ function toCard(source: InsightSource, data: InsightData): InsightCard {
     demoOnly: source.demoOnly,
     authors: authorsFor(source, data),
     category: insightCategory(source, data),
-    readTimeMinutes: estimateReadTime(
-      data.bodies[source.id].body,
-      source.readTimeOverride,
-    ),
+    readTimeMinutes: estimateReadTime(body, source.readTimeOverride),
   };
 }
 
@@ -208,9 +214,13 @@ export function resolveInsight(
   data = localData,
 ): InsightArticle | null {
   const source = data.index.find((entry) => entry.id === id);
-  if (!source || insightIssues(source, data.bodies[id], options, data).length)
-    return null;
   const content = data.bodies[id];
+  if (
+    !source ||
+    !content ||
+    insightIssues(source, content, options, data).length
+  )
+    return null;
   const references = content.references.filter(
     (ref, index, refs) =>
       refs.findIndex((item) => item.id === ref.id || item.href === ref.href) ===
@@ -257,7 +267,8 @@ export function selectInsightPage(
           source.title,
           source.excerpt,
           ...source.keywords,
-          articlePlainText(data.bodies[source.id].body),
+          data.texts?.[source.id] ??
+            articlePlainText(data.bodies[source.id]?.body ?? []),
         ].join(" "),
         query.q,
       ),
@@ -290,7 +301,6 @@ export function selectInsightPage(
   };
 }
 
-/** Bounded read-model interface. Future CMS adapter returns only this page. */
 const readData = cache(async (publishedOnly = false) => {
   if (cmsEnabled()) {
     const preview = !publishedOnly && (await reviewPreview());
@@ -308,19 +318,39 @@ export async function getInsightPage(query: InsightQuery) {
   return selectInsightPage(query, options, data);
 }
 
+/** Without the words, a search still covers titles, summaries and keywords. */
+async function withSearchTexts(data: InsightData): Promise<InsightData> {
+  const slugs = data.index.flatMap(({ id }) =>
+    data.bodies[id] === null ? [id] : [],
+  );
+  try {
+    return { ...data, texts: await readArticleTexts(slugs) };
+  } catch {
+    console.error("Search skipped the article text: Sanity can't be read");
+    return data;
+  }
+}
+
 export async function getInsightListing(raw: RawInsightQuery) {
   const { data, options } = await readData();
   const query = normalizeInsightQuery(raw, data.practices);
-  return selectInsightPage(query, options, data);
+  return selectInsightPage(
+    query,
+    options,
+    query.q ? await withSearchTexts(data) : data,
+  );
 }
 
-/**
- * One article per request. `cache` lets generateMetadata and the page share a
- * single read, so the future CMS adapter makes one query, not two.
- */
+/** `cache` lets generateMetadata and the page share a single read. */
 export const getInsight = cache(async (id: string) => {
   const { data, options } = await readData();
-  return resolveInsight(id, options, data);
+  const bodies = { ...data.bodies };
+  if (bodies[id] === null) {
+    const content = await readSanityArticleContent(id);
+    if (!content) return null;
+    bodies[id] = content;
+  }
+  return resolveInsight(id, options, { ...data, bodies });
 });
 
 export async function getSiteHomeInsights() {

@@ -1795,3 +1795,26 @@ these fixes.
 - **Sanity trial:** ends around 22 January 2027, when the tokens also expire.
 - Remaining: the firm's agreement to the Free plan, the four keys in Vercel and one
   real-key enquiry sent by a person.
+
+## 2026-12-27 — Site ready for much more content
+
+- **Problem:** every page read the full text of every article and a record of every
+  uploaded file. At about 110 long articles that would have passed Next's 2 MB limit for
+  a saved copy: slower pages, and a site that goes down with Sanity.
+- **Fixed:** lists leave article text out, an article's text is read for its own page, and
+  a search reads the words 25 articles at a time. Results and reading times are the same;
+  the word count matches all 27 sample articles.
+- **Studio:** an article can't be published with a citation that has no source, or with
+  empty text. Before, it published and never appeared on the site.
+- **Long lists:** Home shows the first six matters, a profile suggests up to six
+  colleagues (shared practices first), and the practice menu adds rows after 15 practices.
+  The menu text no longer says "nine".
+- **Tested** with 500 articles, 150 people, 200 matters and 30 practices from a local
+  stand-in for Sanity, using a production build in a separate copy: every page answered in
+  under 0.1 seconds, and saved pages kept working with the stand-in off.
+- **Known limit:** while Sanity is down, an article nobody has opened yet shows an error.
+- Files: `lib/editor/sanity-review.ts`, `lib/insights/`, `lib/people/`, `content/matters.ts`,
+  `content/practice-index.ts`, the menu panel, Home matters section, the Insights and
+  matters schemas, tests.
+- Checks: 447 tests, format, lint, types and Knip; production build in a separate copy.
+- Remaining: not checked on the hosted site.

@@ -48,11 +48,23 @@ const article = {
     },
   ],
   image: {
-    asset: { _ref: "image-sample" },
+    asset: {
+      url: "https://cdn.sanity.io/images/project/review/sample.png",
+      width: 480,
+      height: 320,
+    },
     alt: "Sample image",
     credit: "Sample source",
   },
-  attachment: { title: "Sample file", asset: { _ref: "file-sample" } },
+  attachment: {
+    title: "Sample file",
+    asset: {
+      _id: "file-sample",
+      originalFilename: "sample.txt",
+      mimeType: "text/plain",
+      size: 100,
+    },
+  },
 };
 
 const snapshot = {
@@ -64,19 +76,6 @@ const snapshot = {
       _type: "homePage",
       _id: "homePage",
       articles: [{ _ref: article._id }],
-    },
-  ],
-  assets: [
-    {
-      _id: "image-sample",
-      url: "https://cdn.sanity.io/images/project/review/sample.png",
-      metadata: { dimensions: { width: 480, height: 320 } },
-    },
-    {
-      _id: "file-sample",
-      originalFilename: "sample.txt",
-      mimeType: "text/plain",
-      size: 100,
     },
   ],
 } as unknown as SanityInsightSnapshot;

@@ -18,6 +18,8 @@ export function PracticeMenuPanel({
   practices?: readonly { slug: string; title: string }[];
 }) {
   const practiceCatalogue = practices ?? practiceIndex;
+  // Five rows, or more once the practices would need a fourth column.
+  const rows = Math.max(5, Math.ceil(practiceCatalogue.length / 3));
   return (
     <div className="grid gap-10 p-8 lg:grid-cols-[.8fr_2fr] lg:gap-12">
       <div className="flex flex-col items-start">
@@ -40,7 +42,10 @@ export function PracticeMenuPanel({
           </ArrowButton>
         </NavigationMenuLink>
       </div>
-      <ul className="grid grid-flow-col grid-rows-5 gap-x-6 gap-y-2">
+      <ul
+        className="grid grid-flow-col gap-x-6 gap-y-2"
+        style={{ gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }}
+      >
         {practiceCatalogue.map((practice, index) => (
           <li key={practice.slug} className="min-w-0">
             {/* `active` makes Radix set aria-current="page" on the link. */}

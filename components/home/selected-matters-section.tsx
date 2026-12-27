@@ -4,7 +4,7 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 import {
   selectedMatters as content,
   visibleMatters as localMatters,
-  publishableMatters,
+  homeMatters,
 } from "@/content/matters";
 import { SiteLink } from "@/components/layout/site-link";
 import { routes } from "@/lib/routes";
@@ -13,9 +13,7 @@ import { readSiteContent } from "@/lib/editor/site-content";
 
 export async function SelectedMattersSection() {
   const review = await readSiteContent();
-  const matters = review
-    ? publishableMatters(review.matters.matters)
-    : localMatters;
+  const matters = review ? homeMatters(review.matters.matters) : localMatters;
   if (!matters.length) return null;
   return (
     <section

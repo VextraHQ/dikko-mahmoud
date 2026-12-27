@@ -56,17 +56,18 @@ export function shortenText(text: string, max: number) {
   return `${cut.replace(/[\s,;:.]+$/, "")}…`;
 }
 
+export function readTimeMinutes(words: number) {
+  return Math.max(1, Math.ceil(words / 200));
+}
+
 export function estimateReadTime(
   blocks: readonly InsightBlock[],
   override?: number,
 ) {
   if (Number.isInteger(override) && Number(override) > 0)
     return Number(override);
-  return Math.max(
-    1,
-    Math.ceil(
-      articlePlainText(blocks).split(/\s+/).filter(Boolean).length / 200,
-    ),
+  return readTimeMinutes(
+    articlePlainText(blocks).split(/\s+/).filter(Boolean).length,
   );
 }
 

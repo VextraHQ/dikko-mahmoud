@@ -121,7 +121,23 @@ export function profileSectionLinks(resolved: ResolvedProfile) {
   ];
 }
 
-/** "Meet more of our people": the directory without the current person. */
+const relatedProfileLimit = 6;
+
+/** "Meet more of our people": up to six others, shared practices first. */
+export function pickRelatedPeople<Item extends Person>(
+  slug: string,
+  people: readonly Item[],
+) {
+  const practices = people.find((person) => person.slug === slug)?.practiceIds;
+  const others = people.filter((person) => person.slug !== slug);
+  const isColleague = (person: Item) =>
+    person.practiceIds?.some((id) => practices?.includes(id)) ?? false;
+  return [
+    ...others.filter(isColleague),
+    ...others.filter((person) => !isColleague(person)),
+  ].slice(0, relatedProfileLimit);
+}
+
 export function relatedProfiles(slug: string, options: PreviewOptions) {
-  return directoryPeople(options).filter((person) => person.slug !== slug);
+  return pickRelatedPeople(slug, directoryPeople(options));
 }

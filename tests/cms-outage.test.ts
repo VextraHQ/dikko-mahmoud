@@ -33,8 +33,9 @@ beforeEach(() => {
   vi.stubGlobal("fetch", async (url: URL) => {
     if (readsLeft-- <= 0) throw new Error("offline");
     const types = JSON.parse(url.searchParams.get("$types")!);
-    const documents = published.filter(({ _type }) => types.includes(_type));
-    return Response.json({ result: { documents, assets: [] } });
+    return Response.json({
+      result: published.filter(({ _type }) => types.includes(_type)),
+    });
   });
   incrementalCache = new IncrementalCache({
     dev: false,

@@ -409,4 +409,4 @@ Local reference paths (read only): iProduce `types/blog.ts`,
 
 ## Connected review
 
-Connected review mode reads published Insights through the shared verified snapshot and uses authenticated Draft Mode for editor preview. The sample published article, share image, file and sitemap were checked locally against the private dataset. Hosted publish-triggered refresh remains open.
+Connected review mode reads the article list without its text, and one article's text for its own page or for a search ([how content is read](../integrations/sanity.md#how-content-is-read)). It uses authenticated Draft Mode for editor preview. The sample published article, share image, file and sitemap were checked locally against the private dataset. Hosted publish-triggered refresh remains open.

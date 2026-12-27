@@ -138,8 +138,7 @@ export const practiceCopy = {
   enquiryAction: "Make an enquiry",
   menuEyebrow: "Our expertise",
   menuHeading: ["Our practice", "areas."],
-  menuDescription:
-    "Browse our nine areas of practice and the services within each.",
+  menuDescription: "Browse our areas of practice and the services within each.",
   menuAction: "View all practice areas",
   servicePending:
     "Service detail is awaiting editorial confirmation for this preview.",

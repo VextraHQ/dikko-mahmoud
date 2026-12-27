@@ -313,7 +313,7 @@ only the layout differs.
   (desktop only, `lg:top-28` like the practice sidebar, current section marked
   by `hooks/use-active-section.ts`) beside Overview, Areas of focus,
   Qualifications and the "Start with a conversation" panel. Then "Meet more of
-  our people" (other available partners via `relatedProfiles`) and the shared
+  our people" (up to six others via `relatedProfiles`, shared practices first) and the shared
   EnquiryCta.
 - **Popup**: the same intro band and sections; no contents list or related
   people. From `lg` the biography takes the left column and Areas of focus and
@@ -367,7 +367,7 @@ so the page adapts the supplied People-card references and the profile styling.
   the preview rule, in roster order. At launch only approved profiles show and
   withheld ones never do. `/people` joins `launchedRoutes` only when that list
   is non-empty, so the page is never empty; the page also 404s if it is.
-  `relatedProfiles` reuses the same rule ("directory minus the current person").
+  `relatedProfiles` reuses the same rule, without the current person and up to six.
 - **Behaviour**: cards are soft links, so the `@profile` interceptor opens the
   existing popup over the directory (Back/Forward, focus return to the card,
   scroll position, copy-link toasts and "Open full profile page" all

@@ -72,4 +72,10 @@ export function publishableMatters(items: readonly SelectedMatter[]) {
   );
 }
 
-export const visibleMatters = publishableMatters(matterRecords);
+const homeMatterLimit = 6;
+
+/** Home shows the first few; the Selected matters page lists them all. */
+export const homeMatters = (items: readonly SelectedMatter[]) =>
+  publishableMatters(items).slice(0, homeMatterLimit);
+
+export const visibleMatters = homeMatters(matterRecords);

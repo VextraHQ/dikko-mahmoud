@@ -6,7 +6,11 @@ import {
   peopleDirectoryData,
   projectDirectoryPerson,
 } from "@/lib/people/directory-data";
-import { relatedProfiles, resolveProfile } from "@/lib/people/profiles";
+import {
+  pickRelatedPeople,
+  relatedProfiles,
+  resolveProfile,
+} from "@/lib/people/profiles";
 import { previewOptions } from "@/lib/preview";
 import { peopleDirectory } from "@/content/people";
 
@@ -23,17 +27,14 @@ export const getSiteProfile = cache(async (slug: string) => {
 
 export async function getSiteRelatedProfiles(slug: string) {
   const content = await readSiteContent();
-  return content
-    ? content.people
-        .filter(
-          (person) =>
-            person.slug !== slug &&
-            content.profiles.manifest.some(
-              (entry) => entry.personId === person.id,
-            ),
-        )
-        .map((person) => ({ ...person, profileAvailable: true }))
-    : relatedProfiles(slug, previewOptions);
+  if (!content) return relatedProfiles(slug, previewOptions);
+  const withProfiles = content.people.filter((person) =>
+    content.profiles.manifest.some((entry) => entry.personId === person.id),
+  );
+  return pickRelatedPeople(slug, withProfiles).map((person) => ({
+    ...person,
+    profileAvailable: true,
+  }));
 }
 
 export async function getSiteDirectory() {

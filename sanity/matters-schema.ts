@@ -83,7 +83,7 @@ const matter = {
     },
     {
       ...listOrder(
-        "Places the matter on Home and the Selected matters page: 1 comes first. Any left blank follow in alphabetical order.",
+        "Places the matter on Home and the Selected matters page: 1 comes first. Any left blank follow in alphabetical order. Home shows the first six.",
       ),
       group: "matter",
     },

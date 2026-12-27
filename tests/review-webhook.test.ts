@@ -42,9 +42,7 @@ function settings(dataset = "review") {
 
 beforeEach(() => {
   vi.stubGlobal("fetch", fetchContent);
-  fetchContent.mockImplementation(async () =>
-    Response.json({ result: { documents: [], assets: [] } }),
-  );
+  fetchContent.mockImplementation(async () => Response.json({ result: [] }));
 });
 
 afterEach(() => {
@@ -126,9 +124,11 @@ describe("reading published content without a cached copy", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     fetchContent.mockImplementation(async (url: URL) => {
       if (fails(url)) throw new Error("offline");
+      if (url.searchParams.get("$types")!.includes("insight"))
+        return Response.json({ result: [] });
       const _type = isClientRead(url) ? "client" : "person";
       return Response.json({
-        result: { documents: [{ _id: _type, _type }], assets: [] },
+        result: [{ _id: _type, _type }],
       });
     });
   }
