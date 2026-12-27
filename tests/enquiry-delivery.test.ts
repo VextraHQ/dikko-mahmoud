@@ -398,6 +398,7 @@ describe("the Contact action", () => {
   });
 
   afterEach(() => {
+    vi.unstubAllEnvs();
     vi.unstubAllGlobals();
   });
 
@@ -425,6 +426,29 @@ describe("the Contact action", () => {
       delivery: "simulated",
     });
   });
+
+  it.each([
+    [200, "test"],
+    [422, "test-without-receipt"],
+  ])(
+    "says whether the test receipt went too (%i)",
+    async (receiptStatus, delivery) => {
+      vi.stubEnv("NODE_ENV", "development");
+      vi.stubEnv("RESEND_API_KEY", "sample");
+      vi.stubEnv("ENQUIRY_TO_EMAIL", "test@example.com");
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      vi.resetModules();
+      const { submitEnquiry: submit } =
+        await import("@/app/(site)/contact/actions");
+      const statuses = [200, receiptStatus];
+      answerFetch(async () =>
+        Response.json({}, { status: statuses.shift() ?? 500 }),
+      );
+      await expect(
+        submit(fullEnquiry, crypto.randomUUID(), goodToken),
+      ).resolves.toEqual({ status: "received", delivery });
+    },
+  );
 
   it("still receives an enquiry while Sanity is down", async () => {
     vi.stubEnv("SANITY_CONTENT_MODE", "review");

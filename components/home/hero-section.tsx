@@ -15,9 +15,11 @@ export async function Hero() {
   const slides: readonly HeroSlide[] =
     (await readSiteContent())?.heroSlides ?? heroSlides;
   if (!slides.length) return null;
+  const rotates = slides.length > 1;
   return (
     <HeroCarousel
       key={slides.map(({ id }) => id).join()}
+      rotates={rotates}
       aria-label="Our expertise"
       data-header-dark
       className="bg-primary relative isolate grid text-white lg:min-h-[clamp(44rem,100svh,58.4375rem)]"
@@ -98,13 +100,15 @@ export async function Hero() {
         aria-hidden="true"
         className="bg-primary/90 pointer-events-none absolute inset-y-0 left-0 z-1 hidden w-[43%] lg:block"
       />
-      <HeroControls
-        slides={slides.map(({ id, practice, title }) => ({
-          id,
-          practice,
-          title: title.join(" "),
-        }))}
-      />
+      {rotates && (
+        <HeroControls
+          slides={slides.map(({ id, practice, title }) => ({
+            id,
+            practice,
+            title: title.join(" "),
+          }))}
+        />
+      )}
     </HeroCarousel>
   );
 }

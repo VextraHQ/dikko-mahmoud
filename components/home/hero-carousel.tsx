@@ -18,9 +18,10 @@ function AdjacentPhotographs() {
 }
 
 export function HeroCarousel({
+  rotates,
   children,
   ...props
-}: ComponentProps<"section">) {
+}: ComponentProps<"section"> & { rotates: boolean }) {
   // Autoplay starts paused; useCarouselAutoplay (in HeroControls) decides
   // when it runs. Timing per slide lives in heroAutoplayDelay.
   const plugins = useMemo(
@@ -38,6 +39,7 @@ export function HeroCarousel({
     <Carousel
       {...props}
       opts={{
+        active: rotates,
         loop: true,
         duration: 40,
         breakpoints: {

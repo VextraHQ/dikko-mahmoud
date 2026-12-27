@@ -85,11 +85,13 @@ export async function submitEnquiry(
     );
     return { status: "uncertain" };
   }
-  if (outcome.receipt === "failed") {
+  const receiptFailed = outcome.receipt === "failed";
+  if (receiptFailed) {
     console.warn(`Enquiry ${outcome.id.slice(0, 12)}: receipt not sent`);
   }
+  if (!sendsTestEmails()) return { status: "received", delivery: "simulated" };
   return {
     status: "received",
-    delivery: sendsTestEmails() ? "test" : "simulated",
+    delivery: receiptFailed ? "test-without-receipt" : "test",
   };
 }

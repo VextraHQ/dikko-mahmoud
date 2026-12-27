@@ -28,9 +28,10 @@ detailed decisions and evidence.
 
 ## 3. Approvals and content to obtain from the firm
 
-- [ ] Confirm one authorised contact and obtain consolidated written design
-      approval, including nine practices (originally eight), SME, Terms and
-      the Contact header/preferred-office-field change.
+- [x] Design approved (confirmed by Hassan, 27 December).
+- [ ] Confirm one authorised contact, and the firm's written acknowledgement of nine
+      practices (originally eight), SME, Terms and the Contact
+      header/preferred-office-field change.
 - [ ] Confirm firm information, figures, story, logo/brand, Home and Firm copy,
       FAQs, SME descriptions and approved Privacy/Terms text and dates.
 - [ ] Confirm the complete office list (Abuja, Kano and Lagos liaison office
@@ -92,6 +93,11 @@ detailed decisions and evidence.
       already public and empty; review is private until the trial ends (checked
       25 December). Keep confidential material and internal notes out of Sanity, drafts
       included: anyone with a file's link can open it, on every plan.
+- [ ] Look up the date the Sanity trial ends and record it here. It is separate from the
+      22 January token date. Before it, get the agreement above or unpublish anything the
+      firm hasn't approved.
+- [ ] Delete the three REVIEW SAMPLE drafts before client training, once Hassan says yes.
+      Visitors can't see them, but draft preview still shows them.
 - [ ] Confirm account ownership, who is an Administrator and the asset access
       strategy. Review read and preview tokens expire on
       22 January 2027. Direct file access requires attention before sensitive
@@ -147,8 +153,9 @@ See [email integration](integrations/email.md) and [environment settings](enviro
 - [ ] Confirm firm-owned domain, hosting, Sanity and email/supporting services,
       delegated access, approved plans and billing/recovery ownership.
       Preserve existing email service during any DNS changes.
-- [ ] Move the Vercel project to Vextra ([transfer checklist](vercel-transfer.md)). Turn on
-      login protection for the public `main` address first; it needn't wait for the move.
+- [x] Login protection covers every address, including the older site on `main`
+      (27 December, checked signed out).
+- [ ] Move the Vercel project to Vextra ([transfer checklist](vercel-transfer.md)).
 - [ ] Obtain old-site backup, public URL inventory and access; prepare up to
       25 agreed permanent redirects. Verify each destination and updated links.
 - [x] `/admin` opens only the dataset its deployment may use, and a misspelled or

@@ -11,8 +11,7 @@ skipped.
 
 ## Steps
 
-1. **The firm supplies:** written design approval, final text and photographs, client
-   permissions, the website address, the enquiry inbox, and access to the domain settings
+1. **The firm supplies:** final text and photographs, client permissions, the website address, the enquiry inbox, and access to the domain settings
    and old site.
 2. **Add the content.** Put it in the review CMS, and the firm checks it there.
 3. **Connect enquiries.** Set the real email, spam-check and rate-limit keys, then test with

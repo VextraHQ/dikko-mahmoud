@@ -149,7 +149,7 @@ export type SubmitEnquiry = (
 ) => Promise<EnquiryResult>;
 
 /** Nothing was sent, or it went to the test inbox only. */
-export type EnquiryDelivery = "simulated" | "test";
+export type EnquiryDelivery = "simulated" | "test" | "test-without-receipt";
 
 export type EnquiryResult =
   | { status: "received"; delivery: EnquiryDelivery }

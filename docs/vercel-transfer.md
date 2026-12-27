@@ -15,9 +15,8 @@ to ten minutes, without downtime. Don't push or edit settings while it runs.
       current team and be a member of the new one.
 - [ ] Choose the plan. A Hobby team can't deploy from a private GitHub organisation
       repository, and can only roll back to the previous release.
-- [ ] **Access protection:** choose **All Deployments**. `dikko-mahmoud.vercel.app` is
-      public today, and Standard Protection would leave it that way. All Deployments
-      works on every plan and needn't wait for the transfer.
+- [x] **Access protection:** every address asks for a login (27 December). Keep
+      **All Deployments**; Standard Protection would open `dikko-mahmoud.vercel.app` again.
 - [ ] Note the current settings: production branch (`main`), protection, and the six
       Sanity settings, which exist only for the `feat/sanity-cms` branch.
 - [ ] Check that the secret values are also stored safely outside Vercel.

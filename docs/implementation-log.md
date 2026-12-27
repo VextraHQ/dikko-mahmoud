@@ -1696,5 +1696,32 @@ Open: the firm's own photographs and rights replace these before launch.
   and 14 desktop and phone views had no broken images or sideways scrolling.
 - Files: this log, `docs/roadmap.md` and `docs/handover-checklist.md`. No website code
   changed.
-- Remaining: the REVIEW SAMPLE practice, person and article still show beside the real
-  records. The hosted review site was not opened, because it needs a Vercel login.
+- Then unpublished the REVIEW SAMPLE article, person and practice, at Hassan's request.
+  They are kept as drafts. Sanity refused the person until the article's draft stopped
+  linking to it, so that draft no longer has an author or a practice.
+- Checked again: no sample text on any page, the sample addresses return 404, and all 29
+  internal links open. Insights has no articles until the firm supplies them.
+- Remaining: the hosted review site was not opened, because it needs a Vercel login.
+
+## 2026-12-27 — Codex review fixes
+
+Codex reviewed everything since `9a28ba9` and considers feature development complete after
+these fixes.
+
+- **One slide on Home.** If an editor leaves only one complete slide, it now shows as a
+  still photograph without controls. Before, autoplay hit an error. Two or more slides work
+  as before.
+- **Test emails.** The local confirmation no longer says both emails went when the visitor's
+  receipt failed.
+- **Docs.** The samples still show in draft preview, and the Sanity trial's end date is now a
+  separate check from the 22 January token renewal.
+- Files: `components/home/hero-section.tsx`, `components/home/hero-carousel.tsx`,
+  `app/(site)/contact/actions.ts`, `content/contact-page.ts`, `lib/enquiry.ts`,
+  `tests/home-hero.test.ts` (new), `tests/enquiry-delivery.test.ts` and `docs/`.
+- Checks: 431 tests, format, lint, types and Knip passed. A production build passed in a
+  separate copy limited to one slide, viewed at 1440px and 375px. Home's usual five slides
+  still rotate on localhost. No test email was sent; the message is covered by tests.
+- Hassan put every Vercel address behind a login and confirmed that the design is approved.
+  Five addresses, including `main`, were checked signed out.
+- Remaining: take unconfirmed contact details out of the source, and look up the trial's
+  end date.

@@ -39,7 +39,8 @@ Headings, the firm story text and the layout stay in code. Field ownership is in
 ## Behaviour to keep
 
 - **Top slides:** each stays 7 seconds. The pause rules are in the
-  [design system](../design-system.md). Without published slides, the site shows those in
+  [design system](../design-system.md). If only one slide is complete, it shows as a still
+  photograph without controls. Without published slides, the site shows those in
   `content/home.ts`. The transactions slide says "Our expertise" until the firm confirms
   where Capital Markets belongs.
 - **Firm story:** doesn't repeat the firm's figures.
