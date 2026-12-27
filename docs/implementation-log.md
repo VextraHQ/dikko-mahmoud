@@ -1531,5 +1531,34 @@ Files: `components/layout/mobile-navigation.tsx`, `components/layout/site-header
 Checks: labels measured at seven widths from 390 to 1920px, and the menu at six screen sizes.
 417 tests, format, lint, types, Knip and a production build passed.
 
-Open: tell the firm the box is gone, since they commented on it in November, and bring the
-Figma file up to date once the firm approves the site.
+Open: tell the firm the box is gone, since they commented on it in November.
+
+## 2026-12-26 — Figma file brought up to date
+
+Hassan asked for the Figma file to match the website now. The designer's two pages stay
+as they were. A new "Current Website" page holds the live design as editable layers.
+
+- **Included.** 12 pages at 1440px and 390px, plus the open phone menu: Home, The Firm,
+  Practice areas, one practice page, Our People, one profile, Insights, one article, Contact,
+  SME retainer, Privacy and Terms.
+- **Left out.** The "Review site" notice, Selected matters and Careers.
+- **Source.** Local `content/`, so the sample articles and "Selection pending" slots show.
+
+Checks: every screen compared with the website by picture. No site code changed.
+
+Open: repeat the update if the design changes after the firm's review.
+
+## 2026-12-26 — Article links and table lines
+
+Hassan approved both fixes.
+
+- **Source links.** Links to a source inside an article now match the size of the text around
+  them. All links in article text are underlined; the article styling had switched that off.
+- **Tables.** The line between rows now runs across every column.
+
+The article screens in Figma were updated to match.
+
+File: `components/insights/article-body.tsx`.
+
+Checks: one article compared before and after at 1440px and 390px. 417 tests, format, lint,
+types, Knip and a production build passed.

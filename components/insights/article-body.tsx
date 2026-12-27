@@ -58,7 +58,7 @@ const components: PortableTextComponents = {
     citation: ({ value, children }) => (
       <a
         href={`#reference-${String(value?.referenceId ?? "")}`}
-        className="text-primary rounded-sm text-sm underline underline-offset-4"
+        className="text-primary decoration-primary/40 hover:decoration-primary rounded-sm underline underline-offset-4"
       >
         {/* Reads as "Reference [1]"; the record key is never announced. */}
         <span className="sr-only">Reference</span>
@@ -114,11 +114,14 @@ const components: PortableTextComponents = {
             </thead>
             <tbody>
               {value.rows.map((row) => (
-                <tr key={row._key}>
+                <tr
+                  key={row._key}
+                  className="border-border border-b last:border-b-0"
+                >
                   {row.cells.map((cell, index) => (
                     <td
                       key={`${row._key}-${value.headers[index]}`}
-                      className="border-border border-b px-4 py-3 align-top last:border-b-0"
+                      className="px-4 py-3 align-top"
                     >
                       {cell}
                     </td>
@@ -166,7 +169,7 @@ const proseClass = [
   "prose-h2:text-2xl/[1.3] sm:prose-h2:text-3xl/[1.25] prose-h3:text-xl/7 sm:prose-h3:text-2xl/8",
   // Phones get a tighter rhythm; desktop keeps the roomier prose defaults.
   "max-sm:prose-h2:mt-10 max-sm:prose-h2:mb-3 max-sm:prose-h3:mt-8 max-sm:prose-h3:mb-2 max-sm:prose-p:my-4 max-sm:prose-li:my-1 max-sm:prose-ul:my-4 max-sm:prose-ol:my-4",
-  "prose-strong:text-foreground prose-a:no-underline",
+  "prose-strong:text-foreground",
   "prose-blockquote:border-primary prose-blockquote:font-serif prose-blockquote:text-2xl/[1.35] sm:prose-blockquote:text-3xl/[1.3] prose-blockquote:font-normal prose-blockquote:not-italic prose-blockquote:text-primary",
 ].join(" ");
 
