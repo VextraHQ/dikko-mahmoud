@@ -1,62 +1,66 @@
 # Roadmap
 
-## Current objective
+**Current status, updated 27 December 2026.** This is the one page that says where the
+project stands. Other documents link here instead of repeating it.
 
-Prepare the firm-approved release while the remaining content and imagery are
-supplied. The firm asked Vextra to continue development on 14 December 2026.
-Development on `feat/sanity-cms` is complete for the agreed review scope. The site's
-existing content went into the review CMS as drafts on 25 December, ready for the firm to
-check and complete. The next integration is enquiry delivery, when the firm confirms the
-sender, recipient and DNS access. Production activation follows written approval.
+## Where we are
 
-Use the [delivery checklist](handover-checklist.md) for acceptance and remaining
-work. The [implementation log](implementation-log.md) and archived handoffs
-retain the dated decisions and verification history.
+The website and CMS are built for review on `feat/sanity-cms`. Launch now depends mostly on
+the firm's approval, content and access.
 
-## Review environments
+| Part                          | Status             | What's left                                                                      |
+| ----------------------------- | ------------------ | -------------------------------------------------------------------------------- |
+| Foundation, design and motion | Built for review   | Written firm approval and its own imagery. Home is on visual hold.               |
+| Website pages                 | Built for review   | Final text, profiles, permissions, SME/legal wording, office details             |
+| Review CMS                    | Working            | The firm checks the drafts and supplies what is missing                          |
+| Enquiry form and emails       | Built, not live    | Sender, inbox, domain access, real keys and a real email test                    |
+| Live site                     | Not started        | Approved content, domain, live dataset, final checks and written launch approval |
+| Handover                      | Editing guide done | Tutorial, training, recovery and ownership                                       |
 
-| Environment                                                                                              | Purpose                                                                       |
-| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| [Full presentation](https://dikko-mahmoud-git-review-pr-86dca8-hassan-umar-hassans-projects.vercel.app)  | Original website design and fixture content for client review.                |
-| [Connected review](https://dikko-mahmoud-git-feat-sanity-cms-hassan-umar-hassans-projects.vercel.app)    | Published samples only. The real content is in drafts, seen through `/admin`. |
-| [CMS at /admin](https://dikko-mahmoud-git-feat-sanity-cms-hassan-umar-hassans-projects.vercel.app/admin) | Edit and preview the drafts. Publish only samples until the firm approves.    |
+- **In the review CMS:** the site's existing content. Offices, people, practice areas, Home,
+  The Firm and Site settings were published for review on 27 December. FAQs, SME, Privacy,
+  Terms, matters and practice examples are still drafts. Three disposable samples (a
+  person, a practice and an article) are still published.
+- **Live dataset:** empty and switched off.
+- **Emails:** hosted sites never send any.
+- **Approval:** Mustapha is happy with the design. The partners' written approval has been
+  outstanding since the 24 November meeting.
+- **On hold at the firm's request:** Careers and Awards.
+- **Consent:** each matter and client needs its own agreement; a place on Home isn't
+  consent. Nine practices, SME and Terms await written acknowledgement.
 
-Both hosted sites are protected by Vercel Authentication. The older presentation on
-`main` is public at `dikko-mahmoud.vercel.app`, so don't merge to `main` until that address
-is protected or launch is approved. Moving the project to Vextra has its own
-[checklist](vercel-transfer.md). The review integration
-and its proof are in the [Sanity handoff](archive/handoffs/sanity-review-2026-12-23.md).
-Environment settings are in [environment.md](environment.md), and production
-activation follows the [Sanity plan](integrations/sanity.md).
+## Next
 
-## Status
+1. The firm sends what is listed in the [delivery checklist](handover-checklist.md)
+   section 3, and confirms whether it is keeping `dikkoandmahmoud.com`.
+2. Hassan protects the public `main` address and prepares the
+   [Vercel move](vercel-transfer.md).
+3. Follow the [launch plan](delivery-plan.md).
 
-| Milestone                     | Status               | Remaining                                                                                        |
-| ----------------------------- | -------------------- | ------------------------------------------------------------------------------------------------ |
-| Foundation, design and motion | Built for review     | Written firm approval, identity, content and imagery. The homepage is on visual review hold.     |
-| Website pages                 | Built for review     | Final copy, practice names, biographies, permissions, SME/legal text and office details.         |
-| Review CMS                    | Technically verified | The firm checks the drafts and supplies what is missing; editing walkthrough and asset strategy. |
-| Enquiry emails                | Built with test keys | Actual sender/recipient, DNS, real service keys and real email verification.                     |
-| Production                    | Pending              | Approved content and media, domain, migration, final QA, release approval and public deployment. |
-| Handover                      | Pending              | Editing guide built; tutorial recording, training, recovery and ownership.                       |
+## Don't, without Hassan's approval
 
-The partners' written approval remains outstanding after the 24 November
-meeting with Mustapha. Careers and Awards are held at the firm's request.
-Selected matters and named clients retain item-by-item consent; the Home
-selection never substitutes for that consent. Nine practices, SME and Terms
-are in scope, awaiting written acknowledgement. See
-[client-alignment.md](client-alignment.md) for the source decisions.
+- Merge to `main`. It deploys to `dikko-mahmoud.vercel.app`, which is public and shows the
+  older presentation.
+- Publish real records in the review CMS, or touch the live dataset.
+- Send real enquiry emails, or change accounts, keys or domain settings.
+- Change how Home looks.
 
-## Open reminders
+## Review sites
 
-- **Photos to WebP.** The hero and firm PNGs were converted on 25 December. Convert
-  each final photo when it replaces a temporary one ([media-review.md](media-review.md)).
-- **Motion.** Signed off on 15 November; use the existing rules in the
-  [design system](design-system.md).
-- **Training.** Record the CMS tutorial and guide the designated staff through
-  editing, previewing, approving, publishing and withdrawal, including the
-  firm's own signed-in walkthrough Hassan deferred to training. On Sanity's Free
-  plan they sign in as Administrators.
+| Site                                                                                                     | Shows                                                                 |
+| -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| [Full presentation](https://dikko-mahmoud-git-review-pr-86dca8-hassan-umar-hassans-projects.vercel.app)  | The original design with example content                              |
+| [Connected review](https://dikko-mahmoud-git-feat-sanity-cms-hassan-umar-hassans-projects.vercel.app)    | What is published in the review CMS; unpublished sections stay hidden |
+| [CMS at /admin](https://dikko-mahmoud-git-feat-sanity-cms-hassan-umar-hassans-projects.vercel.app/admin) | Edit and preview the drafts                                           |
 
-The [delivery plan](delivery-plan.md) records the staging sequence. The actual
-release date depends on the firm's remaining inputs and written approval.
+Both sites need a Vercel login. Settings are in [environment.md](environment.md), and the
+CMS plan is in [integrations/sanity.md](integrations/sanity.md).
+
+## Reminders
+
+- **22 January 2027:** the review CMS tokens expire. Renew them before then.
+- **Photos:** convert each final photo to WebP when it replaces a temporary one
+  ([media-review.md](media-review.md)).
+- **Motion:** signed off on 15 November; follow the [design system](design-system.md).
+- **Training:** record the CMS tutorial and guide staff through editing, previewing,
+  publishing and withdrawing. Everyone who edits is an Administrator on Sanity's Free plan.

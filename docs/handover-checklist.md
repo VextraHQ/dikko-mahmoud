@@ -1,13 +1,10 @@
 # Website delivery and handover checklist
 
-**Status: 25 December 2026.** Website development is complete for the agreed review
-scope, and the site's existing content is in the review CMS as drafts. The firm has yet
-to approve the final content, identity and release. Both hosted reviews are protected;
-the older `main` address is still public. Live enquiry delivery and production
-activation remain pending.
+**Updated 27 December 2026.** This lists what is done and what is left. The current status
+is in the [roadmap](roadmap.md), and the steps to launch are in the
+[launch plan](delivery-plan.md).
 
-Checked items record completed work within its verified scope. The
-[roadmap](roadmap.md) links both reviews; the [implementation log](implementation-log.md),
+Checked items record completed work within its verified scope. The [implementation log](implementation-log.md),
 [client alignment](client-alignment.md) and [route specs](routes/) retain the
 detailed decisions and evidence.
 
@@ -47,7 +44,8 @@ detailed decisions and evidence.
 - [ ] Approve up to six selected matters and any client names/logos individually,
       including publication permission. Confirm rights to all supplied imagery
       and final photography, including Kano.
-- [ ] Confirm final website domain, old-site and DNS access, existing email
+- [ ] Confirm whether the firm is keeping `dikkoandmahmoud.com` or using a new domain
+      ([what we know](delivery-plan.md#domain)), old-site and DNS access, existing email
       dependencies, official enquiry inbox, approved notification/receipt
       wording and handling/retention arrangements. Agree revised delivery dates.
 
@@ -56,7 +54,8 @@ detailed decisions and evidence.
 - [x] People office, position-group and practice filters implemented with test
       data; optional Insight downloads implemented.
 - [ ] Check filters against the actual roster and confirmed position taxonomy.
-      Replace temporary imagery with approved assets; check crops, alt text,
+      Replace temporary imagery, including the stock photographs added on
+      27 December, with approved assets; check crops, alt text,
       loading and responsive layouts using final content. Use
       [media-review.md](media-review.md) for asset preparation.
 - [ ] Verify selected matters, client logos and related links follow the firm's
@@ -81,8 +80,11 @@ detailed decisions and evidence.
 - [x] The site's existing content is in the review CMS as 53 drafts (25 December, at
       Hassan's request): 3 offices, 4 people, 9 practices, 2 practice examples, 4 matters,
       25 FAQs, and the Home, The Firm, SME, Privacy, Terms and Site settings records.
-      The 27 demo articles and temporary images were left out. A.B. Mahmoud's profile
-      and The Firm were published for review on 27 December; the rest are still drafts.
+      The 27 demo articles and temporary images were left out. Offices, people,
+      practices, Home, The Firm and Site settings were published for review on
+      27 December; the rest are still drafts.
+- [x] Home's top slides and the firm's figures can be edited in the CMS, and are
+      published there for review (27 December).
 - [ ] **Before publishing real content or adding confidential material,** get the firm's
       agreement to what Free means. Everyone who edits is an Administrator, which suits
       one trusted person managing the website. Anyone can read every field of a published
@@ -186,16 +188,6 @@ separate agreement.
 
 ## Recommended order from here
 
-1. The firm's reviewer opens the drafts through `/admin` and Website preview: signing in
-   to the review site alone doesn't show drafts. If they prefer a plain link, use the
-   presentation site for sign-off. Start with one lawyer profile.
-2. Collect the firm's consolidated content, approvals, domain and inbox details.
-3. Configure and verify enquiry services once authorised.
-4. Don't merge to `main` yet. It deploys to the public address
-   `dikko-mahmoud.vercel.app` (checked 25 December, signed out), which shows the older
-   presentation. Protect that address first, or wait for written launch approval.
-   Blocking search engines doesn't restrict access.
-5. Copy the approved content to the live dataset, verify the final release, configure the
-   domain and redirects, then request written launch approval.
-6. Launch, hand over access and documentation, record the tutorial and train
-   the designated staff.
+Follow the [launch plan](delivery-plan.md). For the firm's review, open the drafts through
+`/admin` and Website preview: signing in to the review site alone doesn't show drafts. For a
+plain link, use the presentation site. Start with one lawyer profile.

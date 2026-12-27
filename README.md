@@ -37,11 +37,9 @@ across the site.
 
 ## Project information
 
-The original presentation and Sanity-connected website are available for
-protected review. The CMS workflow is verified with disposable content.
-Final content, photography, production setup and enquiry delivery remain
-open. The [roadmap](docs/roadmap.md) and [handover checklist](docs/handover-checklist.md)
-record the current delivery status.
+The website and its CMS are built and under review with the firm. It isn't live
+yet. See the [roadmap](docs/roadmap.md) for the current status and the
+[delivery checklist](docs/handover-checklist.md) for what is left.
 
 ## Technology
 

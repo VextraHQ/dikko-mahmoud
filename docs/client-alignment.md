@@ -33,7 +33,8 @@ holds and the Selected matters publication-consent rules still apply.
   canonical URLs, sharing previews, sender verification, redirects and launch.
   The old domain's email and redirect dependencies still need checking even if
   the website uses a different domain.
-- Remaining stages and inputs are proposed in [delivery-plan.md](delivery-plan.md).
+- Remaining stages and inputs were proposed in the
+  [November plan](archive/delivery-plan-2026-11-24.md).
   Provider activation and deployment remain separate authorised checkpoints.
   The client-facing schedule uses the usual Vextra cover and letterhead and is
   stored outside the repository. Its three-week programme is an estimate subject

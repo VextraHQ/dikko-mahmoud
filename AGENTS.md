@@ -1,15 +1,14 @@
 # Dikko & Mahmoud Website Agent Guide
 
-The future public website for Dikko & Mahmoud: a no-index local presentation
-preview. Home, The Firm, Practice areas, People, Selected matters, SME, Privacy
-and Terms are implemented for review. The client still has to approve the
-identity, imagery and content, so most content is gated.
+The future public website for Dikko & Mahmoud. The website and its CMS are built
+for review and not launched. The firm still has to approve the design and supply
+final content. Current status is in `docs/roadmap.md`, nowhere else.
 
 ## Start here
 
 1. `README.md`, including the "Where things live" map.
-2. `docs/roadmap.md` for the active milestone and `docs/client-alignment.md`
-   for the current client-approved corrections. Check the relevant items in
+2. `docs/roadmap.md` for where the project stands and what needs approval, and
+   `docs/client-alignment.md` for the client's corrections. Check the relevant items in
    `docs/handover-checklist.md`; `docs/workflow.md` → "Delivery checklist" says
    how to update them.
 3. The rule file for the area you are changing:
@@ -26,7 +25,17 @@ identity, imagery and content, so most content is gated.
 
 4. For UI: `docs/design-system.md`, `docs/layout-system.md` and the page spec
    in `docs/routes/`.
-5. `git status --short` and the current diff.
+5. `git status --short`, the current diff and the latest entry in
+   `docs/implementation-log.md`.
+
+## Working with other agents
+
+Claude, Codex and others share these files, not each other's chats.
+
+- Only one agent edits a set of files at a time. Uncommitted work you didn't
+  make belongs to someone else: leave it and ask Hassan.
+- When you finish, add a log entry, and update the roadmap if the status changed.
+- Files in `docs/archive/` are history. Never follow them as current rules.
 
 ## Hard boundaries
 
@@ -37,8 +46,10 @@ identity, imagery and content, so most content is gated.
 - Sanity is approved for the protected hosted review environment (23 December
   2026), including the Studio at `/admin`, the private `review` dataset,
   published-content reads, authenticated draft preview and refresh webhook.
-  Use disposable samples. Production data and public release require separate
-  approval (`docs/integrations/sanity.md` → Phases).
+  It holds the site's existing content. Use disposable samples
+  for tests, and publish real records only when Hassan asks. Production data and
+  public release require separate approval (`docs/integrations/sanity.md` →
+  Phases).
 - A temporary Resend sending-access key may be prepared for local testing.
   Live enquiry delivery, Upstash, databases and other services remain gated.
   Vercel hosting is approved for the protected review environment only.
@@ -47,8 +58,7 @@ identity, imagery and content, so most content is gated.
   reference; resolve missing states without starting a new wireframe phase.
 
 Approval history (which sections and options the user approved, and when) is in
-`docs/archive/agents-guide-2026-11-03.md` and `docs/archive/`. The current state
-lives in `docs/roadmap.md` and the page specs, not here.
+`docs/archive/agents-guide-2026-11-03.md` and `docs/archive/`.
 
 ## Verification
 

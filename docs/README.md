@@ -19,7 +19,8 @@ small so a developer or agent can resume work without relying on chat history.
 
 | Document                     | Owns                                                                                 |
 | ---------------------------- | ------------------------------------------------------------------------------------ |
-| `roadmap.md`                 | Current milestone, status of each page, open reminders                               |
+| `roadmap.md`                 | Where the project stands, what is next and what needs approval                       |
+| `delivery-plan.md`           | Steps to launch, and the domain                                                      |
 | `handover-checklist.md`      | Full delivery checklist: built previews, approvals, integration, launch and handover |
 | `client-alignment.md`        | Client feedback as implemented, source boundaries and acceptance                     |
 | `architecture.md`            | Folder ownership and technical boundaries                                            |
@@ -32,7 +33,7 @@ small so a developer or agent can resume work without relying on chat history.
 | `vercel-transfer.md`         | Steps for moving the Vercel project to Vextra, and rollback                          |
 | `integrations/sanity.md`     | Sanity plan, field ownership, review Studio at `/admin` and integration phases       |
 | `integrations/email.md`      | Enquiry email: workflow, templates and previews (simulated; not live)                |
-| `routes/home.md`             | Home: Figma references, section map, content gaps                                    |
+| `routes/home.md`             | Home: sections, what the CMS edits, behaviour to keep                                |
 | `routes/the-firm.md`         | The Firm: implementation, interactions, source gaps and acceptance                   |
 | `routes/practice-areas.md`   | Practice hub, menu and detail pages; sources and remaining content                   |
 | `routes/people.md`           | People directory, profile popup and page                                             |
@@ -47,7 +48,7 @@ small so a developer or agent can resume work without relying on chat history.
 | `media-review.md`            | Temporary images to replace before WebP conversion                                   |
 | `social-sharing.md`          | Social artwork exports, metadata wiring and share-preview checks                     |
 | `implementation-log.md`      | Append-only factual implementation history (current month)                           |
-| `archive/`                   | Older log months, the previous long agent guide and old kickoff prompts              |
+| `archive/`                   | History only: older logs, plans, specs and prompts. Never current rules              |
 
 Ownership and licences for the repository itself are in `../LICENSE` and
 `../NOTICE.md`.
@@ -56,8 +57,7 @@ Code is the source of truth for implemented behavior. Documentation owns
 approved intent and current status. Do not document planned work as complete,
 and do not describe local verification as production proof.
 
-For another assistant's handoff, start with the roadmap's current checkpoint,
-then the architecture ownership map, workflow and affected route brief. Keep
-style ownership in architecture/design-system, responsive rules in layout-system
+For another assistant's handoff, start with the roadmap, then the architecture
+ownership map, workflow and affected route brief. Keep style ownership in architecture/design-system, responsive rules in layout-system
 and dated audit evidence in the implementation log. Do not copy a stale log
 entry into a new current rule.

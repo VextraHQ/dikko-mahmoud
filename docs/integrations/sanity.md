@@ -14,7 +14,7 @@ scope. Other documents link here and keep only their own job:
 | Document                                                | Holds                                              |
 | ------------------------------------------------------- | -------------------------------------------------- |
 | [`environment.md`](../environment.md)                   | Every setting and key, where it lives, and backups |
-| [`delivery-plan.md`](../delivery-plan.md)               | Dates, dependencies and cross-project milestones   |
+| [`delivery-plan.md`](../delivery-plan.md)               | Steps to launch, and the domain                    |
 | [`handover-checklist.md`](../handover-checklist.md) §5  | Evidence that each phase is done                   |
 | [`sanity/README.md`](../../sanity/README.md)            | Developer walkthrough of the local models          |
 | Route specs (`routes/insights.md`, `routes/people.md`…) | What each page shows and how it behaves            |
@@ -67,7 +67,7 @@ when other records still use the one being unpublished.
 | Scope of the exception     | Allow review-only Studio and dataset work first. Widen it explicitly when a phase needs protected hosting or production access.                                                                                | Hassan                                                                       |
 | Project and Studio         | The firm owns the Sanity project. Run Studio locally against a `review` dataset first. The editor-facing address is `/admin` within the site.                                                                  | Hassan approves the setup. The firm approves ownership, access and the plan. |
 | Roles                      | On the Free plan, everyone who edits is an Administrator; it has no Editor role. Keep that to people the firm trusts with the whole project. A paid plan adds an Editor role. The website gets read-only keys. | The firm names people and approves permissions.                              |
-| Review and production data | A private review dataset with disposable samples and the site's existing content as drafts. Production is set up in phase 9. Agree which data may go into each dataset before importing client material.       | Hassan approves the design. The firm approves visibility and any paid plan.  |
+| Review and production data | A private review dataset with disposable samples and the site's existing content. Production is set up in phase 9. Agree which data may go into each dataset before importing client material.                 | Hassan approves the design. The firm approves visibility and any paid plan.  |
 | Files and photos           | A harmless sample PDF or TXT and image for the pilot. Agree who clears uploads and how restricted files are stored before any sensitive upload.                                                                | The firm approves rights and access. Hassan approves delivery.               |
 | Demo Insights articles     | Delete them, or replace them one for one with approved articles. They never count as firm content.                                                                                                             | Hassan and the firm                                                          |
 

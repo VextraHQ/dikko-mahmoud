@@ -7,8 +7,9 @@
   are in `docs/workflow.md` → "Delivery checklist".
 - Keep fees, prices, payment and contract terms out of the repository.
 - Sanity is approved for the protected hosted review environment (23 December
-  2026): the Studio at `/admin`, the private `review` dataset with disposable
-  samples, published-content reads, authenticated preview and refresh webhook.
+  2026): the Studio at `/admin`, the private `review` dataset, published-content
+  reads, authenticated preview and refresh webhook. Use disposable samples for
+  tests, and publish real records only when Hassan asks.
   Production data and public release need separate approval
   (`docs/integrations/sanity.md` → Phases).
 - Prepare the temporary Resend sending-access key for local testing. Live enquiry
@@ -45,6 +46,8 @@ above, and commits check staged files. ESLint enforces the import direction in
 
 ## Docs
 
+- Project status lives only in `docs/roadmap.md`. Update it when the status
+  changes; elsewhere, link to it.
 - After meaningful work, add a dated entry to `docs/implementation-log.md`:
   outcome, files changed, checks run, remaining gates.
 - The log keeps the current month. Move older months to

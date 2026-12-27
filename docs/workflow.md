@@ -96,12 +96,12 @@ document when behaviour changes; append dated verification to the implementation
 log rather than leaving conflicting current rules in several places. Historical
 entries describe their original checkpoint, not current requirements.
 
-At a checkpoint, record the exact next scope in the roadmap and its design,
+At a checkpoint, record what is next in the roadmap and its design,
 copy, missing assets and interaction decisions in the route brief. A bounded
 handoff should identify allowed files, shared files with one owner, acceptance
 criteria and checks actually run. Another assistant must read those sources
-and the current diff before editing. Do not establish the later Claude workflow
-or begin the next homepage slice until its scope is agreed.
+and the current diff before editing. The rules for sharing work between agents are
+in `AGENTS.md`.
 
 ## Implementation log
 

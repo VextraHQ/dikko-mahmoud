@@ -79,8 +79,7 @@ alias resolves from the repository root. The current homepage contains shared
 navigation, hero, firm facts/story, clients, practice areas, selected matters,
 People, client perspectives, insights, FAQ and an enquiry CTA, followed by the
 shared footer.
-It remains a no-index local presentation preview; see `roadmap.md` for the next
-approved scope and `routes/home.md` for source/content gates.
+See `roadmap.md` for the current status and `routes/home.md` for Home's rules.
 
 ## Firm review boundary
 
@@ -331,7 +330,7 @@ in `content/faqs.ts`. The shared section accepts explicit `intro` and ordered `i
 heading class override matches the Firm mobile reference. Home retains a thin
 wrapper with its original local defaults. An empty/blank collection omits the
 section. Firm-specific questions and explicit missing-answer slots live beside
-Home records in `content/faqs.ts`. No CMS query or integration is active yet.
+Home records in `content/faqs.ts`. On the connected site, FAQs come from the CMS.
 
 `EnquiryCta` is a separate Server Component in `components/shared/`, placed by
 the page so each future route can choose `variant="pale"` or `variant="white"`.

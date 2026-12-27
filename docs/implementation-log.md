@@ -1669,3 +1669,32 @@ Open: the firm's own photographs and rights replace these before launch.
 - Checks: format, lint, types, Knip (no findings), 427 tests and both production builds
   passed.
 - Remaining: the firm's approval of the slides and figures, and its own photographs.
+
+## 2026-12-27 — Docs tidied so every agent reads the same status
+
+- `docs/roadmap.md` is now the only page that says where the project stands. AGENTS, the
+  README and the delivery checklist link to it instead of repeating it.
+- `docs/delivery-plan.md` is now the steps to launch, with the domain facts from public
+  records. The working-day figure is an estimate; no launch date is agreed.
+- `docs/routes/home.md` keeps only current rules, checked against the code. The full old
+  spec and the November plan are in `docs/archive/`; nothing was dropped.
+- AGENTS has short rules for sharing work between agents. The Sanity rule now matches what
+  happened: real content is in the review dataset, and real records are published only when
+  Hassan asks.
+- Files: `AGENTS.md`, `README.md`, `.claude/rules/workflow.md` and `docs/`. No website code
+  changed.
+- Checks: formatting, and every link between documents.
+- Remaining: The Firm, People and Insights specs still mix current rules with history. The
+  firm has to say whether it is keeping its domain.
+
+## 2026-12-27 — Offices, people, practices and Home published for review
+
+- At Hassan's request, published in the `review` dataset only: 3 offices, 3 more people,
+  9 practice areas, Site settings, The Firm with its figures, and Home with its slides.
+- Still drafts: 25 FAQs, 4 matters, 2 practice examples, SME, Privacy and Terms.
+- Checked on localhost as a visitor: every internal link found on nine main pages opened,
+  and 14 desktop and phone views had no broken images or sideways scrolling.
+- Files: this log, `docs/roadmap.md` and `docs/handover-checklist.md`. No website code
+  changed.
+- Remaining: the REVIEW SAMPLE practice, person and article still show beside the real
+  records. The hosted review site was not opened, because it needs a Vercel login.
