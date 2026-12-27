@@ -1740,3 +1740,42 @@ these fixes.
 - Checks: 431 tests, format, lint and types.
 - Remaining: a person ticks the box and completes one test enquiry; add the four keys in
   Vercel, redeploy and repeat it on the review site.
+
+## 2026-12-27 — The spam check comes before Send
+
+- Hassan pointed out that the check appeared after pressing Send. It now starts when a
+  visitor enters the form, and Cloudflare's box, when needed, sits above the button.
+  Pressing Send without ticking it says "Tick the box above, then send your enquiry."
+  Before, the form showed "Sending…" for up to a minute and then failed.
+- Files: `hooks/use-turnstile.ts`, `hooks/use-enquiry-form.ts`,
+  `components/contact/enquiry-form.tsx`, `content/contact-page.ts`.
+- Checked in the browser: real key with the box unticked at 320, 375, 882 and 1440; with
+  Cloudflare's test keys, a hidden check, five sends, the sixth refused, and Cloudflare
+  blocked. Entries were kept after each failure.
+- Checks: tests, format, lint, types and Knip; production build in a separate copy.
+- Remaining: a person ticks the box and completes one real-key enquiry.
+
+## 2026-12-27 — Contact form edge cases and messages
+
+- **Fixed:** Send did nothing when a browser filled the hidden field; pressing Send before
+  the page was ready put the details in the address; the privacy link lost the entries;
+  long messages were cut without a word; phone numbers with dots, two numbers or an
+  extension were refused; titles such as "Barr." were greeted as a first name; a lost
+  connection could leave "Sending…" on screen.
+- **Messages:** separate wording for a spam check that didn't finish and for too many
+  enquiries. Field messages moved from `lib/enquiry.ts` to `content/contact-page.ts`.
+- **Schema:** stays in `lib/enquiry.ts`, the only form schema.
+- Files: `lib/enquiry.ts`, `content/contact-page.ts`, `hooks/use-enquiry-form.ts`,
+  `components/contact/enquiry-form.tsx`, `components/contact/enquiry-received.tsx`,
+  `components/layout/site-link.tsx`, `app/(site)/contact/actions.ts`, two test files.
+- Checked in the browser with Cloudflare's test keys, except the lost connection.
+- Checks: 434 tests, format, lint, types and Knip; production build in a separate copy.
+- Remaining: a person completes one real-key enquiry; the firm approves the wording.
+
+## 2026-12-27 — Small cleanup
+
+- Shortened the messages after Send; "Your details are still here." is now written once.
+- Removed one unused sentence (`shareFailed`) and six unused placeholder portraits in
+  `public/images/stock/`. Nothing on the site or in the CMS code used them.
+- Knip reports no unused files, exports or packages.
+- Checks: 434 tests, format, lint, types and Knip; production build in a separate copy.

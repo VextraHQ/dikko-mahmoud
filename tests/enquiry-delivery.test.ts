@@ -376,6 +376,13 @@ describe("what the visitor is told after a retry", () => {
     expect(failureAfter("failed", "uncertain")).toBe("uncertain");
     expect(failureAfter("uncertain", "failed")).toBe("uncertain");
     expect(failureAfter("uncertain", "invalid")).toBe("uncertain");
+    expect(failureAfter("uncertain", "limited")).toBe("uncertain");
+  });
+
+  it("otherwise explains the latest attempt", () => {
+    expect(failureAfter(null, "invalid")).toBe("failed");
+    expect(failureAfter("failed", "limited")).toBe("limited");
+    expect(failureAfter("limited", "unchecked")).toBe("unchecked");
   });
 });
 
@@ -553,7 +560,7 @@ describe("the Contact action", () => {
       await submit(fullEnquiry, crypto.randomUUID(), goodToken);
     }
     const retry = await submit(slow, submission, goodToken);
-    expect(retry).toEqual({ status: "failed" });
+    expect(retry).toEqual({ status: "limited" });
     expect(warn).toHaveBeenLastCalledWith("Enquiry refused: rate-limited");
     expect(failureAfter(failure, statusOf(retry))).toBe("uncertain");
   });
@@ -566,7 +573,7 @@ describe("the Contact action", () => {
     ).resolves.toEqual({ status: "failed" });
     await expect(
       submitEnquiry(fullEnquiry, submission, "wrong"),
-    ).resolves.toEqual({ status: "failed" });
+    ).resolves.toEqual({ status: "unchecked" });
     await expect(
       submitEnquiry(
         from(simulatedProblems.receiptRejected),

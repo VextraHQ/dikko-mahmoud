@@ -12,9 +12,15 @@ import { sendsTestEmails } from "@/lib/email/resend";
 import { sendEnquiry, type EnquiryTemplates } from "@/lib/email/send-enquiry";
 import { enquiryServices } from "@/lib/email/services";
 import { readSiteContent } from "@/lib/editor/site-content";
-import type { EnquiryResult } from "@/lib/enquiry";
+import type { EnquiryFailure, EnquiryResult } from "@/lib/enquiry";
 
 const services = enquiryServices();
+
+const refusals = {
+  spam: "unchecked",
+  "rate-limited": "limited",
+  "guard-failed": "failed",
+} satisfies Record<string, EnquiryFailure>;
 
 const templatesFor = (firmContact: typeof contact): EnquiryTemplates => ({
   notification: (enquiry, receivedAt, practiceLabel) =>
@@ -73,7 +79,7 @@ export async function submitEnquiry(
   if (outcome.status === "invalid") return { status: "invalid" };
   if (outcome.status === "refused") {
     console.warn(`Enquiry refused: ${outcome.reason}`);
-    return { status: "failed" };
+    return { status: refusals[outcome.reason] };
   }
   if (outcome.status === "not-delivered") {
     console.error(`Enquiry ${outcome.id.slice(0, 12)} not delivered`);

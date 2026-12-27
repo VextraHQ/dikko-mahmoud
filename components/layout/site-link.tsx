@@ -25,6 +25,8 @@ type SiteLinkProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
    * intercepting route (the profile popup) is skipped. Use sparingly.
    */
   fullPageLoad?: boolean;
+  /** Keeps this page open, for a link inside a form being filled in. */
+  target?: "_blank";
   /** Runs only when a real page link is followed (e.g. close a menu). */
   onNavigate?: () => void;
   "aria-current"?: "page";
@@ -42,19 +44,26 @@ export function SiteLink({
   onNavigate,
   scroll,
   fullPageLoad = false,
+  target,
   children,
   ...props
 }: SiteLinkProps) {
   if (available && fullPageLoad) {
     return (
-      <a href={href} {...props}>
+      <a href={href} target={target} {...props}>
         {children}
       </a>
     );
   }
   if (available) {
     return (
-      <Link href={href} onNavigate={onNavigate} scroll={scroll} {...props}>
+      <Link
+        href={href}
+        target={target}
+        onNavigate={onNavigate}
+        scroll={scroll}
+        {...props}
+      >
         {children}
       </Link>
     );

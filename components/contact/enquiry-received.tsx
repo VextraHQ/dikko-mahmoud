@@ -64,8 +64,8 @@ export function EnquiryReceived({
         <CircleCheck aria-hidden="true" className="size-4" strokeWidth={2} />
         {copy.eyebrow}
       </Eyebrow>
-      <h3 className="type-subsection mt-4 font-serif">
-        {copy.heading(enquiry.name.split(" ")[0])}
+      <h3 className="type-subsection mt-4 font-serif wrap-anywhere">
+        {copy.heading(enquiry.name)}
       </h3>
       <p className="text-muted-foreground mt-4 border-l-2 border-amber-300 pl-4 text-sm/6">
         {copy.testNotes[delivery]}

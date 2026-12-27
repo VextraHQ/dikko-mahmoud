@@ -31,6 +31,24 @@ describe("enquiry form rules", () => {
     expect(errors({ ...valid, phone: "+234 701 129 9994" })).toEqual([]);
     expect(errors({ ...valid, phone: "call me" })).toEqual(["phone"]);
     expect(errors({ ...valid, phone: "+234" })).toEqual(["phone"]);
+    expect(errors({ ...valid, phone: "1".repeat(61) })).toEqual(["phone"]);
+  });
+
+  it("accepts phone numbers the way people write them", () => {
+    for (const phone of [
+      "0803.123.4567",
+      "0803 123 4567 / 0805 123 4567",
+      "+44 20 7946 0958 ext 12",
+      "0803–123–4567",
+      "\u202a+2348031234567\u202c",
+    ]) {
+      expect(errors({ ...valid, phone })).toEqual([]);
+    }
+  });
+
+  it("refuses an email address too long to deliver to", () => {
+    const email = `${"a".repeat(250)}@example.com`;
+    expect(errors({ ...valid, email })).toEqual(["email"]);
   });
 
   it("only accepts areas of law from the catalogue", () => {

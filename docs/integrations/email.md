@@ -2,7 +2,7 @@
 
 **Status: built, with simulated delivery. The firm and visitors are never emailed.** The templates,
 guards, retries and failure handling run for real when someone submits the
-Contact form. The spam check is Cloudflare Turnstile, on its test keys. The rate
+Contact form. The spam check is Cloudflare Turnstile. The rate
 limit uses Upstash once its settings exist, and memory until then. The email
 provider is a stand-in, except for the [local test emails](#test-emails-on-your-computer). Live delivery needs the decisions and accounts
 below, and its own approval.
@@ -59,11 +59,12 @@ between. Nothing the visitor typed is stored.
 
 ### Spam check
 
-Turnstile runs when the visitor presses Send (`hooks/use-turnstile.ts`), so every
-try gets a fresh token and nothing loads from Cloudflare before then. Most
-visitors see nothing. If Cloudflare is unsure, its tick box appears under the
-button; the visitor has a minute. If the check fails or is blocked, the form keeps
-every entry and offers the firm's email.
+Turnstile starts when the visitor first enters the form (`hooks/use-turnstile.ts`),
+so it is usually finished before Send. Nothing loads from Cloudflare before then,
+and every try gets a fresh token. Most visitors see nothing. If Cloudflare is
+unsure, its tick box appears above the button; pressing Send without ticking it
+shows a short reminder. If the check fails, is blocked or takes over 15 seconds
+after Send, the form keeps every entry and offers the firm's email.
 
 ### Uncertain delivery
 

@@ -59,11 +59,15 @@ export function EnquiryForm({
 }) {
   const {
     form,
+    ready,
     sending,
     failed,
     sent,
     confirmationRef,
     spamCheckRef,
+    spamCheckBox,
+    startSpamCheck,
+    askedToTick,
     onSubmit,
     chooseReason,
     startAgain,
@@ -106,6 +110,7 @@ export function EnquiryForm({
       )}
       <form
         onSubmit={onSubmit}
+        onFocusCapture={startSpamCheck}
         noValidate
         className="mt-8 grid grid-cols-1 gap-7"
       >
@@ -206,14 +211,20 @@ export function EnquiryForm({
                 <FormLabel className={label}>
                   {reasonText.messageLabel} <Required />
                 </FormLabel>
-                <span className="text-muted-foreground text-xs/5 tabular-nums">
+                <span
+                  className={cn(
+                    "text-xs/5 tabular-nums",
+                    message.length > messageLimits.max
+                      ? "text-destructive font-semibold"
+                      : "text-muted-foreground",
+                  )}
+                >
                   {message.length} / {messageLimits.max}
                 </span>
               </div>
               <FormControl>
                 <Textarea
                   {...field}
-                  maxLength={messageLimits.max}
                   aria-required
                   placeholder={reasonText.placeholder}
                   className="hover:border-primary/60 focus-visible:border-primary aria-invalid:border-destructive mt-1 min-h-40 rounded-xl border-slate-300 bg-slate-50 px-4 py-3 text-base/7 shadow-none transition-[border-color,box-shadow,background-color] duration-200 focus-visible:bg-white focus-visible:shadow-[inset_0_0_0_1px_var(--primary)] focus-visible:ring-0 focus-visible:outline-none! aria-invalid:shadow-[inset_0_0_0_1px_var(--destructive)] aria-invalid:ring-0 forced-colors:focus-visible:outline-2!"
@@ -248,12 +259,10 @@ export function EnquiryForm({
             className="motion-safe:animate-message-in rounded-xl border border-red-200 bg-red-50 px-4 py-3.5 text-sm/6 text-red-900"
           >
             <p className="text-destructive font-semibold">
-              {failed === "uncertain"
-                ? copy.uncertainHeading
-                : copy.failedHeading}
+              {copy.failures[failed].heading}
             </p>
             <p>
-              {failed === "uncertain" ? copy.uncertainText : copy.failedText}
+              {copy.failures[failed].text} {copy.detailsKept}
               {firmEmail && (
                 <>
                   {" "}
@@ -275,23 +284,38 @@ export function EnquiryForm({
           {copy.notice.split(copy.privacyLink)[0]}
           <SiteLink
             href={routes.privacy}
+            target="_blank"
             className="text-primary underline underline-offset-4"
           >
             {copy.privacyLink}
+            <span className="sr-only"> {copy.newTab}</span>
           </SiteLink>
           {copy.notice.split(copy.privacyLink)[1]}
         </p>
 
         <div>
+          <div
+            ref={spamCheckRef}
+            className={
+              spamCheckBox === "hidden" ? "h-0 overflow-hidden" : "mb-5"
+            }
+          />
+          {askedToTick && (
+            <p
+              role="alert"
+              className="text-destructive -mt-2 mb-5 text-[13px]/5 font-medium"
+            >
+              {copy.tickFirst}
+            </p>
+          )}
           <ArrowButton
             type="submit"
             size="lg"
-            disabled={sending}
+            disabled={!ready || sending}
             busy={sending}
           >
             {sending ? copy.sending : failed ? copy.retry : copy.send}
           </ArrowButton>
-          <div ref={spamCheckRef} className="mt-4 empty:hidden" />
         </div>
       </form>
     </Form>

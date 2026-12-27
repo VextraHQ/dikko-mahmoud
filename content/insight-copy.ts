@@ -55,7 +55,6 @@ export const insightsCopy = {
   copy: "Copy article link",
   copyFailed: "Couldn’t copy the link",
   copyFailedHint: "Select and copy the address shown below instead.",
-  shareFailed: "Couldn’t open sharing",
   manualCopy: "Article address",
   nativeShare: "Share via another app",
   shareLinkedIn: "Share on LinkedIn",

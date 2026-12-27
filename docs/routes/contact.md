@@ -58,7 +58,7 @@ Order and rules:
 | What is it about?      | Yes*     | *Only after "Something else". 2–120 characters; becomes the email subject at delivery.             |
 | Full name              | Yes      | 2–120 characters, `autocomplete="name"`.                                                           |
 | Email address          | Yes      | Valid email, `autocomplete="email"`.                                                               |
-| Phone number           | No       | Digits, spaces, `+`, `()` and `-`; at least 7 digits. Hint: include your country code.             |
+| Phone number           | No       | At least 7 digits, written any way, up to 60 characters. Hint: include your country code.          |
 | Organisation           | No       | "Recommended" for partnerships and media. Kept because firms run conflict checks on organisations. |
 | Message                | Yes      | 20–2000 characters with a counter. Label and placeholder follow the reason.                        |
 
@@ -106,31 +106,38 @@ the preselection follows once the page has loaded.
 - **Sending:** the button shows "Sending…" and ignores further clicks.
 - **Received (preview):** the form is replaced by a confirmation in the
   form's own style (no icon badge or tinted boxes): a navy rule, "Enquiry
-  received" eyebrow in green with a small tick, "Thank you, {first name}." serif heading, a quiet
+  received" eyebrow in green with a small tick, "Thank you, {full name}." serif heading, a quiet
   amber-ruled line saying nothing was sent, the entered details as hairline
   rows like the fields, "What happens next" without promising a response time,
   and a "Send another enquiry" button. There is no toast: the confirmation takes focus and
   already says it.
-- **Failed:** an inline alert keeps every entry and offers "Try again" or the
-  firm's email. When the provider refused, it says "We couldn't send your
-  enquiry." When the answer never came, it says "We couldn't confirm your
-  enquiry was sent", because it may have arrived; trying again reuses the
-  submission ID, so it cannot send a second copy. Once an attempt is
-  unconfirmed, later failures keep that message until the enquiry is received.
+- **Not received:** an inline alert keeps every entry and offers "Try again" and the
+  firm's email. The wording is in `enquiryForm.failures`:
+  - `failed`: something went wrong.
+  - `unchecked`: the spam check didn't finish, often an ad blocker or the connection.
+  - `limited`: more than five enquiries from one connection in 10 minutes.
+  - `uncertain`: no answer came, so it may have arrived. Trying again reuses the
+    submission ID, so it cannot send a second copy. This message stays through later
+    failures until the enquiry is received.
+- **Before the page is ready:** Send is disabled, so an early press cannot put the
+  visitor's details in the address.
+- **Privacy link:** opens in a new tab, so the entries are not lost.
+- **Long messages:** nothing is cut. The counter turns red and Send asks for a shorter one.
 
 ### Preview submission
 
 A Server Action validates the enquiry with the same Zod schema the form uses,
 runs the simulated delivery workflow and returns
-`{ status: "received", preview: true }`. A hidden honeypot field rejects simple
+`{ status: "received", delivery }`. A hidden honeypot field rejects simple
 bots. Each call also carries the form's submission ID (see
 [integrations/email.md](../integrations/email.md) → Retries and duplicates).
-Refused and undelivered enquiries return `failed`; an unanswered provider
-returns `uncertain`. Both show the failure state above.
+Anything not received returns one of the statuses above. If a browser fills the hidden
+field by mistake, the form clears it and offers "Try again".
 
 ## Code map
 
-- `content/contact-page.ts`: hero, panel, form copy, reasons, confirmation.
+- `content/contact-page.ts`: hero, panel, form copy, reasons, confirmation and every
+  message (`enquiryErrors` per field, `enquiryForm.failures` after Send).
 - `content/contact.ts`: email, hours, offices (existing).
 - `content/faqs.ts`: `contactFaqIntro`, `contactFaqs`.
 - `lib/enquiry.ts`: Zod schema, default values, `practiceFromQuery`.
@@ -154,8 +161,8 @@ returns `uncertain`. Both show the failure state above.
 ## Delivery
 
 The firm notification, visitor receipt, spam check, rate limit, timeouts and
-duplicate protection are built and run with simulated services. Resend,
-Turnstile and Upstash are not connected. See
+duplicate protection are built. Real Turnstile and Upstash keys work locally; the
+review site still needs them, and it simulates email delivery. See
 [integrations/email.md](../integrations/email.md).
 
 ## Verification

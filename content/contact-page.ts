@@ -73,6 +73,20 @@ export const organisationRecommendedFor: readonly EnquiryReasonId[] = [
 export const relationshipNotice =
   "Sending an enquiry does not create a lawyer–client relationship.";
 
+/** What each field says when its answer needs fixing. */
+export const enquiryErrors = {
+  reason: "Choose what brings you to us.",
+  practice: "Choose an area of law from the list.",
+  topic: "Tell us in a few words what it is about.",
+  name: "Enter your full name.",
+  email: "Enter your email address, like name@example.com.",
+  phone: "Enter a phone number with at least 7 digits, or leave this blank.",
+  messageShort: (min: number) =>
+    `Add a little more detail (at least ${min} characters).`,
+  tooLong: (max: number) =>
+    `Shorten this to ${max.toLocaleString("en-GB")} characters or fewer.`,
+};
+
 export const enquiryForm = {
   heading: "Need legal expertise? Let’s talk.",
   intro: "Tell us what brings you here and how to reach you.",
@@ -106,20 +120,36 @@ export const enquiryForm = {
     "Please keep confidential information, documents and detailed evidence for a later conversation.",
   notice: `By sending, you acknowledge our privacy policy. ${relationshipNotice}`,
   privacyLink: "privacy policy",
+  newTab: "(opens in a new tab)",
   send: "Send enquiry",
   sending: "Sending…",
-  failedHeading: "We couldn’t send your enquiry.",
-  failedText: "Your details are still here. Please try again.",
-  // Draft: the provider took too long, so the enquiry may have arrived.
-  uncertainHeading: "We couldn’t confirm your enquiry was sent.",
-  uncertainText:
-    "It may have reached us. Your details are still here, and trying again will not send a second copy.",
+  tickFirst: "Tick the box above, then send your enquiry.",
+  failures: {
+    failed: {
+      heading: "We couldn’t send your enquiry.",
+      text: "Something went wrong. Please try again.",
+    },
+    unchecked: {
+      heading: "We couldn’t send your enquiry.",
+      text: "The security check didn’t finish. Check your connection or turn off your ad blocker, then try again.",
+    },
+    limited: {
+      heading: "Please wait a few minutes.",
+      text: "We received several enquiries from your connection. Try again in 10 minutes.",
+    },
+    // The provider took too long, so the enquiry may have arrived.
+    uncertain: {
+      heading: "We couldn’t confirm your enquiry was sent.",
+      text: "It may have reached us. Trying again won’t send a second copy.",
+    },
+  },
+  detailsKept: "Your details are still here.",
   emailInstead: "You can also email",
   retry: "Try again",
   // Shown instead of the form after a preview submission.
   received: {
     eyebrow: "Enquiry received",
-    heading: (firstName: string) => `Thank you, ${firstName}.`,
+    heading: (name: string) => `Thank you, ${name}.`,
     testNotes: {
       simulated: "Test complete. No email was sent.",
       test: "Test complete. The emails went to the test inbox, not to the firm.",

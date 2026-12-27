@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { enquiryReasons, type EnquiryReasonId } from "@/content/contact-page";
+import {
+  enquiryErrors as errors,
+  enquiryReasons,
+  type EnquiryReasonId,
+} from "@/content/contact-page";
 import { practiceIndex } from "@/content/practice-index";
 
 // The Contact form's rules, shared by the form (in the browser) and the
@@ -12,8 +16,6 @@ const reasonIds = enquiryReasons.map((reason) => reason.id) as [
 const practiceSlugs = practiceIndex.map((practice) => practice.slug);
 
 export const messageLimits = { min: 20, max: 2000 };
-
-const phonePattern = /^\+?[\d\s()-]+$/;
 
 function reasonOf(input: unknown) {
   return typeof input === "object" && input !== null && "reason" in input
@@ -35,48 +37,36 @@ export const createEnquirySchema = (
   z
     .object({
       reason: z.enum(reasonIds, {
-        error: "Choose what your enquiry is about.",
+        error: errors.reason,
       }),
       practice: z
         .string()
         .refine((slug) => slug === "" || allowedPracticeSlugs.includes(slug), {
-          error: "Choose an area of law from the list.",
+          error: errors.practice,
         }),
       // Required only for "Something else" (see the refine below).
-      topic: z.string().trim().max(120, "Keep this under 120 characters."),
-      name: z
-        .string()
-        .trim()
-        .min(2, "Enter your full name.")
-        .max(120, "Keep your name under 120 characters."),
+      topic: z.string().trim().max(120, errors.tooLong(120)),
+      name: z.string().trim().min(2, errors.name).max(120, errors.tooLong(120)),
       email: z
         .string()
         .trim()
-        .email("Enter an email address like name@example.com."),
+        .email(errors.email)
+        .max(254, errors.tooLong(254)),
       phone: z
         .string()
         .trim()
+        .max(60, errors.tooLong(60))
+        // A person reads it, so two numbers or an extension are fine.
         .refine(
-          (value) =>
-            value === "" ||
-            (phonePattern.test(value) && value.replace(/\D/g, "").length >= 7),
-          { error: "Enter a phone number using digits, spaces or +." },
+          (value) => value === "" || value.replace(/\D/g, "").length >= 7,
+          { error: errors.phone },
         ),
-      organisation: z
-        .string()
-        .trim()
-        .max(160, "Keep the organisation under 160 characters."),
+      organisation: z.string().trim().max(160, errors.tooLong(160)),
       message: z
         .string()
         .trim()
-        .min(
-          messageLimits.min,
-          `Tell us a little more (at least ${messageLimits.min} characters).`,
-        )
-        .max(
-          messageLimits.max,
-          `Keep your message under ${messageLimits.max} characters.`,
-        ),
+        .min(messageLimits.min, errors.messageShort(messageLimits.min))
+        .max(messageLimits.max, errors.tooLong(messageLimits.max)),
       // Hidden from people; bots that fill every field reveal themselves here.
       website: z.string().max(0),
     })
@@ -86,7 +76,7 @@ export const createEnquirySchema = (
     // reads carefully instead of assuming the shape.
     .refine((values) => hasTopic(values), {
       path: ["topic"],
-      error: "Tell us briefly what it is about.",
+      error: errors.topic,
       when: (payload) => reasonOf(payload.value) === "other",
     })
     // An area of law only applies to legal matters; a topic only to "other".
@@ -125,7 +115,11 @@ export function practiceFromQuery(
   return slug && allowedPracticeSlugs.includes(slug) ? slug : "";
 }
 
-export type EnquiryFailure = "failed" | "uncertain";
+/**
+ * Why an enquiry was not received: a general problem, the spam check did not
+ * finish, too many from one connection, or no answer from the provider.
+ */
+export type EnquiryFailure = "failed" | "unchecked" | "limited" | "uncertain";
 
 /**
  * What to tell the visitor after an attempt that was not received. Once one
@@ -136,9 +130,8 @@ export function failureAfter(
   previous: EnquiryFailure | null,
   status: Exclude<EnquiryResult["status"], "received">,
 ): EnquiryFailure {
-  return previous === "uncertain" || status === "uncertain"
-    ? "uncertain"
-    : "failed";
+  if (previous === "uncertain") return "uncertain";
+  return status === "invalid" ? "failed" : status;
 }
 
 /** The Server Action that receives the form. */
@@ -154,5 +147,4 @@ export type EnquiryDelivery = "simulated" | "test" | "test-without-receipt";
 export type EnquiryResult =
   | { status: "received"; delivery: EnquiryDelivery }
   | { status: "invalid" }
-  | { status: "failed" }
-  | { status: "uncertain" };
+  | { status: EnquiryFailure };

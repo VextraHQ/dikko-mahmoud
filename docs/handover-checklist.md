@@ -129,8 +129,7 @@ See [email integration](integrations/email.md) and [environment settings](enviro
       recipient and approved wording. Verify sender authentication and install
       the live sending-access key. Revoke the temporary key after successful
       replacement.
-- [x] Turnstile and Upstash connected to the form (25 December). Turnstile uses
-      Cloudflare's test keys; Upstash was checked against a local Redis.
+- [x] Turnstile and Upstash connected to the form (25 December).
 - [x] Upstash database `dikko-mahmoud-website` created on the Free plan in N. Virginia,
       next to the website's server (27 December).
 - [x] Real Upstash and Turnstile keys work locally (27 December): the limit, a retry and

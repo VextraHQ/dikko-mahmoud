@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { useTurnstile } from "@/hooks/use-turnstile";
 import {
   emptyEnquiry,
@@ -14,6 +15,10 @@ import {
   type EnquiryValues,
   type SubmitEnquiry,
 } from "@/lib/enquiry";
+import { withTimeout } from "@/lib/with-timeout";
+
+/** Longer than the server ever takes, so only a lost connection reaches it. */
+const answerTimeoutMs = 60_000;
 
 // The fields top to bottom, so a failed send focuses the first problem on
 // screen (React Hook Form would use the order fields appeared, and the area
@@ -60,7 +65,9 @@ export function useEnquiryForm({
     delivery: EnquiryDelivery;
   } | null>(null);
   const confirmationRef = useRef<HTMLDivElement>(null);
-  const { containerRef: spamCheckRef, getToken } = useTurnstile();
+  const ready = useHydrated();
+  const spamCheck = useTurnstile();
+  const [askedToTick, setAskedToTick] = useState(false);
 
   // Move focus to the confirmation so screen readers announce the outcome
   // and keyboard users are not left on a button that no longer exists.
@@ -68,24 +75,36 @@ export function useEnquiryForm({
     if (sent) confirmationRef.current?.focus();
   }, [sent]);
 
+  function fail(status: Parameters<typeof failureAfter>[1]) {
+    setFailed((previous) => failureAfter(previous, status));
+    spamCheck.start();
+  }
+
   const onSubmit = form.handleSubmit(
     async (values) => {
       try {
-        const result = await submit(values, submissionId, await getToken());
-        if (result.status !== "received") {
-          const { status } = result;
-          return setFailed((previous) => failureAfter(previous, status));
-        }
+        const token = await spamCheck.getToken();
+        setAskedToTick(token === null);
+        if (token === null) return;
+        if (!token) return fail("unchecked");
+        const result = await withTimeout(
+          submit(values, submissionId, token),
+          answerTimeoutMs,
+        );
+        if (result.status !== "received") return fail(result.status);
         setFailed(null);
         setSubmissionId(crypto.randomUUID());
         setSent({ enquiry: values, delivery: result.delivery });
       } catch {
-        setFailed("uncertain");
+        fail("uncertain");
       }
     },
     (errors) => {
       const first = fieldOrder.find((name) => errors[name]);
-      if (first) form.setFocus(first);
+      if (first) return form.setFocus(first);
+      // Only the hidden field is wrong: the browser may have filled it in.
+      form.setValue("website", "");
+      fail("failed");
     },
   );
 
@@ -110,11 +129,15 @@ export function useEnquiryForm({
 
   return {
     form,
+    ready,
     sending,
     failed: sending ? null : failed,
     sent,
     confirmationRef,
-    spamCheckRef,
+    spamCheckRef: spamCheck.containerRef,
+    spamCheckBox: spamCheck.box,
+    startSpamCheck: spamCheck.start,
+    askedToTick: askedToTick && spamCheck.box === "tick",
     onSubmit,
     chooseReason,
     startAgain,
