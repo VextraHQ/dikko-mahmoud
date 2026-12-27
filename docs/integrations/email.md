@@ -148,10 +148,16 @@ This follows iProduce's split, with templates in `components/` because `lib/`
 holds only `.ts`. iProduce's `@react-email/components` package is no longer
 supported, so the components come from `react-email` 6.
 
+## Where enquiries go
+
+`ENQUIRY_TO_EMAIL`, a server setting, is the only thing that chooses the inbox. When it is
+empty, the address in `content/contact.ts` is used. The general email in the CMS is what
+visitors see; changing it never redirects enquiries.
+
 ## When Sanity is down
 
-The enquiry still goes through. It uses the contact details in
-`content/contact.ts`, so that inbox must be one the firm has confirmed. The
+The enquiry still goes through, and the receipt uses the contact details in
+`content/contact.ts`. The
 visitor's area of law may exist only in Sanity, so the server keeps it and names
 it from its address: `tax-disputes` arrives as "Tax disputes". Anything that
 isn't a valid address is refused. While Sanity answers, only a published practice

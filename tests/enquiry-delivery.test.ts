@@ -537,6 +537,36 @@ describe("the Contact action", () => {
     });
   });
 
+  it.each([
+    ["", contact.email],
+    ["intake@example.com", "intake@example.com"],
+  ])(
+    "ignores the CMS email when choosing the inbox (setting: %j)",
+    async (setting, inbox) => {
+      const sent: OutgoingEmail[] = [];
+      vi.stubEnv("ENQUIRY_TO_EMAIL", setting);
+      vi.resetModules();
+      vi.doMock("@/lib/email/simulated-services", () => ({
+        simulatedServices: () =>
+          simulatedServices({ onAccept: (email) => sent.push(email) }),
+      }));
+      vi.doMock("@/lib/editor/site-content", () => ({
+        readSiteContent: async () => ({
+          settings: { contact: { ...contact, email: "edited@example.com" } },
+          practices: [{ slug: fullEnquiry.practice, title: "Sample" }],
+        }),
+      }));
+      const { submitEnquiry: submit } =
+        await import("@/app/(site)/contact/actions");
+      await expect(
+        submit(fullEnquiry, crypto.randomUUID(), goodToken),
+      ).resolves.toMatchObject({ status: "received" });
+      expect(sent.map((email) => email.to)).toEqual([inbox, fullEnquiry.email]);
+      vi.doUnmock("@/lib/email/simulated-services");
+      vi.doUnmock("@/lib/editor/site-content");
+    },
+  );
+
   it("keeps an unconfirmed enquiry uncertain through a rate-limited retry", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     vi.spyOn(console, "error").mockImplementation(() => {});

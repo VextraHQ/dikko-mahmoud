@@ -1779,3 +1779,19 @@ these fixes.
   `public/images/stock/`. Nothing on the site or in the CMS code used them.
 - Knip reports no unused files, exports or packages.
 - Checks: 434 tests, format, lint, types and Knip; production build in a separate copy.
+
+## 2026-12-27 — Enquiry inbox, and reconciling with Codex's review
+
+- **Fixed:** the CMS says changing the public email doesn't move enquiries, but the code
+  would have sent them to the new address. The inbox now comes from the server setting
+  `ENQUIRY_TO_EMAIL`, or the address in `content/contact.ts` when it is empty. Two tests
+  cover it, and both fail with the old code. Hosted sites still send nothing.
+- **Codex's six fixes** (one-slide Home, test email wording, samples in preview, trial
+  reminder, checks and push, branch inventory) are all done.
+- **Not started, need Hassan's yes:** GitHub checks, a few browser tests, enforcing the
+  security policy (it must allow the Studio to reach Sanity first) and error alerts.
+- Files: `app/(site)/contact/actions.ts`, `tests/enquiry-delivery.test.ts`, docs.
+- Checks: 436 tests, format, lint, types and Knip.
+- **Sanity trial:** ends around 22 January 2027, when the tokens also expire.
+- Remaining: the firm's agreement to the Free plan, the four keys in Vercel and one
+  real-key enquiry sent by a person.

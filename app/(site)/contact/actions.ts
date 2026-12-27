@@ -16,6 +16,9 @@ import type { EnquiryFailure, EnquiryResult } from "@/lib/enquiry";
 
 const services = enquiryServices();
 
+/** Set on the server, so a CMS edit can't redirect confidential enquiries. */
+const enquiryInbox = () => process.env.ENQUIRY_TO_EMAIL || contact.email;
+
 const refusals = {
   spam: "unchecked",
   "rate-limited": "limited",
@@ -70,7 +73,7 @@ export async function submitEnquiry(
     submissionId,
     spamToken,
     address: visitorAddress(await headers()),
-    firmEmail: firmContact.email,
+    firmEmail: enquiryInbox(),
     practiceOptions,
     services,
     templates: templatesFor(firmContact),

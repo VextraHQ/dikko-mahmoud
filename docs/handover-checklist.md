@@ -93,9 +93,11 @@ detailed decisions and evidence.
       already public and empty; review is private until the trial ends (checked
       25 December). Keep confidential material and internal notes out of Sanity, drafts
       included: anyone with a file's link can open it, on every plan.
-- [ ] Look up the date the Sanity trial ends and record it here. It is separate from the
-      22 January token date. Before it, get the agreement above or unpublish anything the
-      firm hasn't approved.
+- [x] The Sanity trial ends around 22 January 2027 (the Studio showed 26 days left on
+      27 December), when the tokens also expire. Hassan is fine with the Free plan and
+      with published review records becoming readable then.
+- [ ] By 21 January, get the firm's agreement above or unpublish anything it hasn't
+      approved.
 - [ ] Delete the three REVIEW SAMPLE drafts before client training, once Hassan says yes.
       Visitors can't see them, but draft preview still shows them.
 - [ ] Confirm account ownership, who is an Administrator and the asset access
@@ -144,6 +146,8 @@ See [email integration](integrations/email.md) and [environment settings](enviro
       down before the visitor submits, and addressed to the site's own inbox
       (24 December, delivery still simulated). The inbox in `content/contact.ts`
       still needs the firm's confirmation, below.
+- [x] Changing the public email in the CMS no longer changes where enquiries would go
+      (27 December). Set `ENQUIRY_TO_EMAIL` to the firm's confirmed inbox at launch.
 - [x] A retry repeats the first try's inbox, subject and text (25 December).
 - [x] Resend connected for test emails from the local development server only
       (25 December). Hosted sites still simulate delivery.

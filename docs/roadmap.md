@@ -13,7 +13,7 @@ the firm's approval, content and access.
 | Foundation, design and motion | Built for review   | The firm's own photographs. Home is on visual hold.                              |
 | Website pages                 | Built for review   | Final text, profiles, permissions, SME/legal wording, office details             |
 | Review CMS                    | Working            | The firm checks the drafts and supplies what is missing                          |
-| Enquiry form and emails       | Built, not live    | Sender, inbox, domain access, real keys and a real email test                    |
+| Enquiry form and emails       | Built, not live    | Four keys in Vercel, sender, inbox, domain and a real email test                 |
 | Live site                     | Not started        | Approved content, domain, live dataset, final checks and written launch approval |
 | Handover                      | Editing guide done | Tutorial, training, recovery and ownership                                       |
 
@@ -57,11 +57,12 @@ CMS plan is in [integrations/sanity.md](integrations/sanity.md).
 
 ## Reminders
 
-- **22 January 2027:** the review CMS tokens expire. Renew them before then.
-- **Sanity trial end, date not confirmed:** this is separate from the tokens. The trial
-  started around 22 December 2026; look up its end date in Sanity's project settings. From
-  that day anyone can read the published review records, even though the site needs a login.
-  Before then, the firm agrees to this or Hassan decides what to unpublish.
+- **By 21 January 2027:** renew the review CMS tokens, which expire on 22 January, and
+  get the firm's answer about the Free plan, below.
+- **Around 22 January 2027:** the Sanity trial ends (the Studio showed 26 days left on
+  27 December). From then anyone can read the published review records, even though the
+  site needs a login. Hassan is fine with this; the firm has not been asked yet. If it
+  disagrees, unpublish those records first.
 - **Photos:** convert each final photo to WebP when it replaces a temporary one
   ([media-review.md](media-review.md)).
 - **Motion:** signed off on 15 November; follow the [design system](design-system.md).
