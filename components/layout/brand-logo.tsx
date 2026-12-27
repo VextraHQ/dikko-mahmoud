@@ -14,8 +14,8 @@ const logos = [
   },
   {
     src: "/brand/navy-logo.png",
-    width: 352,
-    height: 116,
+    width: 900,
+    height: 303,
     className: "opacity-0 group-data-[tone=light]/site-header:opacity-100",
   },
 ];

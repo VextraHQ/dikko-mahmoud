@@ -1,14 +1,20 @@
 import type { Office } from "@/content/contact";
 import { footer, type SocialPlatform } from "@/content/footer";
+import { generalSlideLabel, heroSlides, type HeroSlide } from "@/content/home";
 import {
   addressedRecords,
+  cleanList,
   cleanText,
   fixedRecord,
+  projectImage,
   resolveReferences,
   selectVersions,
   type EditorDocument,
+  type EditorImage,
+  type Reference,
   type ReferenceEditorDocument,
   type References,
+  type TextItem,
 } from "@/lib/editor/records";
 import { safeArticleHref } from "@/lib/insights/article";
 import type { PreviewOptions } from "@/lib/publication";
@@ -21,6 +27,8 @@ export const homePageId = "homePage";
 export const siteSettingsId = "siteSettings";
 
 export const homePeopleLimit = 4;
+
+export const homeSlideLimits = { min: 2, max: 6 };
 
 export type OfficeEditorDocument = ReferenceEditorDocument & {
   address?: string;
@@ -39,6 +47,11 @@ export type SiteSettingsEditorDocument = EditorDocument & {
 };
 
 export type HomePageEditorDocument = EditorDocument & {
+  slides?: readonly (TextItem<"_key" | "description"> & {
+    practice?: Reference;
+    heading?: readonly string[] | null;
+    image?: EditorImage | null;
+  })[];
   people?: References;
   practices?: References;
 };
@@ -155,4 +168,38 @@ export function projectHomeSelection(
     ),
     practiceIds: practices.length ? practices : [...practiceIds.values()],
   };
+}
+
+/**
+ * The large slides at the top of Home, or null to keep the ones in the code.
+ * `practiceTitles` maps a practice document to its name. A slide without its
+ * own image keeps the photograph it started with.
+ */
+export function projectHomeSlides(
+  home: readonly HomePageEditorDocument[],
+  practiceTitles: ReadonlyMap<string, string>,
+  options: PreviewOptions,
+): HeroSlide[] | null {
+  const document = selectVersions(home, options).get(homePageId);
+  const slides = (document?.slides ?? []).flatMap((slide) => {
+    const title = cleanList(slide.heading);
+    const description = cleanText(slide.description);
+    if (!slide._key || !title.length || !description) return [];
+    const image = projectImage(slide.image);
+    const stock = heroSlides.find(({ id }) => id === slide._key);
+    return [
+      {
+        id: slide._key,
+        practice:
+          resolveReferences([slide.practice], practiceTitles)[0] ??
+          generalSlideLabel,
+        title,
+        description,
+        image: image?.src ?? stock?.image ?? null,
+        position: image?.position,
+        darkenImage: image ? true : (stock?.darkenImage ?? false),
+      },
+    ];
+  });
+  return slides.length ? slides : null;
 }

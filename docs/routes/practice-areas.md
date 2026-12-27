@@ -87,9 +87,9 @@ CMS, submission service or deployment configuration was added.
 
 ## Remaining review gates
 
-- Original hub and detail photographs are absent. Intentional brand covers occupy
-  those crops. The light header now uses the supplied navy logo
-  (`public/brand/navy-logo.png`, 352×116; a 2× file would sharpen it).
+- The hub and all nine practices use stock photographs until the firm supplies its
+  own ([media-review.md](../media-review.md)). The light header uses the designer's
+  navy logo (`public/brand/navy-logo.png`, 900×303); a vector file would sharpen it.
 - The other eight practice pages have complete source titles/categories/summaries
   but no supplied detail copy, services, people, experience or FAQ collections.
   They show explicit preparation notes rather than borrowing Corporate claims.

@@ -5,17 +5,17 @@ import { cn } from "@/lib/utils";
 
 /**
  * The firm's social profiles as round icon links. Profiles without a
- * confirmed address show the "being prepared" notice instead. Used by the
+ * confirmed address say that the link is coming soon instead. Used by the
  * footer and the Contact panel; `itemClassName` sets the circle's colours.
  */
 export function SocialLinks({
   className,
   itemClassName,
-  links = footer.socialLinks,
+  links,
 }: {
   className?: string;
   itemClassName?: string;
-  links?: typeof footer.socialLinks;
+  links: typeof footer.socialLinks;
 }) {
   const item = cn(
     "flex size-11 items-center justify-center rounded-full text-sm font-bold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-offset-2",
@@ -30,10 +30,10 @@ export function SocialLinks({
               <SocialIcon platform={social.platform} />
             </a>
           ) : (
-            <PreviewDestination>
+            <PreviewDestination notice={footer.socialPending(social.label)}>
               <button
                 type="button"
-                aria-label={`${social.label} — profile being prepared`}
+                aria-label={`${social.label} — link coming soon`}
                 className={item}
               >
                 <SocialIcon platform={social.platform} />

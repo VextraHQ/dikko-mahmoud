@@ -10,6 +10,8 @@ import { contact } from "@/content/contact";
 import { firmBrand } from "@/content/firm";
 import { footer } from "@/content/footer";
 import { readSiteContent } from "@/lib/editor/site-content";
+import { previewOptions } from "@/lib/preview";
+import { visibleSocialLinks } from "@/lib/social-links";
 
 // Footer links brighten and draw their underline in on hover or focus.
 const footerLinkClass =
@@ -37,9 +39,10 @@ export async function SiteFooter() {
   const description = review
     ? review.settings?.footer.description
     : footer.description;
-  const socials = review
-    ? (review.settings?.footer.socialLinks ?? [])
-    : footer.socialLinks;
+  const socials = visibleSocialLinks(
+    review ? (review.settings?.footer.socialLinks ?? []) : footer.socialLinks,
+    previewOptions,
+  );
   const linkGroups = footer.linkGroups.map((group) => ({
     ...group,
     links:

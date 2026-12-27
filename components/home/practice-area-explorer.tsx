@@ -30,11 +30,11 @@ export function PracticeAreaExplorer({
   const expanded = selected ?? (isDesktop ? 0 : null);
 
   return (
-    <div className="practice-explorer relative isolate">
+    <div className="practice-explorer relative isolate lg:min-h-125">
       <div className="lg:w-[46%]">{children}</div>
       {/* Desktop rows are slimmer so the heading, all nine rows and the
-          preview card fit on one laptop screen; short screens tighten more. */}
-      <ol className="lg:short:mt-5 mt-10 border-t border-white/20 lg:mt-6 lg:w-[46%]">
+          preview card fit on one laptop screen. */}
+      <ol className="lg:laptop:mt-5 mt-10 border-t border-white/20 lg:mt-6 lg:w-[46%]">
         {areas.map((area, index) => {
           const active = expanded === index;
           const number = formatIndex(index);
@@ -56,9 +56,9 @@ export function PracticeAreaExplorer({
                     setSelected(active ? null : index);
                   }}
                   className={cn(
-                    "lg:short:min-h-12 lg:short:py-2 relative grid min-h-18 w-full grid-cols-[1.5rem_1fr_2rem] items-center gap-3 py-5 text-left text-white/70 hover:text-white sm:gap-4 lg:min-h-13 lg:py-2.5",
+                    "lg:laptop:min-h-12 lg:laptop:py-2 relative grid min-h-18 w-full grid-cols-[1.5rem_1fr_2rem] items-center gap-3 py-5 text-left text-white/70 hover:text-white sm:gap-4 lg:min-h-13 lg:py-2.5",
                     "ease-soft transition-[color,transform] duration-[500ms,160ms] motion-reduce:transition-none",
-                    "before:ease-soft lg:short:before:inset-y-2 before:absolute before:inset-y-5 before:-left-3 before:w-0.5 before:scale-y-0 before:bg-white before:transition-transform before:duration-500 motion-reduce:before:transition-none lg:before:inset-y-2.5",
+                    "before:ease-soft lg:laptop:before:inset-y-2 before:absolute before:inset-y-5 before:-left-3 before:w-0.5 before:scale-y-0 before:bg-white before:transition-transform before:duration-500 motion-reduce:before:transition-none lg:before:inset-y-2.5",
                     active && "text-white before:scale-y-100",
                     !(isDesktop && active) &&
                       "motion-safe:active:scale-[0.985]",
@@ -109,7 +109,7 @@ export function PracticeAreaExplorer({
                     />
                     <div
                       aria-hidden="true"
-                      className="from-navy-deep/95 via-navy-deep/20 absolute inset-0 z-0 bg-linear-to-t to-transparent"
+                      className="from-navy-deep/95 via-navy-deep/70 to-navy-deep/45 lg:to-navy-deep/5 absolute inset-0 z-0 bg-linear-to-t"
                     />
                     <figcaption className="motion-safe:group-data-[active=true]/practice-panel:animate-practice-caption relative">
                       <p className="text-[11px]/4 text-white/70 tabular-nums">

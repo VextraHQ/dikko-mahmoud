@@ -82,7 +82,8 @@ export function EditingGuide() {
         </p>
         {dataset === "review" && (
           <p style={{ margin: "0.625rem 0 0" }}>
-            This is the review workspace, for sample content only.
+            This is the review workspace. Visitors to the live website never see
+            it.
           </p>
         )}
       </header>
@@ -102,13 +103,45 @@ export function EditingGuide() {
           </li>
           <li>
             Press <strong>Publish</strong>. The website updates within about a
-            minute. If Publish is off, look for the fields marked in red.
+            minute.
           </li>
         </ol>
         <p style={{ margin: 0 }}>
           Changed your mind? Open the menu beside Publish and choose Discard
           changes. The published version stays as it was.
         </p>
+      </GuideSection>
+
+      <GuideSection title="If Publish is off">
+        <p style={{ margin: "0 0 0.875rem" }}>
+          Look for the red marks. Each one is something to finish first.
+        </p>
+        <GuideTerms
+          items={[
+            ["An empty box in red", "It needs filling in."],
+            [
+              "A red row in a list",
+              "That person, practice or office isn’t published yet. Publish it first, then come back. The red clears by itself.",
+            ],
+            [
+              "Many things to publish",
+              "Go in this order: offices, people, practice areas, matters, The Firm, Site settings, then Home.",
+            ],
+          ]}
+        />
+      </GuideSection>
+
+      <GuideSection title="What the dots mean">
+        <GuideTerms
+          items={[
+            ["Green", "Published. It is on the website."],
+            ["Orange", "A draft. Visitors can’t see it yet."],
+            [
+              "Both",
+              "Published, with newer changes that aren’t on the website yet.",
+            ],
+          ]}
+        />
       </GuideSection>
 
       <GuideSection title="Matters and clients">
@@ -144,7 +177,7 @@ export function EditingGuide() {
           items={[
             [
               "Home",
-              "Chooses and orders the articles, people and practice areas shown there. Edit their details in their own records.",
+              "The large slides at the top, and which practice areas, people and articles show below. Edit those in their own records.",
             ],
             [
               "Matters and clients",
@@ -152,7 +185,7 @@ export function EditingGuide() {
             ],
             [
               "Firm information",
-              "The Firm, SME retainer, FAQs, Privacy and Terms.",
+              "The Firm, including the figures also shown on Home, SME retainer, FAQs, Privacy and Terms.",
             ],
             [
               "Offices",
@@ -164,6 +197,14 @@ export function EditingGuide() {
             ],
           ]}
         />
+      </GuideSection>
+
+      <GuideSection title="What you can’t change here">
+        <p style={{ margin: 0 }}>
+          Section headings on Home, the wording around the Contact form and the
+          menus are part of the design. Ask your website administrator to change
+          them.
+        </p>
       </GuideSection>
 
       <GuideSection title="Ask for help">

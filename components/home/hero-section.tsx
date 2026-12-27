@@ -6,25 +6,29 @@ import { HeroCopy } from "@/components/home/hero-copy";
 import { ArrowButton } from "@/components/ui/arrow-button";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { CarouselContent, CarouselItem } from "@/components/ui/carousel";
-import { heroAction, heroSlides } from "@/content/home";
+import { heroAction, heroSlides, type HeroSlide } from "@/content/home";
+import { readSiteContent } from "@/lib/editor/site-content";
 import { SiteLink } from "@/components/layout/site-link";
 import { routes } from "@/lib/routes";
 
-export function Hero() {
-  if (!heroSlides.length) return null;
+export async function Hero() {
+  const slides: readonly HeroSlide[] =
+    (await readSiteContent())?.heroSlides ?? heroSlides;
+  if (!slides.length) return null;
   return (
     <HeroCarousel
+      key={slides.map(({ id }) => id).join()}
       aria-label="Our expertise"
       data-header-dark
       className="bg-primary relative isolate grid text-white lg:min-h-[clamp(44rem,100svh,58.4375rem)]"
     >
       <div className="pointer-events-none relative z-10 mx-auto flex w-full max-w-360 flex-col items-start px-4 pt-10 pb-8 sm:px-8 sm:pt-16 sm:pb-12 lg:col-start-1 lg:row-start-1 lg:justify-end lg:pt-36 lg:pb-20 xl:px-20 xl:pt-48">
         <div className="grid w-full lg:max-w-[43%] lg:pr-6">
-          {heroSlides.map((slide, index) => (
+          {slides.map((slide, index) => (
             <HeroCopy
               key={slide.id}
               index={index}
-              label={`${index + 1} of ${heroSlides.length}: ${slide.practice}`}
+              label={`${index + 1} of ${slides.length}: ${slide.practice}`}
             >
               <Eyebrow className="text-inherit sm:text-sm/5 lg:text-base/6 xl:text-xl/7">
                 {slide.practice}
@@ -55,7 +59,7 @@ export function Hero() {
         viewportClassName="bg-navy-deep relative h-75 sm:h-96 lg:absolute lg:inset-0 lg:z-0 lg:h-auto"
         className="h-full"
       >
-        {heroSlides.map((slide, index) => (
+        {slides.map((slide, index) => (
           <CarouselItem
             key={slide.id}
             index={index}
@@ -76,6 +80,7 @@ export function Hero() {
               sizes="(max-width: 449px) 450px, 100vw"
               quality={85}
               className="object-cover"
+              style={{ objectPosition: slide.position }}
             />
             {slide.darkenImage && (
               <div className="absolute inset-0 bg-black/20" />
@@ -93,7 +98,13 @@ export function Hero() {
         aria-hidden="true"
         className="bg-primary/90 pointer-events-none absolute inset-y-0 left-0 z-1 hidden w-[43%] lg:block"
       />
-      <HeroControls />
+      <HeroControls
+        slides={slides.map(({ id, practice, title }) => ({
+          id,
+          practice,
+          title: title.join(" "),
+        }))}
+      />
     </HeroCarousel>
   );
 }

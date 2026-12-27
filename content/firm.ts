@@ -1,16 +1,17 @@
-import { contact } from "@/content/contact";
 import { requirePerson } from "@/content/people";
 
 const founder = requirePerson("ab-mahmoud");
 
-// Copy from the client's design. Office and portrait photographs are pending.
+// Copy from the client's design. The office photograph is stock and
+// portraits are pending.
 export const firmBrand = {
   name: "Dikko & Mahmoud",
   descriptor: "Solicitors and Advocates",
   initials: "D&M",
 };
 
-export const firmFacts = [
+// The offices line sits third, between these; see lib/firm-facts.ts.
+export const firmFigures = [
   {
     value: "1993",
     label: "Established",
@@ -22,20 +23,15 @@ export const firmFacts = [
     detail: "Businesses, institutions & individuals",
   },
   {
-    value: contact.officeSummary,
-    compact: true,
-    label: "Our presence",
-    detail: "",
-  },
-  {
     value: "Public + Private",
     label: "Sector perspective",
     detail: "Experience across both sectors",
   },
-] as const;
+];
 
 export const firmHomePreview = {
   factsHeading: "The firm at a glance",
+  presenceLabel: "Our presence",
   eyebrow: "Our firm’s story",
   title: ["Built on experience.", "Focused on your future."],
   introduction: [
@@ -51,8 +47,8 @@ export const firmHomePreview = {
   action: "Discover our story",
   media: {
     office: {
-      src: null as string | null,
-      alt: "",
+      src: "/images/firm/meeting-room.webp",
+      alt: "A bright meeting room with tan leather chairs",
     },
     portrait: {
       src: founder.portrait?.src ?? null,
@@ -68,7 +64,10 @@ export const firmHero = {
   heading: ["Built on experience.", "Guided by principles."],
   description:
     "A full-service Nigerian law firm bringing experience, perspective and personal commitment to the decisions that matter.",
-  poster: { src: "/images/firm/the-firm-hero.webp", alt: "hero image" },
+  poster: {
+    src: "/images/firm/panelled-boardroom.webp",
+    alt: "A wood-panelled boardroom with a long table and carved chairs",
+  },
 } as const;
 
 export const firmStory = {
@@ -91,6 +90,7 @@ export const journeyIntro = {
   pagingHint: "Select a year to explore",
   pendingCopy: "This milestone’s story is awaiting editorial confirmation.",
   pendingMedia: "Milestone media and caption awaiting confirmation",
+  stockNote: "Illustrative photograph",
 };
 
 export type FirmMilestone = {
@@ -112,6 +112,14 @@ export const firmJourney: FirmMilestone[] = [
     description:
       "A.B. Mahmoud and the late A.B. Dikko founded the firm, bringing their experience as Attorneys General of Kano and Kebbi States into private practice.",
     personId: "ab-mahmoud",
+    media: {
+      src: "/images/journey/1993.webp",
+      alt: "Looking up at the Gidan Ado Bayero tower in Kano",
+    },
+    caption: {
+      title: "Gidan Ado Bayero, Kano",
+      description: "Photograph by Hidden lens, CC BY 4.0, toned",
+    },
   },
   {
     id: "distinction",
@@ -120,6 +128,11 @@ export const firmJourney: FirmMilestone[] = [
     description: null,
     personId: "ab-mahmoud",
     personMilestoneYear: "2001",
+    media: {
+      src: "/images/journey/2001.webp",
+      alt: "A bronze statue of Lady Justice holding scales",
+    },
+    caption: { title: "2001", description: journeyIntro.stockNote },
   },
   {
     id: "leadership",
@@ -128,18 +141,39 @@ export const firmJourney: FirmMilestone[] = [
     description: null,
     personId: "ab-mahmoud",
     personMilestoneYear: "2016",
+    media: {
+      src: "/images/journey/2016.webp",
+      alt: "The green and white fabric of the Nigerian flag",
+    },
+    caption: {
+      title: "The Nigerian flag",
+      description: journeyIntro.stockNote,
+    },
   },
   {
     id: "next-generation",
     year: "2021",
     title: "The next generation of leadership.",
     description: null,
+    media: {
+      src: "/images/journey/2021.webp",
+      alt: "Five people in discussion around a table in a bright meeting room",
+    },
+    caption: { title: "2021", description: journeyIntro.stockNote },
   },
   {
     id: "today",
     year: "Today",
     title: "Built on experience. Looking ahead.",
     description: null,
+    media: {
+      src: "/images/journey/today.webp",
+      alt: "A tree-lined road in Abuja at sunset",
+    },
+    caption: {
+      title: "Abuja at sunset",
+      description: journeyIntro.stockNote,
+    },
   },
 ];
 
@@ -222,10 +256,6 @@ export const firmPeople = {
   founderId: "ab-mahmoud",
   closing:
     "Meet the partners whose experience supports the practice. Further team profiles are awaiting confirmation.",
-  assignmentNote:
-    "Advisory group selections are awaiting confirmation. These preview slots do not represent named lawyers or confirmed group membership.",
-  pendingPerson: "Selection pending",
-  pendingRole: "Advisory team preview",
 };
 
 export const firmPresence = {
@@ -233,5 +263,8 @@ export const firmPresence = {
   heading: ["Rooted in Nigeria.", "A wider outlook."],
   description:
     "Our practice works across offices in Abuja and Kano, with a liaison office in Lagos. Connect with the firm through the location most relevant to your enquiry.",
-  media: { src: "/images/firm/our-presence.webp", alt: "our presence" },
+  media: {
+    src: "/images/firm/abuja.webp",
+    alt: "Abuja seen from above on a hazy day",
+  },
 } as const;

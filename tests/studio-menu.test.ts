@@ -9,6 +9,7 @@ import { deploymentDataset } from "@/lib/editor/deployment";
 import config from "@/sanity.config";
 import { studioSetupProblem } from "@/sanity/env";
 import { fixedDocuments } from "@/sanity/fixed-documents";
+import { presentationDocuments } from "@/sanity/presentation-locations";
 import { structure } from "@/sanity/structure";
 
 type MenuItem = {
@@ -138,6 +139,15 @@ describe("Studio menu, built by Sanity without a project", () => {
     expect(new Set(ids).size).toBe(ids.length);
     expect(studio.document.singletons.map((item) => item.documentId)).toEqual(
       ids,
+    );
+  });
+
+  it("opens every fixed page's form beside its preview", () => {
+    const opened = presentationDocuments.flatMap(({ params }) =>
+      params && "id" in params ? [params.id] : [],
+    );
+    expect([...opened].sort()).toEqual(
+      fixedDocuments.map(({ documentId }) => documentId).sort(),
     );
   });
 

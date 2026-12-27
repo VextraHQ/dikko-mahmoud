@@ -1,7 +1,9 @@
 import { RevealGroup } from "@/components/shared/reveal-group";
 import { Eyebrow } from "@/components/ui/eyebrow";
-import { firmFacts, firmHomePreview } from "@/content/firm";
+import { contact } from "@/content/contact";
+import { firmFigures, firmHomePreview } from "@/content/firm";
 import { readSiteContent } from "@/lib/editor/site-content";
+import { firmFacts } from "@/lib/firm-facts";
 import { keepTogether } from "@/lib/typography";
 import { cn } from "@/lib/utils";
 
@@ -11,20 +13,10 @@ export async function FirmFactsSection({
   surface?: "white" | "pale";
 }) {
   const review = await readSiteContent();
-  const facts = review
-    ? firmFacts.flatMap<{
-        value: string;
-        label: string;
-        detail: string;
-        compact?: boolean;
-      }>((fact) =>
-        "compact" in fact
-          ? review.settings
-            ? [{ ...fact, value: review.settings.contact.officeSummary }]
-            : []
-          : [fact],
-      )
-    : firmFacts;
+  const facts = firmFacts(
+    review?.firm?.figures ?? firmFigures,
+    (review ? review.settings?.contact : contact)?.officeSummary,
+  );
   return (
     <section
       aria-labelledby="firm-facts-heading"
@@ -58,10 +50,10 @@ export async function FirmFactsSection({
                 <dd
                   className={cn(
                     "text-primary order-first font-serif",
-                    "compact" in fact
+                    fact.compact
                       ? "text-xl/7 text-balance sm:min-h-10 sm:text-lg/5 xl:min-h-12 xl:text-xl/6"
                       : "text-4xl/10 xl:text-[44px]/12",
-                    !("compact" in fact) &&
+                    !fact.compact &&
                       fact.value.length > 10 &&
                       "xl:text-[clamp(2rem,2.5vw,2.25rem)]/12",
                   )}

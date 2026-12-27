@@ -8,7 +8,6 @@ import {
   CarouselPrevious,
   useCarousel,
 } from "@/components/ui/carousel";
-import { heroSlides } from "@/content/home";
 import { useCarouselAutoplay } from "@/hooks/use-carousel-autoplay";
 import { cn } from "@/lib/utils";
 import { formatCount, formatIndex } from "@/lib/format";
@@ -69,7 +68,11 @@ function AutoplayToggle({
   );
 }
 
-export function HeroControls() {
+export function HeroControls({
+  slides,
+}: {
+  slides: readonly { id: string; practice: string; title: string }[];
+}) {
   const { scrollTo, selectedIndex, isPreparing } = useCarousel();
   const autoplay = useCarouselAutoplay();
   return (
@@ -90,9 +93,7 @@ export function HeroControls() {
         >
           <span>{formatIndex(selectedIndex)}</span>
           <ProgressLine active autoplay={autoplay} className="w-12" />
-          <span className="text-white/60">
-            {formatCount(heroSlides.length)}
-          </span>
+          <span className="text-white/60">{formatCount(slides.length)}</span>
         </p>
       </div>
       <div data-autoplay-hold className="flex gap-3 lg:pointer-events-auto">
@@ -112,7 +113,7 @@ export function HeroControls() {
         className="hidden min-w-0 gap-2.5 lg:pointer-events-auto lg:flex lg:w-[43%]"
       >
         <legend className="sr-only">Choose slide</legend>
-        {heroSlides.map((slide, index) => (
+        {slides.map((slide, index) => (
           <button
             key={slide.id}
             type="button"
@@ -142,7 +143,7 @@ export function HeroControls() {
       >
         {isPreparing
           ? "Preparing photograph…"
-          : `Slide ${selectedIndex + 1} of ${heroSlides.length}: ${heroSlides[selectedIndex].practice}. ${heroSlides[selectedIndex].title.join(" ")}`}
+          : `Slide ${selectedIndex + 1} of ${slides.length}: ${slides[selectedIndex].practice}. ${slides[selectedIndex].title}`}
       </p>
     </div>
   );

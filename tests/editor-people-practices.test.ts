@@ -131,7 +131,6 @@ describe("today's records through the editor model", () => {
     const projected = catalogue(localPractices, localPeople);
     const withoutExamples = practiceCatalogue.map(({ detail, ...record }) => ({
       ...record,
-      image: undefined,
       detail: detail && { ...detail, experience: undefined },
     }));
     expect(projected).toEqual(withoutExamples);

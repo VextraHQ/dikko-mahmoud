@@ -1,3 +1,4 @@
+import { Newspaper } from "lucide-react";
 import type { Rule } from "sanity";
 import { insightTypes } from "@/types/insights";
 import { maxAddressLength } from "@/lib/editor/records";
@@ -234,6 +235,7 @@ const articleBody = [
 
 export const insightDocument = {
   name: "insight",
+  icon: Newspaper,
   title: "Insight article",
   type: "document",
   groups: [

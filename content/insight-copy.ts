@@ -1,4 +1,4 @@
-import type { FaqIntro, Faq } from "@/content/faqs";
+import { faqPictures, type Faq, type FaqIntro } from "@/content/faqs";
 
 export const insightsCopy = {
   series: "Dikko & Mahmoud Legal Insights Series",
@@ -99,10 +99,7 @@ export const insightsFaqs: Faq[] = [
       "Can an insight help me assess a legal issue affecting my business?",
     answer:
       "Our publications introduce issues and considerations that may be relevant to your business. Their application depends on the facts, documents and circumstances of your matter. Contact the firm to discuss the questions raised by a publication.",
-    media: {
-      src: "/images/insights/working-papers.jpg",
-      alt: "Working papers on a desk",
-    },
+    media: faqPictures.insights,
   },
   {
     id: "specific-advice",

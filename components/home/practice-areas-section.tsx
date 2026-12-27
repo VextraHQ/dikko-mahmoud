@@ -42,7 +42,7 @@ export async function PracticeAreasSection() {
           <Eyebrow className="text-white/75">{intro.eyebrow}</Eyebrow>
           <h2
             id="practice-areas-heading"
-            className="lg:short:text-5xl/[1.04] mt-4 max-w-lg font-serif text-4xl/[1.08] sm:text-5xl/[1.08] xl:text-6xl/[1.04]"
+            className="lg:laptop:text-5xl/[1.04] mt-4 max-w-lg font-serif text-4xl/[1.08] sm:text-5xl/[1.08] xl:text-6xl/[1.04]"
           >
             {intro.title}
           </h2>

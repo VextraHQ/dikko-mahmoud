@@ -1,4 +1,5 @@
 import { Eyebrow } from "@/components/ui/eyebrow";
+import { ImageWithFallback } from "@/components/shared/image-with-fallback";
 import { EditorialCover } from "@/components/shared/editorial-cover";
 import { practiceCopy as copy } from "@/content/practice-catalogue";
 
@@ -26,7 +27,15 @@ export function PracticesHeroSection() {
           </p>
         </div>
         <div className="relative isolate mt-8 h-60 overflow-hidden rounded-xl sm:h-80 lg:mt-16 lg:h-90">
-          <EditorialCover />
+          <ImageWithFallback
+            src={copy.heroImage.src}
+            alt={copy.heroImage.alt}
+            fill
+            loading="eager"
+            sizes="(min-width: 1440px) 1280px, (min-width: 640px) calc(100vw - 64px), calc(100vw - 32px)"
+            className="object-cover"
+            fallback={<EditorialCover />}
+          />
         </div>
       </div>
     </section>

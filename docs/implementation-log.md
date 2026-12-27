@@ -1562,3 +1562,110 @@ File: `components/insights/article-body.tsx`.
 
 Checks: one article compared before and after at 1440px and 390px. 417 tests, format, lint,
 types, Knip and a production build passed.
+
+## 2026-12-27 — Sharper logo and stock photographs
+
+The firm asked for stock pictures that match each subject until it supplies its own.
+Hassan approved this, including on Home.
+
+- **Logo.** The navy logo is now the designer's sharper file. It is the same shape as the
+  white one, so the two line up when the header changes colour.
+- **Photographs.** 19 real photographs replace the "D&M" covers: the Practice areas banner,
+  the nine practices, the Home story card, the five journey years and the first question on
+  four FAQs. None is AI-made. The journey pictures say "Illustrative photograph".
+- **CMS.** A picture the firm uploads replaces the stock one. Until then the stock one stays.
+- **Home practice panel.** The shade behind the words is darker, so they stay readable over a
+  bright picture.
+- **Figma.** The "Current Website" page has the new pictures. The designer's pages are unchanged.
+
+Files: `content/practice-index.ts`, `content/firm.ts`, `content/faqs.ts`,
+`content/practice-faqs.ts`, `content/insight-copy.ts`, `lib/editor/practices.ts`,
+`lib/editor/pages.ts`, `lib/editor/faqs.ts`, `components/practices/hero-section.tsx`,
+`components/home/practice-area-explorer.tsx`, `components/layout/brand-logo.tsx`,
+`public/brand/navy-logo.png`, `public/images/`. Credits: `docs/media-review.md`.
+
+Checks: every new picture viewed at 1366px, and the main ones at 390px and 768px. 418 tests,
+format, lint, types, Knip and a production build passed.
+
+Open: the firm's own photographs and rights replace these before launch.
+
+## 2026-12-27 — Real hero, story and presence photographs
+
+- Replaced the five Home hero pictures and the presence skyline with real,
+  high-resolution photographs. The presence picture shows Abuja.
+- Replaced all five journey pictures: a Kano tower (1993), Lady Justice (2001),
+  the Nigerian flag (2016), a Lagos meeting (2021) and an Abuja road (Today).
+  Captions name a place only where the photographer recorded it.
+- Removed the nine "Selection pending" people cards from The Firm. An advisory
+  group appears once it has a confirmed member.
+- Social icons without an address now say their link is coming soon. The live
+  site hides them (`lib/social-links.ts`, with a test).
+- Looked for partner headshots: dikkoandmahmoud.com shows "Account Suspended", so
+  none were available. Portraits keep initials.
+- Remaining: headshots, social addresses, the old website account and approval of
+  the pictures from the firm.
+
+## 2026-12-27 — Real boardroom and Contact photographs
+
+- Replaced the generated boardroom at the top of The Firm (also behind Selected
+  matters) with a real one, and gave Contact its own photograph of two armchairs
+  by a city window. Credits are in `docs/media-review.md`.
+- The Firm's sections are blank on localhost and the hosted review site because
+  its CMS page is an unpublished draft. The draft has no pictures of its own, so
+  it uses the photographs in the code once previewed or published.
+- Gave every replaced photograph a new address (`images/home/`, `firm/panelled-boardroom.webp`,
+  `firm/abuja.webp`). Under the old addresses, saved copies of the old pictures
+  could still appear.
+- Files: `public/images/`, `content/home.ts`, `content/firm.ts`, `content/contact-page.ts`,
+  `components/experience/hero-section.tsx`.
+- Remaining: the firm's own photographs and its approval.
+- Second pass at Hassan's request: the white-chair boardroom became a wood-panelled
+  one. The Home practice areas section is about 115px shorter on screens up to
+  920px tall (`laptop` variant in `app/globals.css`), so it fits a laptop window.
+- The Firm was not published in the CMS. Its journey links to A.B. Mahmoud's profile,
+  which is still a draft, so the CMS keeps Publish off until that profile is
+  published. That needs Hassan's go-ahead.
+- Checks: 420 tests, format, lint, types and both production builds passed. The
+  changed pages were viewed at 1440px and 390px.
+
+## 2026-12-27 — First pages published for review, and a CMS usability pass
+
+- At Hassan's request, published A.B. Mahmoud's profile and The Firm in the review
+  dataset. Both show on localhost without draft preview. The firm still has to approve
+  the wording. Production was not touched.
+- Reviewed the Studio signed in: menu, lists, forms, red marks, guide and preview. A red
+  row in a list means the linked record is still a draft, which also turns Publish off.
+- Read every draft's links. None block each other, so all can be published in the order
+  the editing guide now gives. Matters and practice examples also need the client's
+  agreement.
+- Studio changes (`sanity/`, `sanity.config.ts`): Website preview starts on Home and opens
+  the matching form beside each page; "Client agreement needed" comes first in list rows;
+  practices, matters and clients are listed in website order; Home's tabs follow the page;
+  each record type has its own icon; the guide explains red marks, dots, publishing order
+  and what stays in the code.
+- Still in the code: Home's section headings, Contact wording, menus and page descriptions
+  for search. (Home's slides and the figures followed later that day; see the next entry.)
+- Home's practice card now keeps at least 500px on desktop, so its button isn't cut off
+  while only a few practices are published. With all nine, the size is unchanged.
+- Checks: format, lint, types, Knip (no findings) and 421 tests passed.
+
+## 2026-12-27 — Home slides and the firm's figures editable in the CMS
+
+- **Home → Top slides:** practice label, heading, text, photograph and order, two to six
+  slides. **The Firm → Figures:** up to three, shown on Home and The Firm. The offices line
+  between them still comes from Site settings.
+- With nothing published there, the site keeps the slides and figures in the code, so Home
+  looks the same.
+- Today's slides and figures were added to the Home and The Firm drafts in the review
+  dataset. Nothing was published and production was not touched. The slides wait for their
+  practices to be published; The Firm's draft can be published now.
+- Files: `sanity/settings-schema.ts`, `sanity/pages-schema.ts`, `sanity/fields.ts`,
+  `lib/editor/settings.ts`, `lib/editor/pages.ts`, `lib/editor/site-content.ts`,
+  `lib/firm-facts.ts`, `components/home/hero-section.tsx`, `hero-controls.tsx`,
+  `components/shared/firm-facts-section.tsx`, the editing guide and tests.
+- Tried in the signed-in Studio and on localhost with draft preview: a new slide, a new
+  order, a CMS photograph with its focal point and a changed figure all showed. The trial
+  was then undone, and visitors saw the usual slides throughout.
+- Checks: format, lint, types, Knip (no findings), 427 tests and both production builds
+  passed.
+- Remaining: the firm's approval of the slides and figures, and its own photographs.

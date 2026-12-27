@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { contact } from "@/content/contact";
 import {
   coreValues,
+  firmFigures,
   firmHero,
   firmJourney,
   firmPresence,
@@ -9,6 +10,8 @@ import {
   journeyIntro,
   workingWithUs,
 } from "@/content/firm";
+import { faqPictures } from "@/content/faqs";
+import { generalSlideLabel, heroSlides } from "@/content/home";
 import { footer } from "@/content/footer";
 import { legalDocuments, legalPresentation } from "@/content/legal";
 import { homePeople } from "@/content/people";
@@ -25,9 +28,11 @@ import { listedPracticeKeys } from "@/lib/editor/practices";
 import {
   homePageId,
   projectHomeSelection,
+  projectHomeSlides,
   projectSiteSettings,
   type HomePageEditorDocument,
 } from "@/lib/editor/settings";
+import { firmFacts } from "@/lib/firm-facts";
 import { directionsUrl } from "@/lib/maps";
 import { listedPersonIds } from "@/lib/people/editor-data";
 import type { PublicationStatus } from "@/lib/publication";
@@ -85,6 +90,7 @@ describe("today's page content through the editor model", () => {
   it("returns the same Firm page, with milestones pointing at people", () => {
     const page = projectFirmPage([localFirmPage], personIds, preview);
     expect(firmHero).toMatchObject(page?.hero ?? {});
+    expect(page?.figures).toEqual(firmFigures);
     expect(firmStory).toMatchObject(page?.story ?? {});
     expect(coreValues).toMatchObject(page?.values ?? {});
     expect(workingWithUs).toMatchObject(page?.process ?? {});
@@ -174,6 +180,83 @@ describe("Home selection", () => {
         .personIds;
     expect(ids(launch)).toEqual(featured);
     expect(ids(preview)).toEqual([featured[1]]);
+  });
+});
+
+describe("Home slides", () => {
+  const titles = new Map([["practice-energy", "Sample energy practice"]]);
+  const slide = {
+    _key: "new",
+    practice: { _ref: "practice-energy" },
+    heading: ["Sample", " ", "heading"],
+    description: "Sample text.",
+    image: {
+      asset: { url: "https://cdn.example.com/slide.jpg" },
+      alt: "Test",
+      hotspot: { x: 0.25, y: 0.5 },
+    },
+  };
+  const show = (slides: HomePageEditorDocument["slides"], options = launch) =>
+    projectHomeSlides([{ _id: homePageId, slides }], titles, options);
+
+  it("shows the editor's text, photograph and practice name", () => {
+    expect(show([slide])).toEqual([
+      {
+        id: "new",
+        practice: "Sample energy practice",
+        title: ["Sample", "heading"],
+        description: "Sample text.",
+        image: "https://cdn.example.com/slide.jpg",
+        position: "25% 50%",
+        darkenImage: true,
+      },
+    ]);
+  });
+
+  it("keeps a slide's first photograph, and none for a new slide", () => {
+    const [first] = heroSlides;
+    const [kept, added] =
+      show([
+        { ...slide, _key: first.id, image: null },
+        { ...slide, image: null, practice: { _ref: "practice-deleted" } },
+      ]) ?? [];
+    expect(kept.image).toBe(first.image);
+    expect(added).toMatchObject({ image: null, practice: generalSlideLabel });
+  });
+
+  it("skips an unfinished slide, and keeps the usual slides when none is left", () => {
+    const unfinished = { ...slide, _key: "blank", description: " " };
+    expect(show([unfinished, slide])?.map(({ id }) => id)).toEqual(["new"]);
+    expect(show([unfinished])).toBeNull();
+    expect(show(undefined)).toBeNull();
+  });
+
+  it("keeps draft slides out of public reads", () => {
+    const documents = [
+      { _id: homePageId },
+      { _id: `drafts.${homePageId}`, slides: [slide] },
+    ];
+    expect(projectHomeSlides(documents, titles, launch)).toBeNull();
+    expect(projectHomeSlides(documents, titles, preview)).toHaveLength(1);
+  });
+});
+
+describe("firm figures", () => {
+  it("places the offices line third, and leaves it out when missing", () => {
+    const labels = (offices?: string) =>
+      firmFacts(firmFigures, offices).map(({ label }) => label);
+    const [first, second, third] = firmFigures.map(({ label }) => label);
+    expect(labels("Sample")).toEqual([first, second, "Our presence", third]);
+    expect(labels()).toEqual([first, second, third]);
+  });
+
+  it("keeps the usual figures until one is complete", () => {
+    const page = projectFirmPage(
+      [approved({ ...localFirmPage, figures: [{ value: "1", label: "" }] })],
+      personIds,
+      launch,
+    );
+    expect(page?.figures).toBeNull();
   });
 });
 
@@ -283,6 +366,16 @@ describe("FAQs", () => {
     );
     expect(withAlt.media).toEqual({ src: asset.url, alt: "Test" });
     expect(withoutAlt.media).toBeUndefined();
+  });
+
+  it("gives the first question a stock picture until it has its own", () => {
+    const [first, second] = projectPageFaqs(
+      [faq("a"), faq("b")],
+      "home",
+      launch,
+    );
+    expect(first.media).toEqual(faqPictures.home);
+    expect(second.media).toBeUndefined();
   });
 });
 

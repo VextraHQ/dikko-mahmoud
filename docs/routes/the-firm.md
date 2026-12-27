@@ -14,7 +14,7 @@ criteria; architecture/design/layout docs retain ownership of shared rules.
 - Confirmed Journey: **Select a year on desktop + mobile accordion**. The user
   explicitly selected this after exploring the alternatives. The vertical reading
   timeline was explored and is not the chosen direction.
-- People: founder introduction followed by visible advisory groups; one canonical
+- People: founder introduction followed by advisory groups that have confirmed members; one canonical
   person collection and shared standard person card. The compact group selector
   was an alternative, not the implementation baseline.
 - Hero: reuse/adapt iProduce's optional-video poster pattern. Show a play control
@@ -71,8 +71,8 @@ wireframe graphics as public-site photographs.
    Put the plan to work; Close the engagement. Use a semantic ordered list,
    three columns where room permits, then two/one. Keep confidentiality and
    process wording within the supplied copy; do not add service promises.
-7. **People behind the practice:** founder feature and three advisory groups,
-   detailed below. Reuse the person domain, not a copied homepage section.
+7. **People behind the practice:** founder feature, then any advisory group with
+   confirmed members (none yet, so no empty cards show). Reuse the person domain, not a copied homepage section.
 8. **Our presence:** introduction, media and Abuja/Kano/Lagos liaison cards.
    Read addresses, phones, email and hours from `content/contact.ts`. Do not
    create a parallel office collection or fabricate a Lagos phone number.
@@ -111,8 +111,9 @@ wireframe graphics as public-site photographs.
   Keep hover feedback in CSS. No hand-written
   measurement effect or new scroll observer is required; scroll-driven history
   remains a reference only.
-- Each milestone owns optional media/caption. Missing media uses the existing
-  brand/initials fallback; do not pretend to have a distinct archival photograph.
+- Each milestone owns media and a caption. Since 27 December 2026 all five years use
+  stock pictures captioned "Illustrative photograph"
+  ([media-review.md](../media-review.md)); never present them as the firm's archive.
   Keep an active preview stable during image loading/failure.
 - Source first-milestone copy is visible. The founder feature supplies the 2001
   and 2016 facts, but exact collapsed Journey wording, 2021 and Today bodies,
@@ -371,7 +372,7 @@ All eleven source sections are mapped; the single shared footer remains in the
 layout. Home facts/FAQ/cards use shared presentation, and Firm links are enabled
 in desktop/mobile navigation, footer About us and Home’s story CTA. Canonical
 people have stable IDs/slugs and future-profile availability; advisory groups
-reference IDs and currently reserve three neutral assignment slots each.
+reference IDs. A group shows only once it has a confirmed member.
 No person profile or other secondary route has been added.
 
 Publication gates remain explicit:
@@ -432,8 +433,9 @@ portable production assets; the exact Figma links are recorded above.
 
 ## Editor model · 20 December 2026
 
-`firmPage` holds six sections: top of page, story, journey, values, working with us
-and presence. Milestones point to a person, so a portrait, name and career
+`firmPage` holds seven sections: top of page, figures, story, journey, values, working
+with us and presence. The figures also show on Home; the offices line between them comes
+from Site settings (`lib/firm-facts.ts`). Milestones point to a person, so a portrait, name and career
 milestone are reused rather than retyped. The people section and advisory groups
 stay in code until the firm confirms them.
 

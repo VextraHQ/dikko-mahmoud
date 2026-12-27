@@ -1,5 +1,5 @@
 import { faqIntro } from "@/content/faqs";
-import { practiceCategories } from "@/content/practice-index";
+import { practiceCategories, practiceImage } from "@/content/practice-index";
 import type { Practice, PracticeDetail } from "@/content/practice-catalogue";
 import { projectPracticeFaqs, type FaqEditorDocument } from "@/lib/editor/faqs";
 import {
@@ -178,7 +178,7 @@ export function projectPracticeEditorData(
         title,
         category,
         summary,
-        image: projectImage(document.image) ?? undefined,
+        image: projectImage(document.image) ?? practiceImage(slug),
         detail: projectDetail(
           document,
           personIds,

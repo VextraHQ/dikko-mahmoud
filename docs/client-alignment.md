@@ -51,14 +51,15 @@ From the client's review email; implemented for local review.
   its approval checks unchanged. Careers is not built; its supplied design
   stays in the delivery plan pending the firm's recruitment-process response.
 - Home firm-story card: the 1993 / 30+ / presence figures are removed; they
-  stay in "The firm at a glance". The branded D&M cover stays until the
-  photoshoot supplies the office photograph.
+  stay in "The firm at a glance". A stock meeting room stands in until
+  the photoshoot supplies the office photograph.
 - FAQ "Still have questions?": the stock avatar circles are removed. The whole box
   was removed on 26 December 2026 with Hassan's approval, because the enquiry card
   straight after it asks for the same thing. Tell the client at the next review.
 - Social icons (Facebook, LinkedIn, Instagram, X) stay visible for design
-  review while their URLs await confirmation. Final links and media are checked
-  before launch.
+  review while their URLs await confirmation. Pressing one says its link is coming
+  soon. An address entered in the CMS makes the icon a normal link. On the live
+  site, an icon without an address is hidden. Final links are checked before launch.
 - Still open with the client: social URLs, preferred story media (the Legal
   Insights video suggestion), Careers timing, content and photo dates, the
   awards list and images, and the template line left in their email.

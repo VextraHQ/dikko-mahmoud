@@ -81,7 +81,8 @@ detailed decisions and evidence.
 - [x] The site's existing content is in the review CMS as 53 drafts (25 December, at
       Hassan's request): 3 offices, 4 people, 9 practices, 2 practice examples, 4 matters,
       25 FAQs, and the Home, The Firm, SME, Privacy, Terms and Site settings records.
-      Nothing was published. The 27 demo articles and temporary images were left out.
+      The 27 demo articles and temporary images were left out. A.B. Mahmoud's profile
+      and The Firm were published for review on 27 December; the rest are still drafts.
 - [ ] **Before publishing real content or adding confidential material,** get the firm's
       agreement to what Free means. Everyone who edits is an Administrator, which suits
       one trusted person managing the website. Anyone can read every field of a published

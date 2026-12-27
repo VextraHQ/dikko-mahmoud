@@ -17,6 +17,11 @@ export const footer = {
   directions: "Directions",
   directionsTo: (city: string) => `to the ${city} office (opens Google Maps)`,
   socialHeading: "Follow us",
+  socialPending: (platform: string) => ({
+    title: `${platform} link coming soon.`,
+    description:
+      "We’re confirming our official page. In the meantime, please call or email us.",
+  }),
   contactHeading: "Speak with our team",
   consultationAction: "Contact the firm",
   locations: contact.officeSummary,

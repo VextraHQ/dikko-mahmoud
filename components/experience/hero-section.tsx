@@ -10,8 +10,7 @@ export function ExperienceHeroSection() {
       data-header-dark
       className="bg-navy-deep relative isolate overflow-hidden text-white"
     >
-      {/* Temporary shared concept: replace final sources before WebP export.
-          Mobile follows the supplied solid-navy reference. */}
+      {/* Shares The Firm's stock photo. Mobile stays solid navy. */}
       <div
         aria-hidden="true"
         className="absolute inset-0 -z-10 hidden lg:block"

@@ -1,10 +1,15 @@
+import { House, MapPin, Settings } from "lucide-react";
 import type { Rule } from "sanity";
 import { footer } from "@/content/footer";
-import { homePeopleLimit } from "@/lib/editor/settings";
+import { generalSlideLabel } from "@/content/home";
+import { homePeopleLimit, homeSlideLimits } from "@/lib/editor/settings";
 import {
   existingRecord,
+  headingLines,
+  imageField,
   permanentKey,
   requiredText,
+  text,
   uniqueItems,
 } from "./fields";
 
@@ -18,6 +23,7 @@ const coordinate = (name: string, title: string, limit: number) => ({
 
 const officeDocument = {
   name: "office",
+  icon: MapPin,
   title: "Office",
   type: "document",
   preview: { select: { title: "title", subtitle: "note" } },
@@ -94,6 +100,7 @@ const officeDocument = {
 
 const siteSettings = {
   name: "siteSettings",
+  icon: Settings,
   title: "Site settings",
   type: "document",
   preview: { prepare: () => ({ title: "Site settings" }) },
@@ -167,26 +174,87 @@ const siteSettings = {
   ],
 };
 
+const slide = {
+  name: "heroSlide",
+  title: "Slide",
+  type: "object",
+  preview: {
+    select: {
+      first: "heading.0",
+      second: "heading.1",
+      practice: "practice.title",
+      media: "image",
+    },
+    prepare: ({
+      first,
+      second,
+      practice,
+      media,
+    }: Partial<Record<"first" | "second" | "practice", string>> & {
+      media?: object;
+    }) => ({
+      title: [first, second].filter(Boolean).join(" "),
+      subtitle: practice ?? generalSlideLabel,
+      media,
+    }),
+  },
+  fields: [
+    {
+      name: "practice",
+      title: "Practice area",
+      description: `Its name is the small label above the heading. Leave blank to show “${generalSlideLabel}”.`,
+      ...existingRecord("practice"),
+    },
+    {
+      ...headingLines,
+      description:
+        "Each item is one line. Use one or two lines of about 14 letters each.",
+    },
+    text(
+      "description",
+      "Text",
+      "One sentence under the heading, about 20 words.",
+    ),
+    imageField(
+      "image",
+      "Photograph",
+      "Fills the space beside the text, so use a wide, fairly dark picture; the white menu sits on it. Leave blank to keep the current one; a new slide without one shows a plain navy cover.",
+    ),
+  ],
+};
+
 export const homePage = {
   name: "homePage",
+  icon: House,
   title: "Home page",
   type: "document",
   preview: { prepare: () => ({ title: "Home page" }) },
   groups: [
-    { name: "insights", title: "Insights", default: true },
-    { name: "people", title: "People" },
+    { name: "slides", title: "Top slides", default: true },
     { name: "practices", title: "Practice areas" },
+    { name: "people", title: "People" },
+    { name: "insights", title: "Insights" },
   ],
   fields: [
     {
-      name: "articles",
-      title: "Featured articles",
+      name: "slides",
+      title: "Slides at the top of Home",
       type: "array",
-      group: "insights",
+      group: "slides",
+      description: `Drag to order; the first one shows when the page opens. Use between ${homeSlideLimits.min} and ${homeSlideLimits.max}. Leave empty to keep the current slides.`,
+      of: [slide],
+      validation: (rule: Rule) =>
+        rule.min(homeSlideLimits.min).max(homeSlideLimits.max),
+    },
+    {
+      name: "practices",
+      title: "Featured practice areas",
+      type: "array",
+      group: "practices",
       description:
-        "Choose up to four and drag to order. The first article is the large card.",
-      of: [existingRecord("insight")],
-      validation: (rule: Rule) => rule.max(4).unique(),
+        "Drag to order the “Our areas of expertise” list. Names, summaries and images come from each practice’s record. Leave empty to show every published practice in its usual order.",
+      of: [existingRecord("practice")],
+      validation: uniqueItems,
     },
     {
       name: "people",
@@ -198,14 +266,14 @@ export const homePage = {
       validation: (rule: Rule) => rule.max(homePeopleLimit).unique(),
     },
     {
-      name: "practices",
-      title: "Featured practice areas",
+      name: "articles",
+      title: "Featured articles",
       type: "array",
-      group: "practices",
+      group: "insights",
       description:
-        "Drag to order the “Our areas of expertise” list. Names, summaries and images come from each practice’s record. Leave empty to show every published practice in its usual order.",
-      of: [existingRecord("practice")],
-      validation: uniqueItems,
+        "Choose up to four and drag to order. The first article is the large card. Leave empty to hide the section.",
+      of: [existingRecord("insight")],
+      validation: (rule: Rule) => rule.max(4).unique(),
     },
   ],
 };

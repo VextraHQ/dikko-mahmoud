@@ -343,7 +343,8 @@ contract; see the layout system. No pathname logic chooses CTA colours.
 and hours; `content/enquiry.ts` owns CTA copy and `content/footer.ts` owns footer
 groups/social slots. Email/phone anchors use `mailto:`/`tel:` without a provider
 integration. Booking, unavailable routes and social profiles without approved
-URLs reuse PreviewDestination. Primary footer destinations follow navigation
+URLs reuse PreviewDestination. `lib/social-links.ts` hides social icons without
+an address once the site is live. Primary footer destinations follow navigation
 availability; footer-only practice/legal records have explicit availability
 flags so they can be enabled independently when those pages exist.
 

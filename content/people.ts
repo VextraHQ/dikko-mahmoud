@@ -169,19 +169,16 @@ export const advisoryGroups: {
   id: string;
   name: string;
   personIds: string[];
-  pendingSlots: number;
 }[] = [
   {
     id: "corporate-commercial",
     name: "Corporate & Commercial Advisory",
     personIds: [],
-    pendingSlots: 3,
   },
   {
     id: "government-policy",
     name: "Government & Policy Advisory",
     personIds: [],
-    pendingSlots: 3,
   },
-  { id: "energy", name: "Energy, Oil & Gas", personIds: [], pendingSlots: 3 },
+  { id: "energy", name: "Energy, Oil & Gas", personIds: [] },
 ];

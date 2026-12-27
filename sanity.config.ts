@@ -5,7 +5,10 @@ import { documentActions } from "./sanity/document-actions";
 import { dataset, projectId } from "./sanity/env";
 import { faqTemplates, isFaqTemplate } from "./sanity/faq-templates";
 import { fixedDocuments } from "./sanity/fixed-documents";
-import { presentationLocations } from "./sanity/presentation-locations";
+import {
+  presentationDocuments,
+  presentationLocations,
+} from "./sanity/presentation-locations";
 import { schemaTypes } from "./sanity/schema";
 import { structure } from "./sanity/structure";
 
@@ -34,9 +37,12 @@ export default defineConfig({
     structureTool({ structure }),
     presentationTool({
       title: "Website preview",
-      resolve: { locations: presentationLocations },
+      resolve: {
+        locations: presentationLocations,
+        mainDocuments: presentationDocuments,
+      },
       previewUrl: {
-        initial: "/insights",
+        initial: "/",
         previewMode: {
           enable: "/api/draft-mode/enable",
           disable: "/api/draft-mode/disable",

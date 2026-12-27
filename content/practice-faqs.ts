@@ -1,4 +1,4 @@
-import { firmHomePreview } from "@/content/firm";
+import { faqPictures } from "@/content/faqs";
 
 export const practiceHubFaq = {
   heading: ["Find the right", "legal support."],
@@ -7,7 +7,7 @@ export const practiceHubFaq = {
   items: [
     {
       id: "coverage",
-      media: firmHomePreview.media.office,
+      media: faqPictures["practice-areas"],
       question: "Which practice areas does the firm cover?",
       answer:
         "Explore the nine practice areas above for more detail on the firm’s services and the support relevant to your matter.",

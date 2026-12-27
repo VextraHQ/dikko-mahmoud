@@ -23,7 +23,7 @@ Approved wireframe: https://claude.ai/artifact/7pDBPikTonXoHnRH4uBF3B
    to the page the visitor is on. This supersedes the earlier client
    correction in `client-alignment.md`; confirm with the client. The menu
    keeps today's items.
-2. **Hero.** Dark, short, with the temporary Firm photo until the photoshoot.
+2. **Hero.** Dark, short, with a stock photo of two armchairs until the photoshoot.
    Eyebrow "Contact Dikko & Mahmoud", title "Let's make law work. / Start with
    a conversation." (`type-title`), one lead line. No buttons: the form
    starts directly below.
@@ -31,8 +31,8 @@ Approved wireframe: https://claude.ai/artifact/7pDBPikTonXoHnRH4uBF3B
    Phones: the form comes first, then the full panel.
    - Panel: "Contact our team" (`type-subsection`); general enquiries email
      with a Copy button; Abuja and Kano phone numbers as tap-to-call links;
-     office hours; our presence; social icons (pending notice until links are
-     confirmed); "Before you send" note. Presence, socials and the note are
+     office hours; our presence; social icons (link-coming-soon notice until
+     confirmed; hidden on the live site without an address); "Before you send" note. Presence, socials and the note are
      desktop only.
    - Form heading "Need legal expertise? Let's talk." (`type-section`).
 4. **Find us. Let's talk.** (`type-section`) Three office cards: a "Show

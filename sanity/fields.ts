@@ -42,6 +42,17 @@ export const uniqueItems = (rule: Rule) => rule.unique();
 /** A list of short lines, each of them filled in. */
 export const textItems = [{ type: "string", validation: requiredText }];
 
+/** A large heading, one item per line. */
+export const headingLines = {
+  name: "heading",
+  title: "Heading",
+  type: "array",
+  description:
+    "Each item is one line of the large heading. The design fits two short lines.",
+  of: textItems,
+  validation: (rule: Rule) => rule.required().min(1).max(2),
+};
+
 export const paragraphItems = [
   { type: "text", rows: 5, validation: requiredText },
 ];
@@ -149,7 +160,7 @@ export const clientPreview = (title: string, subtitle?: string) => ({
   select: { title, ...(subtitle && { subtitle }), agreed: "clientConsent" },
   prepare: ({ title, subtitle, agreed }: PreviewValues) => ({
     title,
-    subtitle: [subtitle, !agreed && "Client agreement needed"]
+    subtitle: [!agreed && "Client agreement needed", subtitle]
       .filter(Boolean)
       .join(" · "),
   }),

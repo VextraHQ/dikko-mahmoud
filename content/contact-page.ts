@@ -6,8 +6,8 @@ export const contactHero = {
   heading: ["Let’s make law work.", "Start with a conversation."],
   description:
     "Tell us what you need help with. Our team will help identify the appropriate next step.",
-  // Temporary: The Firm photo until the photoshoot.
-  image: { src: "/images/firm/the-firm-hero.webp", alt: "" },
+  // Stock photo until the photoshoot.
+  image: { src: "/images/contact/hero.webp", alt: "" },
 };
 
 export const contactPanel = {

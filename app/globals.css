@@ -5,6 +5,7 @@
 
 /* Short viewports (phones with browser bars): compact stacked menus. */
 @custom-variant short (@media (max-height: 760px));
+@custom-variant laptop (@media (max-height: 920px));
 
 :root {
   --background: #fff;

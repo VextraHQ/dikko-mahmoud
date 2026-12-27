@@ -1,6 +1,5 @@
 import { hasText } from "@/lib/content";
 import { contact } from "@/content/contact";
-import { firmHomePreview } from "@/content/firm";
 
 export type Faq = {
   id: string;
@@ -16,6 +15,30 @@ export const faqIntro = {
     "Practical answers to help you understand our services and start a conversation with the right team.",
 };
 
+/** The picture beside each page's first answer until the firm adds its own. */
+export const faqPictures = {
+  home: {
+    src: "/images/faqs/law-reports.webp",
+    alt: "Shelves of bound law reports",
+  },
+  firm: {
+    src: "/images/firm/meeting-room.webp",
+    alt: "A bright meeting room with tan leather chairs",
+  },
+  "practice-areas": {
+    src: "/images/faqs/bound-volumes.webp",
+    alt: "A row of old bound volumes",
+  },
+  insights: {
+    src: "/images/insights/working-papers.jpg",
+    alt: "Working papers on a desk",
+  },
+  contact: {
+    src: "/images/faqs/pen-and-notebook.webp",
+    alt: "A pen on an open notebook",
+  },
+};
+
 // Sanity can later supply this same ordered record shape.
 // Avoid unconfirmed fees, turnaround times and engagement promises.
 export const faqs: Faq[] = [
@@ -24,7 +47,7 @@ export const faqs: Faq[] = [
     question: "What legal services does the firm offer?",
     answer:
       "Explore our nine practice areas for the services relevant to your business, institution or individual matter.",
-    media: firmHomePreview.media.office,
+    media: faqPictures.home,
   },
   {
     id: "enquiry",
@@ -74,7 +97,7 @@ export const firmFaqs: Faq[] = [
     question: "When was Dikko & Mahmoud established?",
     answer:
       "The firm was founded in 1993 by A.B. Mahmoud and the late A.B. Dikko, former Attorneys General of Kano and Kebbi States respectively. Their public service experience forms part of the foundation of the practice.",
-    media: firmHomePreview.media.office,
+    media: faqPictures.firm,
   },
   {
     id: "firm-principles",
@@ -112,7 +135,7 @@ export const contactFaqs: Faq[] = [
     question: "What should I include in my initial enquiry?",
     answer:
       "Share your contact details, a brief summary of your matter, the parties involved and any important dates. Keep confidential documents and sensitive information for a later conversation with our team.",
-    media: firmHomePreview.media.office,
+    media: faqPictures.contact,
   },
   {
     id: "contact-documents",

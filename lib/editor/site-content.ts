@@ -21,6 +21,7 @@ import {
 } from "@/lib/editor/practices";
 import {
   projectHomeSelection,
+  projectHomeSlides,
   projectSiteSettings,
   type HomePageEditorDocument,
   type OfficeEditorDocument,
@@ -76,11 +77,18 @@ export function projectSiteContent(
       faqs,
     },
   );
+  const homeDocuments = records<HomePageEditorDocument>("homePage");
   const home = projectHomeSelection(
-    records<HomePageEditorDocument>("homePage"),
+    homeDocuments,
     personIds,
     practiceIds,
     options,
+  );
+  const practiceTitles = new Map(
+    [...practiceIds].flatMap(([id, slug]) => {
+      const title = practices.find((item) => item.slug === slug)?.title;
+      return title ? [[id, title] as const] : [];
+    }),
   );
   return {
     options,
@@ -88,6 +96,7 @@ export function projectSiteContent(
     profiles,
     practices,
     home,
+    heroSlides: projectHomeSlides(homeDocuments, practiceTitles, options),
     settings: projectSiteSettings(
       records<SiteSettingsEditorDocument>("siteSettings"),
       offices,

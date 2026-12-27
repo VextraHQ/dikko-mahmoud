@@ -1,4 +1,4 @@
-import type { Faq } from "@/content/faqs";
+import { faqPictures, type Faq } from "@/content/faqs";
 import {
   byListOrder,
   cleanText,
@@ -69,7 +69,13 @@ export function projectPageFaqs(
   page: FaqPage,
   options: PreviewOptions,
 ) {
-  return projectFaqs(documents, (document) => document.page === page, options);
+  return projectFaqs(
+    documents,
+    (document) => document.page === page,
+    options,
+  ).map((item, index) =>
+    index === 0 && !item.media ? { ...item, media: faqPictures[page] } : item,
+  );
 }
 
 /** One practice's own questions. A question with no practice chosen shows nowhere. */

@@ -1,26 +1,24 @@
+import {
+  CircleQuestionMark,
+  FileText,
+  Handshake,
+  Landmark,
+} from "lucide-react";
 import type { Rule } from "sanity";
 import { faqPlaces, practiceFaqPage } from "@/lib/editor/faqs";
 import {
   existingRecord,
+  headingLines,
   imageField,
   line,
   listOrder,
   paragraphItems,
   required,
+  requiredText,
   section,
   text,
   textItems,
 } from "./fields";
-
-const headingLines = {
-  name: "heading",
-  title: "Heading",
-  type: "array",
-  description:
-    "Each item is one line of the large heading. The design fits two short lines.",
-  of: textItems,
-  validation: (rule: Rule) => rule.required().min(1).max(2),
-};
 
 const milestone = {
   name: "journeyMilestone",
@@ -69,11 +67,13 @@ const milestone = {
 
 const firmPage = {
   name: "firmPage",
+  icon: Landmark,
   title: "The Firm",
   type: "document",
   preview: { prepare: () => ({ title: "The Firm" }) },
   groups: [
     { name: "hero", title: "Top of page", default: true },
+    { name: "figures", title: "Figures" },
     { name: "story", title: "Our story" },
     { name: "journey", title: "Our journey" },
     { name: "values", title: "Core values" },
@@ -90,6 +90,39 @@ const firmPage = {
         "Shown across the page under the heading. Leave blank to keep the current image.",
       ),
     ]),
+    {
+      name: "figures",
+      title: "The firm at a glance",
+      type: "array",
+      group: "figures",
+      description:
+        "Up to three figures, shown on Home and The Firm. The offices line between them comes from Site settings. State only what the firm has confirmed. Leave empty to keep the current figures.",
+      of: [
+        {
+          name: "figure",
+          title: "Figure",
+          type: "object",
+          preview: { select: { title: "value", subtitle: "label" } },
+          fields: [
+            {
+              ...line(
+                "value",
+                "Figure",
+                "The large text, for example 1993 or 30+. Up to 18 characters.",
+              ),
+              validation: (rule: Rule) => requiredText(rule).max(18),
+            },
+            line("label", "Label", "What it is, for example Established."),
+            line(
+              "detail",
+              "Small text",
+              "A few words underneath, for example Founded in Nigeria.",
+            ),
+          ],
+        },
+      ],
+      validation: (rule: Rule) => rule.max(3),
+    },
     section("story", "Our story", "The firm’s own account of itself.", [
       headingLines,
       {
@@ -215,6 +248,7 @@ const retainerTrack = (name: string, title: string) => ({
 
 const smePage = {
   name: "smePage",
+  icon: Handshake,
   title: "SME retainer",
   type: "document",
   preview: { prepare: () => ({ title: "SME retainer" }) },
@@ -246,6 +280,7 @@ const smePage = {
 
 const legalDocument = {
   name: "legalDocument",
+  icon: FileText,
   title: "Legal document",
   type: "document",
   preview: { select: { title: "description" } },
@@ -315,6 +350,7 @@ const isPracticeFaq = (document?: FaqValues) =>
 
 const faqDocument = {
   name: "faq",
+  icon: CircleQuestionMark,
   title: "FAQ",
   type: "document",
   preview: {

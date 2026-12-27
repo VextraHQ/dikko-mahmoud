@@ -1,3 +1,4 @@
+import { User } from "lucide-react";
 import type { Rule } from "sanity";
 import { seniorityGroups } from "@/content/people";
 import {
@@ -61,6 +62,7 @@ const profileLink = {
 
 export const personDocument = {
   name: "person",
+  icon: User,
   title: "Person",
   type: "document",
   groups: [

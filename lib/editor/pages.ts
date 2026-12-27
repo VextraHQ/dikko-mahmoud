@@ -1,4 +1,9 @@
-import { firmHero, firmPresence, type FirmMilestone } from "@/content/firm";
+import {
+  firmHero,
+  firmJourney,
+  firmPresence,
+  type FirmMilestone,
+} from "@/content/firm";
 import { legalDocuments, type LegalDocument } from "@/content/legal";
 import { smeRetainer } from "@/content/sme";
 import {
@@ -35,6 +40,7 @@ type Section<Key extends string = never> = {
 
 export type FirmPageEditorDocument = EditorDocument & {
   hero?: Section & { image?: EditorImage | null };
+  figures?: readonly TextItem<"value" | "label" | "detail">[];
   story?: { heading?: Lines; paragraphs?: Lines };
   journey?: {
     heading?: Text;
@@ -87,6 +93,11 @@ function projectMilestones(
     const personId = resolveReferences([item.person], personIds).at(0);
     const captionTitle = cleanText(item.captionTitle);
     const captionText = cleanText(item.captionText);
+    const image = projectImage(item.image);
+    // Without its own image, a known year keeps the stock picture and caption.
+    const stock = image
+      ? undefined
+      : firmJourney.find((milestone) => milestone.year === year);
     return [
       {
         id: item._key,
@@ -95,11 +106,11 @@ function projectMilestones(
         description,
         personId,
         personMilestoneYear: personId && !description ? year : undefined,
-        media: projectImage(item.image) ?? undefined,
+        media: image ?? stock?.media,
         caption:
           captionTitle && captionText
             ? { title: captionTitle, description: captionText }
-            : undefined,
+            : stock?.caption,
       },
     ];
   });
@@ -114,12 +125,14 @@ export function projectFirmPage(
   const page = fixedRecord(documents, firmPageId, options);
   if (!page) return null;
   const { hero, story, journey, values, process, presence } = page;
+  const figures = completeItems(page.figures, ["value", "label", "detail"]);
   return {
     hero: whenComplete({
       heading: cleanList(hero?.heading),
       description: cleanText(hero?.description),
       poster: projectImage(hero?.image) ?? firmHero.poster,
     }),
+    figures: figures.length ? figures : null,
     story: whenComplete({
       heading: cleanList(story?.heading),
       paragraphs: cleanList(story?.paragraphs),

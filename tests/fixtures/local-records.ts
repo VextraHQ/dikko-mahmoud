@@ -6,6 +6,7 @@ import { experienceRecords } from "@/content/experience";
 import { contactFaqs, faqs, firmFaqs, type Faq } from "@/content/faqs";
 import {
   coreValues,
+  firmFigures,
   firmHero,
   firmJourney,
   firmPresence,
@@ -165,6 +166,7 @@ export const localFirmPage: FirmPageEditorDocument = {
   ...pending,
   _id: firmPageId,
   hero: firmHero,
+  figures: firmFigures,
   story: firmStory,
   journey: {
     ...journeyIntro,

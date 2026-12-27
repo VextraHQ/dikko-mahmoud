@@ -1,11 +1,19 @@
 # Homepage implementation brief
 
+## Editable slides and figures — 2026-12-27
+
+Editors own the top slides (Home → Top slides: practice label, heading, text, photograph,
+order; two to six) and the firm's figures (The Firm → Figures). Until a finished slide or
+figure is published, the site shows the ones in `content/home.ts` and `content/firm.ts`. A
+starting slide without its own photograph keeps the one in the code. The layout, controls
+and autoplay did not change.
+
 ## Client corrections — 2026-11-11
 
 At the client's request the firm-story card no longer repeats the firm figures
 (they stay in "The firm at a glance"), and the FAQ support panel lost its avatar
-circles. The panel itself was removed on 2026-12-26: the enquiry card follows it directly. The story card keeps the branded D&M cover until the office photograph
-arrives. Details: [client-alignment.md](../client-alignment.md).
+circles. The panel itself was removed on 2026-12-26: the enquiry card follows it directly. The story card shows a stock
+meeting room until the firm's office photograph arrives. Details: [client-alignment.md](../client-alignment.md).
 
 ## Current alignment override — 2026-10-31
 
@@ -181,6 +189,9 @@ Figma hashes, inspected visually, and stored under `public/images/hero/`. Each
 is an unmodified 1248×832 PNG; no full-section screenshot is used as an asset.
 The 18MB exported source file was moved outside the repository to `/tmp/` after
 extraction. The white supplied logo and all five photographs are now local.
+
+On 27 December 2026 all five were replaced with real stock photographs, 2880px wide,
+with Hassan's approval. Credits are in `docs/media-review.md`.
 
 Source hashes for the four recovered photographs:
 
@@ -616,7 +627,8 @@ liaison office), two telephone numbers, email and hours. These are supplied
 preview details, not independent verification of operational/contact readiness.
 `content/footer.ts` owns the source Firm/Practice/Legal groups and social slots.
 Email and telephone links work without a backend. Book a consultation, unbuilt
-pages and absent social profile URLs open the existing preparation notice;
+pages open the existing preparation notice, and social icons without an address say
+their link is coming soon;
 they do not pretend to book, submit or navigate to missing pages. Footer-only
 availability flags enable future legal/practice pages independently of the
 primary navigation. Enable only when the actual destination exists.

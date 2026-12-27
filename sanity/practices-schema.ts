@@ -1,3 +1,4 @@
+import { Scale } from "lucide-react";
 import type { Rule } from "sanity";
 import { practiceCategories } from "@/content/practice-index";
 import { practiceDetailFields } from "@/lib/editor/practices";
@@ -28,6 +29,7 @@ const filledTogether = (rule: Rule) =>
 
 export const practiceDocument = {
   name: "practice",
+  icon: Scale,
   title: "Practice area",
   type: "document",
   groups: [

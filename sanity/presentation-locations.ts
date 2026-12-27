@@ -1,4 +1,6 @@
-import { defineLocations } from "sanity/presentation";
+import { defineDocuments, defineLocations } from "sanity/presentation";
+import { firmPageId, legalDocumentId, smePageId } from "@/lib/editor/pages";
+import { homePageId, siteSettingsId } from "@/lib/editor/settings";
 import { routes } from "@/lib/routes";
 
 const location = (title: string, href: string) => ({ title, href });
@@ -42,10 +44,44 @@ const faqPages: Record<string, string> = {
   contact: routes.contact,
 };
 
+const fixedPage = (route: string, id: string) => ({
+  route,
+  filter: "_id == $id",
+  params: { id },
+});
+
+const recordPage = (route: (slug: string) => string, type: string) => ({
+  route: route(":slug"),
+  filter: "_type == $type && slug.current == $slug",
+  params: ({ params }: { params: Record<string, string> }) => ({
+    type,
+    slug: params.slug,
+  }),
+});
+
+/** The form Website preview opens beside each page. */
+export const presentationDocuments = defineDocuments([
+  fixedPage(routes.home, homePageId),
+  fixedPage(routes.firm, firmPageId),
+  fixedPage(routes.smeRetainer, smePageId),
+  fixedPage(routes.contact, siteSettingsId),
+  fixedPage(routes.privacy, legalDocumentId("privacy")),
+  fixedPage(routes.terms, legalDocumentId("terms")),
+  recordPage(routes.insight, "insight"),
+  recordPage(routes.person, "person"),
+  recordPage(routes.practiceArea, "practice"),
+  recordPage(routes.matter, "matter"),
+]);
+
 /** Page links in the editor help staff see where each record is used. */
 export const presentationLocations = {
   homePage: { locations: [location("Home", routes.home)] },
-  firmPage: { locations: [location("The Firm", routes.firm)] },
+  firmPage: {
+    locations: [
+      location("The Firm", routes.firm),
+      location("Home", routes.home),
+    ],
+  },
   smePage: { locations: [location("SME retainer", routes.smeRetainer)] },
   siteSettings: {
     locations: [

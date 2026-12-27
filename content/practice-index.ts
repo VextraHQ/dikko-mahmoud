@@ -12,6 +12,7 @@ export type PracticeSummary = {
   title: string;
   category: PracticeCategory;
   summary: string;
+  /** Stock until the firm supplies its own; a CMS picture replaces it. */
   image?: { src: string; alt: string };
 };
 
@@ -22,6 +23,10 @@ export const practiceIndex: PracticeSummary[] = [
     category: "Advisory",
     summary:
       "Strategic legal guidance for businesses navigating contracts, commercial relationships and complex legal decisions.",
+    image: {
+      src: "/images/practices/corporate-commercial-advisory.webp",
+      alt: "Two people working together at a small table beside tall office windows",
+    },
   },
   {
     slug: "corporate-governance-compliance-secretarial",
@@ -29,6 +34,10 @@ export const practiceIndex: PracticeSummary[] = [
     category: "Advisory",
     summary:
       "Helping organisations strengthen governance, meet regulatory requirements and manage their statutory and corporate responsibilities.",
+    image: {
+      src: "/images/practices/corporate-governance-compliance-secretarial.webp",
+      alt: "A curved boardroom table and empty chairs seen from above",
+    },
   },
   {
     slug: "mergers-acquisitions-due-diligence",
@@ -36,6 +45,10 @@ export const practiceIndex: PracticeSummary[] = [
     category: "Transactional",
     summary:
       "Legal support for acquisitions, investments, business combinations and strategic transactions.",
+    image: {
+      src: "/images/practices/mergers-acquisitions-due-diligence.webp",
+      alt: "Two tall buildings joined by a high bridge",
+    },
   },
   {
     slug: "projects-joint-ventures-finance",
@@ -43,6 +56,10 @@ export const practiceIndex: PracticeSummary[] = [
     category: "Advisory",
     summary:
       "Structuring projects, partnerships and financing arrangements from initial negotiation through documentation.",
+    image: {
+      src: "/images/practices/projects-joint-ventures-finance.webp",
+      alt: "A long bridge under construction over open water",
+    },
   },
   {
     slug: "litigation-dispute-resolution",
@@ -50,6 +67,10 @@ export const practiceIndex: PracticeSummary[] = [
     category: "Contentious",
     summary:
       "Resolving disputes through litigation, arbitration, negotiation and alternative dispute resolution.",
+    image: {
+      src: "/images/practices/litigation-dispute-resolution.webp",
+      alt: "An empty wood-panelled courtroom",
+    },
   },
   {
     slug: "energy-oil-gas",
@@ -57,6 +78,10 @@ export const practiceIndex: PracticeSummary[] = [
     category: "Transactional",
     summary:
       "Legal advisory for businesses operating within energy, petroleum and related industries.",
+    image: {
+      src: "/images/practices/energy-oil-gas.webp",
+      alt: "An offshore platform and a crane vessel at sunrise",
+    },
   },
   {
     slug: "intellectual-property-technology",
@@ -64,6 +89,10 @@ export const practiceIndex: PracticeSummary[] = [
     category: "Advisory",
     summary:
       "Protecting intellectual property and advising clients on legal matters arising from technology and innovation.",
+    image: {
+      src: "/images/practices/intellectual-property-technology.webp",
+      alt: "Close view of a dark blue circuit board with gold contacts",
+    },
   },
   {
     slug: "real-estate-asset-protection",
@@ -71,6 +100,10 @@ export const practiceIndex: PracticeSummary[] = [
     category: "Transactional",
     summary:
       "Legal guidance concerning property interests, transactions and the protection of valuable assets.",
+    image: {
+      src: "/images/practices/real-estate-asset-protection.webp",
+      alt: "A modern apartment building against a dark sky",
+    },
   },
   {
     slug: "government-policy-advisory",
@@ -78,6 +111,10 @@ export const practiceIndex: PracticeSummary[] = [
     category: "Advisory",
     summary:
       "Advising organisations on government policy, regulatory developments and public-sector engagement.",
+    image: {
+      src: "/images/practices/government-policy-advisory.webp",
+      alt: "A white gateway with Nigeria’s flag and coat of arms",
+    },
   },
 ];
 
@@ -86,6 +123,10 @@ export const practiceCopy = {
   heroHeading: ["Legal expertise.", "Built around your needs."],
   heroDescription:
     "Explore our connected practice areas. Find clear guidance on the work we do, the services available and how we can help with your matter.",
+  heroImage: {
+    src: "/images/practices/hero.webp",
+    alt: "A long law library reading room",
+  },
   eyebrow: "Our practices",
   heading: ["Find the support you", "need."],
   introduction:
@@ -148,6 +189,11 @@ export const practiceEnquiryOptions = practiceIndex.map((practice) => ({
   value: practice.slug,
   label: practice.title,
 }));
+
+/** The stock picture shown until the CMS holds the firm's own. */
+export function practiceImage(slug: string) {
+  return practiceIndex.find((practice) => practice.slug === slug)?.image;
+}
 
 /** A practice's title from its slug, or undefined when it is unknown. */
 export function practiceTitle(slug: string) {

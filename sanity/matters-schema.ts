@@ -1,3 +1,4 @@
+import { Briefcase, Building2, Files } from "lucide-react";
 import type { Rule } from "sanity";
 import { maxAddressLength } from "@/lib/editor/records";
 import {
@@ -51,6 +52,7 @@ const allOrNone = (rule: Rule) =>
 
 const matter = {
   name: "matter",
+  icon: Briefcase,
   title: "Selected matter",
   type: "document",
   preview: clientPreview("organisation", "card.category"),
@@ -189,6 +191,7 @@ const matter = {
 
 const practiceExample = {
   name: "practiceExample",
+  icon: Files,
   title: "Practice page example",
   type: "document",
   preview: clientPreview("organisation", "category"),
@@ -240,6 +243,7 @@ const practiceExample = {
 
 const client = {
   name: "client",
+  icon: Building2,
   title: "Selected client",
   type: "document",
   preview: clientPreview("name"),

@@ -78,7 +78,9 @@ describe("Insights editor fixture", () => {
       type: "file",
       fields: [{ name: "title" }],
     });
-    expect(homePage.fields[0]).toMatchObject({
+    expect(
+      homePage.fields.find(({ name }) => name === "articles"),
+    ).toMatchObject({
       name: "articles",
       of: [{ type: "reference", to: [{ type: "insight" }] }],
     });

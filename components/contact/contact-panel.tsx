@@ -6,6 +6,8 @@ import { contactPanel as copy } from "@/content/contact-page";
 import { cn } from "@/lib/utils";
 import { footer } from "@/content/footer";
 import { readSiteContent } from "@/lib/editor/site-content";
+import { previewOptions } from "@/lib/preview";
+import { visibleSocialLinks } from "@/lib/social-links";
 
 const link =
   "hover:text-primary hover:decoration-primary underline decoration-slate-300 underline-offset-4 transition-colors";
@@ -18,9 +20,10 @@ const link =
 export async function ContactPanel() {
   const review = await readSiteContent();
   const details = review ? review.settings?.contact : contact;
-  const socials = review
-    ? (review.settings?.footer.socialLinks ?? [])
-    : footer.socialLinks;
+  const socials = visibleSocialLinks(
+    review ? (review.settings?.footer.socialLinks ?? []) : footer.socialLinks,
+    previewOptions,
+  );
   const phoneOffices =
     details?.offices.filter((office) => office.telephone) ?? [];
   return (

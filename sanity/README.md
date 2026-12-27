@@ -89,15 +89,15 @@ the site.
 | ----------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | Office            | Name, link key, note, address, phone, map position                                    | The dialling number, worked out from the phone number                             |
 | Site settings     | General email, hours, offices in one line, office order, footer text, social profiles | Footer links, navigation, where enquiries are delivered                           |
-| Home page         | Order of featured articles, people (up to four) and practices                         | Hero, firm story, figures and all headings: Home is on visual hold                |
-| The Firm          | Top of page, story, journey, values, working with us, our presence                    | Small labels, the people section and advisory groups, which await the firm's list |
+| Home page         | The top slides, and the order of featured articles, people (up to four) and practices | Firm story, all headings and the slide layout: Home is on visual hold             |
+| The Firm          | Top of page, figures, story, journey, values, working with us, our presence           | Small labels, the people section and advisory groups, which await the firm's list |
 | SME retainer      | Headings, introduction, and a description and services for the two tracks             | The track names, the "awaiting confirmation" notes and the enquiry button         |
 | Privacy and Terms | Short description, date and sections                                                  | Title and address; the page shows no text until it is published                   |
 | FAQ               | Page (or one practice area page), question, answer, order and an optional image       | Each page's FAQ heading; practice pages reuse the shared FAQ heading              |
 
 - An office exists once. Site settings picks and orders offices; people point to
   the same records. Home's own sections list no offices, so it has no office field.
-- Home holds only choices and an order. A chosen record shows once it is
+- Apart from its top slides, Home holds only choices and an order. A chosen record shows once it is
   published.
 - A blank optional image keeps the current picture. A Firm section missing any of
   its text comes back as null rather than half filled.
