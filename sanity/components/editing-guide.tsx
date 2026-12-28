@@ -185,7 +185,7 @@ export function EditingGuide() {
             ],
             [
               "Firm information",
-              "The Firm, including the figures also shown on Home, SME retainer, FAQs, Privacy and Terms.",
+              "The Firm, including the figures also shown on Home, SME retainer, FAQs and the legal pages.",
             ],
             [
               "Offices",

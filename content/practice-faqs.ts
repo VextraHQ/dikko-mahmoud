@@ -15,22 +15,26 @@ export const practiceHubFaq = {
     {
       id: "overlap",
       question: "What if my matter involves more than one practice area?",
-      answer: "Answer awaiting editorial confirmation for this preview.",
+      answer:
+        "Describe the whole matter in one enquiry. You do not need to divide it into separate practice areas.",
     },
     {
       id: "clients",
       question: "Do you advise corporate and public sector clients?",
-      answer: "Answer awaiting editorial confirmation for this preview.",
+      answer:
+        "Yes. We advise businesses, institutions and individuals, with experience across both the public and private sectors.",
     },
     {
       id: "lawyer",
       question: "Do I need to choose a lawyer before making an enquiry?",
-      answer: "Answer awaiting editorial confirmation for this preview.",
+      answer:
+        "No. Tell us what you need help with, and the team will match you with the right practice.",
     },
     {
       id: "prepare",
       question: "What should I prepare for the first conversation?",
-      answer: "Answer awaiting editorial confirmation for this preview.",
+      answer:
+        "A brief summary of your matter, the parties involved and any important dates. Keep confidential documents and sensitive details until the team asks for them.",
     },
   ],
 };

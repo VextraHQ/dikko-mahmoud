@@ -1,6 +1,7 @@
 import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 import { keepTogether } from "@/lib/typography";
 import { BrandLogo } from "@/components/layout/brand-logo";
+import { CookieSettings } from "@/components/layout/cookie-notice";
 import { drawnUnderlineClass, SiteLink } from "@/components/layout/site-link";
 import { SocialLinks } from "@/components/layout/social-links";
 import { directionsUrl } from "@/lib/maps";
@@ -16,6 +17,9 @@ import { visibleSocialLinks } from "@/lib/social-links";
 // Footer links brighten and draw their underline in on hover or focus.
 const footerLinkClass =
   "group/underline inline-flex min-h-11 items-center gap-1.5 rounded-sm py-1.5 text-sm/6 text-sky-200 transition-colors duration-200 ease-editorial motion-reduce:transition-none hover:text-white focus-visible:text-white focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none sm:min-h-9";
+
+const footerActionClass =
+  "inline-flex min-h-11 items-center gap-3 border-b border-sky-300 pb-1 text-left text-sm/6 text-white/85 transition-colors hover:border-white hover:text-white focus-visible:text-white focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none";
 
 function FooterLink({
   label,
@@ -159,6 +163,9 @@ export async function SiteFooter() {
                       </li>
                     ))}
                   </ul>
+                  {group.title === "Legal" && (
+                    <CookieSettings className={footerActionClass} />
+                  )}
                 </div>
               ))}
             </nav>
@@ -201,10 +208,7 @@ export async function SiteFooter() {
                 </div>
               )}
               <div className="sm:col-span-2 xl:col-span-1 xl:self-end">
-                <SiteLink
-                  href={routes.contact}
-                  className="inline-flex min-h-11 items-center gap-3 border-b border-sky-300 pb-1 text-left text-sm/6 text-white/85 transition-colors hover:border-white hover:text-white"
-                >
+                <SiteLink href={routes.contact} className={footerActionClass}>
                   {footer.consultationAction}
                   <ArrowUpRight
                     aria-hidden="true"

@@ -7,7 +7,12 @@ export function isActivePath(pathname: string, href: string) {
 type HeaderTone = "light" | "dark";
 
 // Pages on a pale or white background, which need the light header.
-const lightPages = [routes.smeRetainer, routes.privacy, routes.terms] as const;
+const lightPages = [
+  routes.smeRetainer,
+  routes.privacy,
+  routes.terms,
+  routes.cookies,
+] as const;
 
 /**
  * Editorial detail pages (practice areas, profiles), SME

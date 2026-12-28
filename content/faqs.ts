@@ -89,8 +89,8 @@ export const firmFaqIntro: FaqIntro = {
     "Our origins, our approach and the people behind more than three decades of legal practice.",
 };
 
-// The design supplies only the first answer. The other questions stay marked
-// for review until the firm supplies or approves their answers.
+// The design supplies only the first answer. The others reuse wording from the
+// site; the firm will review them.
 export const firmFaqs: Faq[] = [
   {
     id: "firm-established",
@@ -102,22 +102,25 @@ export const firmFaqs: Faq[] = [
   {
     id: "firm-principles",
     question: "What principles guide the firm?",
-    answer: "Answer awaiting editorial confirmation for this preview.",
+    answer:
+      "Transparency, accountability, efficiency and professionalism guide the way we work.",
   },
   {
     id: "firm-clients",
     question: "Who does the firm advise?",
-    answer: "Answer awaiting editorial confirmation for this preview.",
+    answer:
+      "We advise businesses, institutions and individuals, with experience across both the public and private sectors.",
   },
   {
     id: "firm-offices",
     question: "Where does the firm have offices?",
-    answer: "Answer awaiting editorial confirmation for this preview.",
+    answer:
+      "We have offices in Abuja and Kano, and a liaison office in Lagos. Our Contact page has the address and directions for each.",
   },
   {
     id: "firm-lawyers",
     question: "How can I learn more about your lawyers?",
-    answer: "Answer awaiting editorial confirmation for this preview.",
+    answer: "Visit Our People to see our lawyers and read their profiles.",
   },
 ];
 

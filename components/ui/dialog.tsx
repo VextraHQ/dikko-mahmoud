@@ -13,6 +13,8 @@ export const DialogTrigger = DialogPrimitive.Trigger;
 
 export const DialogTitle = DialogPrimitive.Title;
 
+export const DialogDescription = DialogPrimitive.Description;
+
 export const DialogClose = DialogPrimitive.Close;
 
 export function DialogContent({

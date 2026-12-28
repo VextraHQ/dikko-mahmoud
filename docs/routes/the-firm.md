@@ -384,9 +384,8 @@ Publication gates remain explicit:
   faces are not treated as assignments.
 - 2021 and Today Journey bodies/media/captions. 2001/2016 currently use the
   founder’s supplied milestone facts; exact extended Journey wording remains open.
-- Four collapsed Firm FAQ answers: source questions are present, with explicit
-  editorial-confirmation notices rather than invented answers. The supplied first
-  answer is retained.
+- Four Firm FAQ answers reuse wording from the site and await the firm's review.
+  The supplied first answer is retained.
 - Story’s repeated opening and unanchored “Their experience” wording need client
   editorial review; supplied text is retained rather than rewritten into claims.
 - No video source is supplied; the page correctly has no play control. Valid

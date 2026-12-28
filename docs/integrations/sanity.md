@@ -294,7 +294,7 @@ in `/Users/nabeelhassan/Desktop/iproduce-africa`).
 | Selected clients    | `content/clients.ts`                                 | `client` document                           | `lib/editor/matters.ts`                      |
 | Practice areas      | `content/practice-index.ts`, `practice-catalogue.ts` | `practice` document                         | `lib/editor/practices.ts`                    |
 | FAQs                | `content/faqs.ts`, `practice-faqs.ts`                | `faq` document, grouped by page or practice | `lib/editor/faqs.ts`                         |
-| Privacy and Terms   | `content/legal.ts`                                   | `legalDocument` document                    | `lib/editor/pages.ts`                        |
+| Legal pages         | `content/legal.ts`                                   | `legalDocument` document                    | `lib/editor/pages.ts`                        |
 | Offices and contact | `content/contact.ts`                                 | `office` documents + settings               | `lib/editor/settings.ts`                     |
 
 Also in scope:
@@ -382,15 +382,17 @@ and goes down with Sanity. So `lib/editor/sanity-review.ts` reads in parts:
 | Read                                     | When                | Size with 500 articles of 1,500 words |
 | ---------------------------------------- | ------------------- | ------------------------------------- |
 | People, practices, pages and settings    | Every page          | 0.2 MB with 150 people                |
-| Article list: no text, only a word count | Every page          | 0.2 MB                                |
+| Article list: word count and text images | Every page          | 0.2 MB                                |
 | Matters, examples and clients            | Every page          | 0.3 MB with 200 matters               |
 | One article with its text and sources    | That article's page | 14 KB                                 |
 | Article words, 25 articles at a time     | An Insights search  | 0.2 MB each                           |
 
 - Drafts keep their text in the list, because preview checks whether each is finished.
 - The Studio refuses to publish an article whose text the site couldn't show, such as
-  a citation without its source. An article imported around the Studio could still be
-  listed and have no page.
+  a citation without its source.
+- The article list also reads the images inside each text. An article with an unfinished
+  one, such as a missing file, stays out of lists, search, the sitemap and its own page.
+  Import articles through the Studio: a text problem added around it is only seen on the page.
 - While Sanity is down, saved pages and lists keep working and search covers titles,
   summaries and keywords. An article nobody has opened yet shows an error until Sanity is back.
 - Image addresses and sizes come from Sanity's image ID, so unused uploads are never read.

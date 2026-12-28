@@ -1818,3 +1818,91 @@ these fixes.
   matters schemas, tests.
 - Checks: 447 tests, format, lint, types and Knip; production build in a separate copy.
 - Remaining: not checked on the hosted site.
+
+## 2026-12-28 — Vercel transfer check and Cookie Policy proposal
+
+- Confirmed Hassan's transfer to Vextra in Vercel. Both deployments were Ready
+  under `vextra1`. The project ID matched the checkout, but its local Vercel
+  team ID still pointed to the old team. A temporary link verified the six
+  Sanity setting names and their review branch scope.
+- Signed-out requests to both deployment URLs, the main site and partner
+  profile, the review site, Contact and `/admin` reached Vercel login. The
+  inherited review alias matched Sanity's origin and webhook destination.
+  The last recorded successful webhook predates the transfer check.
+- The review dataset returned 19 published site records with the read token
+  and zero without it. Both review tokens expire on 22 January 2027. Keep
+  authenticated reads while the dataset is private.
+- The local branch and GitHub matched at `9b18f3a`. GitHub was public. The
+  next branch deployment, signed-in preview and fresh publish/withdrawal
+  test remain open. No provider settings or CMS documents were changed.
+- Recorded the proposed Cookie Policy, visitor notice and choices in the
+  [legal brief](routes/legal.md#cookie-policy-proposal) and delivery checklist.
+  Draft wording is separate for the firm to review. No site behaviour changed.
+- Updated the roadmap and [transfer checklist](vercel-transfer.md). Corrected
+  the retired presentation link in the handover instructions and the legal
+  brief's description of how the connected pages read the CMS. Carried the
+  Insights and partner email findings into the checklist.
+- Documentation checks included formatting, relative links and anchors,
+  and `git diff --check`. No application code changed.
+
+## 2026-12-28 — Cookie choices, security policy and automatic checks
+
+- Hassan chose option A for the cookie notice and asked for the Cookie Policy to
+  use the existing legal page. Added the page, footer link, CMS record type,
+  first-visit notice and Cookie settings. Vercel Analytics now waits for a yes
+  and stops when permission is withdrawn. The policy text awaits the firm.
+- An imported Insight whose text has a broken image now stays out of lists,
+  search and the sitemap, matching its page. Removed the unconfirmed partner
+  email from source and review notes.
+- The security policy has separate lists for the site and `/admin`, still
+  report-only. Browser tests found Zod trying to run generated code on pages with
+  the enquiry rules, so that is switched off in `lib/enquiry.ts`. With the policy
+  temporarily enforced on a separate local build, every browser test passed. The
+  signed-in local Studio menu and Website preview raised no reports. Image upload
+  and publishing under the policy were not tested.
+- Added `tests/browser/` (Home, People, Insights, Contact, maps and cookie
+  choices, on desktop and phone) and `.github/workflows/checks.yml`. They use the
+  content in the code, need no keys and send no email. The Contact test uses
+  Cloudflare's published test keys. The workflow has not run on GitHub yet.
+- The map button now says **Show Google map**. Relinked this computer to
+  `vextra1/dikko-mahmoud`; no deployment was made.
+- Checks: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`
+  (448 tests), `pnpm knip` and Sanity's schema validation passed. `pnpm build`
+  and `pnpm test:browser` (16 tests) passed on a clean copy with no local keys.
+- Nothing was committed, pushed or published.
+- Later the same day, Hassan asked for the policy wording on the page. Saved the
+  review draft as an **unpublished** `legal-cookies` record in the `review`
+  dataset, split under five headings, with one added sentence about remembering
+  the visitor's choice. It shows only in the signed-in preview; everyone else
+  still sees "Text awaiting firm approval". Hassan set its date to 28 December
+  2026; the firm confirms the final one. Legal dates now read like Insights
+  dates (28 Dec 2026).
+- The footer's Cookie settings lost its pill. It is now an icon and text with the
+  same thin underline as "Contact the firm". Checked at phone, tablet and desktop
+  widths.
+
+## 2026-12-28 — Codex review fixes and published FAQs
+
+- Codex accepted the pass above and found two faults, both reproduced here first.
+- Withdrawing analytics now works when the browser cannot save the answer. The
+  latest choice beats the saved one, and the old saved yes is removed so a reload
+  asks again (`hooks/use-analytics-choice.ts`). A new browser test covers the
+  withdrawal, the next page and a reload; it fails on the old code.
+- `pnpm test:browser` now makes its own build with every setting in
+  `.env.example` emptied, so it cannot reach Upstash, Turnstile, Resend or Sanity.
+  With stand-in keys present, the old setup made 4 database calls; the new one
+  made none and no stand-in value was in the build. A new setting must be listed
+  in `.env.example` to be covered.
+- Corrected where analytics loads in `environment.md` and `architecture.md`. The
+  Studio test now comes before enforcing the security policy, which is still
+  report-only.
+- Hassan asked for the FAQs to be published in the `review` dataset; the firm
+  will review or edit them later. All 25 are published. Eight had no answer, so
+  theirs reuse wording already on the site (`content/faqs.ts`,
+  `practice-faqs.ts`). Each page shows its five questions locally.
+- Still drafts: legal pages (no approved text), SME retainer (its services are
+  missing), 4 matters and 2 examples (no client consent) and the three samples.
+  The Cookie Policy draft now says how long a choice is remembered.
+- Checks: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (448
+  tests), `pnpm knip` and `pnpm test:browser` (18 tests, including its build)
+  passed. Nothing was committed or pushed.

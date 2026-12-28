@@ -1,4 +1,5 @@
 import { defineDocuments, defineLocations } from "sanity/presentation";
+import { legalDocuments } from "@/content/legal";
 import { firmPageId, legalDocumentId, smePageId } from "@/lib/editor/pages";
 import { homePageId, siteSettingsId } from "@/lib/editor/settings";
 import { routes } from "@/lib/routes";
@@ -65,8 +66,9 @@ export const presentationDocuments = defineDocuments([
   fixedPage(routes.firm, firmPageId),
   fixedPage(routes.smeRetainer, smePageId),
   fixedPage(routes.contact, siteSettingsId),
-  fixedPage(routes.privacy, legalDocumentId("privacy")),
-  fixedPage(routes.terms, legalDocumentId("terms")),
+  ...legalDocuments.map(({ key, path }) =>
+    fixedPage(path, legalDocumentId(key)),
+  ),
   recordPage(routes.insight, "insight"),
   recordPage(routes.person, "person"),
   recordPage(routes.practiceArea, "practice"),
@@ -111,12 +113,9 @@ export const presentationLocations = {
     resolve: (document) => {
       const id = document?.id?.replace(/^drafts\./, "");
       return {
-        locations:
-          id === "legal-privacy"
-            ? [location("Privacy policy", routes.privacy)]
-            : id === "legal-terms"
-              ? [location("Terms of use", routes.terms)]
-              : [],
+        locations: legalDocuments
+          .filter(({ key }) => legalDocumentId(key) === id)
+          .map(({ title, path }) => location(title, path)),
       };
     },
   }),

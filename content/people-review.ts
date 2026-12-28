@@ -10,7 +10,7 @@ export const profileSourceNotes = [
       "Brochure lists current boards (L & Z Integrated Farms chair; MTN Nigeria Plc, Aig-Imoukhuede, Aliko Dangote and Shehu Musa Yar’Adua foundations, Tristate Healthcare). Omitted until current appointments are confirmed.",
       "Current NGX chairmanship status after 2022 not confirmed; profile states only the 2022 appointment.",
       "NSRP National Advisory Council membership omitted for length; confirm whether to include.",
-      "Personal email abmahmoud@dikkoandmahmoud.com comes from the design screenshot; confirm it is public.",
+      "No confirmed personal email; the address in the design screenshot was left out until the firm confirms it is public.",
       "Portrait: awaiting approved original; initials fallback in use.",
     ],
   },

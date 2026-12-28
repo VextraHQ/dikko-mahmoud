@@ -6,6 +6,7 @@ import {
   legalPresentation,
   type LegalDocument,
 } from "@/content/legal";
+import { formatInsightDate } from "@/lib/insights/article";
 import { cn } from "@/lib/utils";
 
 /**
@@ -54,7 +55,7 @@ export function LegalPageLayout({ document }: { document: LegalDocument }) {
             {updatedAt ? (
               <>
                 {copy.updatedLabel}:{" "}
-                <time dateTime={updatedAt}>{updatedAt}</time>
+                <time dateTime={updatedAt}>{formatInsightDate(updatedAt)}</time>
               </>
             ) : (
               copy.datePending

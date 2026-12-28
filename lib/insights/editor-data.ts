@@ -57,6 +57,8 @@ export type InsightEditorDocument = AddressedDocument &
     attachment?: EditorFile | null;
     /** Set when a list left the text out. */
     wordCount?: number | null;
+    /** The images inside that text, still checked by the list. */
+    textImages?: (EditorImage | null)[] | null;
   };
 
 export type InsightEditorData = {
@@ -157,6 +159,9 @@ function finishedArticle(
   const authorIds = resolveReferences(authors, input.authorIds);
   const image = normalizeImage(document.image);
   const heroImage = normalizeImage(document.heroImage);
+  const hasBrokenTextImage = document.textImages?.some(
+    (textImage) => !normalizeImage(textImage),
+  );
   if (
     !hasText(title) ||
     !insightTypes.some(({ value }) => value === type) ||
@@ -169,7 +174,8 @@ function finishedArticle(
     !allResolve(authors, input.authorIds) ||
     !allResolve(practices, input.practiceIds) ||
     (document.image && !image) ||
-    (document.heroImage && !heroImage)
+    (document.heroImage && !heroImage) ||
+    hasBrokenTextImage
   )
     return null;
 

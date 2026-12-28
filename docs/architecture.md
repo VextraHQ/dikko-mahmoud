@@ -29,7 +29,12 @@ only while its approved record remains in the current list.
 dates and ordered sections. One server legal layout uses right-hand document links
 and mobile link navigation, with no tab state or Motion. Pending bodies/dates are
 suppressed. SME uses its own content and server section, linked alongside practices.
-Print-only legal rules stay scoped in surfaces.css. Header tone includes SME/legal.
+Print-only legal rules stay scoped in surfaces.css.
+
+`components/layout/cookie-notice.tsx` holds the first-visit notice and the footer's
+Cookie settings. `hooks/use-analytics-choice.ts` remembers the answer in this
+browser. Vercel Analytics is mounted only after a yes.
+Header tone includes SME/legal.
 
 Header tone: `headerTone` (`lib/navigation.ts`) gives each page its starting
 tone, used without JavaScript. Once mounted, `hooks/use-header-over-dark.ts`
@@ -95,7 +100,7 @@ remain outside this presentation checkpoint.
 
 | Location                       | Responsibility                                                                                                              |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `app/layout.tsx`               | Local fonts, global stylesheet, root metadata, Vercel Analytics                                                             |
+| `app/layout.tsx`               | Local fonts, global stylesheet, root metadata                                                                               |
 | `app/(site)/layout.tsx`        | Renders `SiteShell` (header, skip link, main landmark, footer)                                                              |
 | `app/(site)/the-firm/page.tsx` | Thin Firm route composition and metadata; inherited no-index                                                                |
 | `app/(site)/practice-areas/`   | Hub query handling, static detail parameters and practice metadata                                                          |
@@ -416,7 +421,8 @@ with its approved desktop/mobile selection contract.
 ESLint owns linting and Prettier owns formatting/class ordering. Biome is an
 optional editor diagnostic with Tailwind parsing, not a second formatting stack.
 
-Vercel Analytics is approved and loaded in `app/layout.tsx`. New CMS, email,
+Vercel Analytics is approved and loads from
+`components/layout/cookie-notice.tsx` after a visitor accepts. New CMS, email,
 database, rate-limiting, deployment and consent work require their own approved
 scope; the plans are in `docs/integrations/`. No provider credentials or service clients belong in presentation
 components. Secondary pages, remaining homepage sections and the later motion

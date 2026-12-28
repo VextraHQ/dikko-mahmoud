@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current status, updated 27 December 2026.** This is the one page that says where the
+**Current status, updated 28 December 2026.** This is the one page that says where the
 project stands. Other documents link here instead of repeating it.
 
 ## Where we are
@@ -18,11 +18,15 @@ the firm's approval, content and access.
 | Handover                      | Editing guide done | Tutorial, training, recovery and ownership                                       |
 
 - **In the review CMS:** the site's existing content. Offices, people, practice areas, Home,
-  The Firm and Site settings were published for review on 27 December. FAQs, SME, Privacy,
-  Terms, matters and practice examples are still drafts. The three disposable
+  The Firm and Site settings were published for review on 27 December, and all 25 FAQs on
+  28 December. SME, the legal pages, matters and practice examples are still drafts. The three disposable
   samples (a person, a practice and an article) are unpublished, so Insights has no articles.
   They still show in draft preview, which has 5 people and 10 practices instead of 4 and 9.
 - **Live dataset:** empty and switched off.
+- **Hosting:** Vextra now owns the Vercel project. The existing review address
+  still works. Check the address again after the next branch deployment.
+- **Cookie Policy:** the [page, notice and visitor choices](routes/legal.md#cookie-policy-proposal)
+  are built. The wording is with the firm to review.
 - **Emails:** hosted sites never send any.
 - **Approval:** the design is approved (confirmed by Hassan, 27 December). The final text
   and the launch itself still need the firm's approval.
@@ -34,7 +38,7 @@ the firm's approval, content and access.
 
 1. The firm sends what is listed in the [delivery checklist](handover-checklist.md)
    section 3, and confirms whether it is keeping `dikkoandmahmoud.com`.
-2. Hassan prepares the [Vercel move](vercel-transfer.md).
+2. Vextra completes the [checks after the Vercel move](vercel-transfer.md#after).
 3. Follow the [launch plan](delivery-plan.md).
 
 ## Don't, without Hassan's approval
@@ -52,7 +56,7 @@ the firm's approval, content and access.
 | [Connected review](https://dikko-mahmoud-git-feat-sanity-cms-hassan-umar-hassans-projects.vercel.app)    | What is published in the review CMS; unpublished sections stay hidden |
 | [CMS at /admin](https://dikko-mahmoud-git-feat-sanity-cms-hassan-umar-hassans-projects.vercel.app/admin) | Edit and preview the drafts                                           |
 
-Every address needs a Vercel login (checked 27 December). Settings are in [environment.md](environment.md), and the
+Both links and the older site on `main` required a Vercel login on 28 December. Settings are in [environment.md](environment.md), and the
 CMS plan is in [integrations/sanity.md](integrations/sanity.md).
 
 ## Reminders

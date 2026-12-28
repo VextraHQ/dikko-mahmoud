@@ -101,8 +101,8 @@ CMS, submission service or deployment configuration was added.
   is not supplied. Contract Drafting & Reviewing has no supplied description and
   stays an explicit editorial slot. No outcomes or additional team assignments
   are inferred.
-- Only the first hub FAQ answer is supplied. The other four answers are explicit
-  editorial slots. Legal text, matter naming and source copy need client approval.
+- Only the first hub FAQ answer is supplied. The other four reuse wording from the
+  site and await the firm's review. Legal text, matter naming and source copy need client approval.
 - Global publication/content approval, other secondary pages and provider work
   remain separate. The existing user-added homepage autoplay/Analytics is preserved.
 

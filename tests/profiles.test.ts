@@ -66,7 +66,6 @@ describe("resolveProfile", () => {
     const resolved = resolveProfile("ab-mahmoud", preview);
     expect(resolved?.preview).toBe(true);
     expect(resolved?.title).toBe("Co-founder & Managing Partner");
-    expect(resolved?.personalEmail).toBe("abmahmoud@dikkoandmahmoud.com");
     expect(resolveProfile("ab-mahmoud", preview)).toEqual(resolved);
   });
 

@@ -16,9 +16,9 @@ export function OfficeMap({
 }: {
   src: string;
   title: string;
-  /** Full label for screen readers, e.g. "Show map of the Abuja office". */
+  /** Full label for screen readers, e.g. "Show Google map of the Abuja office". */
   showLabel: string;
-  /** Short visible label, e.g. "Show map". */
+  /** Short visible label, e.g. "Show Google map". */
   showAction: string;
 }) {
   const [shown, setShown] = useState(false);

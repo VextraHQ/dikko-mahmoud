@@ -30,7 +30,8 @@ with layouts suited to phones, tablets and larger screens.
 - **Legal Insights:** articles and updates with search, topic filters, author
   information, references and related reading.
 - **Contact:** office details, maps, frequently asked questions and an enquiry form.
-- **Supporting information:** SME retainer services, Privacy Policy and Terms of Use.
+- **Supporting information:** SME retainer services, Privacy Policy, Terms of
+  Use and Cookie Policy.
 
 Reading tools, sharing options and consistent navigation support the experience
 across the site.
@@ -67,7 +68,9 @@ pnpm dev
 Open [localhost:3000](http://localhost:3000). Fixture mode needs no service
 credentials; the connected review uses the settings in
 [environment.md](docs/environment.md). Use `pnpm build` to create a production
-build and `pnpm test` to run the tests.
+build and `pnpm test` to run the tests. `pnpm test:browser` checks the main
+visitor journeys in Chrome. It makes its own build with every setting empty, so
+it never reaches a real service. Run `pnpm build` again before `pnpm start`.
 
 The firm's content editor is at [localhost:3000/admin](http://localhost:3000/admin)
 when the review-only Sanity settings are configured.

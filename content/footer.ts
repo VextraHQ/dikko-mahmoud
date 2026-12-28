@@ -51,6 +51,7 @@ export const footer = {
       links: [
         { label: "Privacy policy", href: routes.privacy },
         { label: "Terms of use", href: routes.terms },
+        { label: "Cookie policy", href: routes.cookies },
       ],
     },
   ],

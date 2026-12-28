@@ -10,6 +10,7 @@
 
 # Tests and coverage
 /coverage
+/test-results/
 
 # Next.js
 /.next/

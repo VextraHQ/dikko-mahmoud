@@ -59,9 +59,8 @@ The Studio at `/admin` reads the two `NEXT_PUBLIC_SANITY_*` values in
 the dataset isn't the one that deployment may use: `production` on the live site,
 `review` everywhere else (`lib/editor/deployment.ts`, shared with the website). Both values are read as plain
 `process.env.NEXT_PUBLIC_*` expressions so Next copies them into the Studio's
-browser bundle. The Studio calls `*.api.sanity.io`, which the Report-Only
-security policy in `next.config.ts` logs but does not block; allow those hosts
-before the policy is enforced.
+browser bundle. The security policy in `next.config.ts` allows Sanity's
+addresses under `/admin` only.
 The old `/studio` address redirects to `/admin`. The allowed local origin is
 still `http://localhost:3000` because CORS uses the origin rather than the path.
 Values are handed over through a secure channel, never written in this repo.
@@ -165,14 +164,19 @@ Set for every page in `next.config.ts`.
 ### Turning the content policy on
 
 The policy is in report-only mode so it cannot break the site while it is
-checked.
+checked. The public site has a tight list. `/admin` also allows the addresses
+[Sanity requires](https://www.sanity.io/docs/studio/system-requirements).
+`pnpm test:browser` fails if a tested page asks for anything outside the list.
 
 1. Open the deployed site with the browser console open.
 2. Visit every page, open the menu, play a video, open Contact and its maps,
    send a test enquiry.
-3. If the console shows no "Content Security Policy" reports, rename the header
-   in `next.config.ts` to `Content-Security-Policy`.
-4. Any new outside service (a video host, Sanity images) is added to
+3. Sign in to the Studio at `/admin`. Upload an image, publish a sample and open
+   Website preview, with the console open.
+4. Only when neither the site nor the Studio shows a "Content Security Policy"
+   report, change `policyHeader` in `next.config.ts` to
+   `Content-Security-Policy`.
+5. Any new outside service (a video host) is added to
    the policy in the same change that adds the service.
 
 ## Search engines
@@ -194,9 +198,11 @@ checked.
 
 ## Analytics
 
-Vercel Analytics is loaded in `app/layout.tsx`. It was approved as the one
-outside service during the presentation checkpoint. The Privacy Policy must
-mention it before the site is public.
+Vercel Analytics loads only after a visitor accepts it.
+`components/layout/cookie-notice.tsx` mounts it and
+`hooks/use-analytics-choice.ts` remembers the answer
+([how it works](routes/legal.md#cookie-policy-proposal)). The Privacy Policy
+must mention it before the site is public.
 
 ## Backups and recovery
 

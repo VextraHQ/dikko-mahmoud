@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { getLegalDocument, type LegalDocument } from "@/content/legal";
 import { getPractice } from "@/content/practice-catalogue";
 import {
   prepareReviewDocuments,
@@ -131,6 +132,14 @@ export const readSiteContent = cache(async (publishedOnly = false) => {
     allowPreview,
   });
 });
+
+export async function readLegalDocument(key: LegalDocument["key"]) {
+  const review = await readSiteContent();
+  return (
+    review?.legal.find((document) => document.key === key) ??
+    getLegalDocument(key)
+  );
+}
 
 export async function getSitePractice(slug: string) {
   const review = await readSiteContent();

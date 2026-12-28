@@ -1,14 +1,14 @@
 # Where code lives
 
-| Folder        | Holds                                                        | Never holds                        |
-| ------------- | ------------------------------------------------------------ | ---------------------------------- |
-| `app/`        | Routes, layouts, metadata, global styles                     | Copy, data, reusable markup        |
-| `components/` | Markup: props in, JSX out                                    | Effects, timers, filtering records |
-| `content/`    | Copy, records and simple ready-to-render lists               | Rules that combine several domains |
-| `hooks/`      | Browser behaviour: effects, observers, media queries, state  | Markup                             |
-| `lib/`        | Pure rules and helpers; `lib/<domain>/` once a domain has 3+ | Copy or records                    |
-| `tests/`      | Vitest tests for `lib/` and `content/`                       | Real-looking sample people/clients |
-| `docs/`       | Approved intent, status and history                          | Planned work described as done     |
+| Folder        | Holds                                                                           | Never holds                        |
+| ------------- | ------------------------------------------------------------------------------- | ---------------------------------- |
+| `app/`        | Routes, layouts, metadata, global styles                                        | Copy, data, reusable markup        |
+| `components/` | Markup: props in, JSX out                                                       | Effects, timers, filtering records |
+| `content/`    | Copy, records and simple ready-to-render lists                                  | Rules that combine several domains |
+| `hooks/`      | Browser behaviour: effects, observers, media queries, state                     | Markup                             |
+| `lib/`        | Pure rules and helpers; `lib/<domain>/` once a domain has 3+                    | Copy or records                    |
+| `tests/`      | Vitest tests for `lib/` and `content/`; `tests/browser/` holds Playwright tests | Real-looking sample people/clients |
+| `docs/`       | Approved intent, status and history                                             | Planned work described as done     |
 
 ## Component folders
 

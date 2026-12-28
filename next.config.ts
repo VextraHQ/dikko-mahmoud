@@ -2,26 +2,35 @@ import type { NextConfig } from "next";
 
 // What the site is allowed to load. Sent as "Report-Only" for now: the
 // browser logs anything outside this list in its console but blocks nothing.
-// Once a full click-through of the site logs no reports, rename the header to
-// "Content-Security-Policy" to enforce it. See docs/environment.md.
-const contentPolicy = [
-  "default-src 'self'",
-  // Next.js needs inline scripts; development also needs eval for reloads.
-  `script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com https://challenges.cloudflare.com${
-    process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""
-  }`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
-  "font-src 'self'",
-  "media-src 'self'",
-  "connect-src 'self'",
-  // Office maps and the spam check on Contact. Add the video host here when a film is embedded.
-  "frame-src 'self' https://www.google.com https://challenges.cloudflare.com",
-  "frame-ancestors 'self'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "object-src 'none'",
-].join("; ");
+// docs/environment.md says what to check before enforcing it.
+const contentPolicy = (studioHosts = "") =>
+  [
+    "default-src 'self'",
+    // Next.js needs inline scripts; development also needs eval for reloads.
+    `script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com https://challenges.cloudflare.com ${studioHosts} ${
+      process.env.NODE_ENV === "development" ? "'unsafe-eval'" : ""
+    }`,
+    `style-src 'self' 'unsafe-inline' ${studioHosts}`,
+    `img-src 'self' data: blob: ${studioHosts}`,
+    `font-src 'self' ${studioHosts}`,
+    `media-src 'self' ${studioHosts}`,
+    `connect-src 'self' ${studioHosts}`,
+    // Office maps and the spam check on Contact. Add the video host here when a film is embedded.
+    `frame-src 'self' https://www.google.com https://challenges.cloudflare.com ${studioHosts}`,
+    `worker-src 'self' blob:`,
+    "frame-ancestors 'self'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "object-src 'none'",
+  ]
+    .map((rule) => rule.replace(/ +/g, " ").trim())
+    .join("; ");
+
+const policyHeader = "Content-Security-Policy-Report-Only";
+
+// The addresses Sanity lists for its Studio, which runs only under /admin.
+const studioHosts =
+  "https://*.sanity.io wss://*.sanity.io https://*.sanity-cdn.com https://sanity-cdn.com";
 
 const securityHeaders = [
   // Browsers that have visited once only ever use HTTPS afterwards.
@@ -40,7 +49,7 @@ const securityHeaders = [
     key: "Permissions-Policy",
     value: "camera=(), microphone=(), geolocation=(), browsing-topics=()",
   },
-  { key: "Content-Security-Policy-Report-Only", value: contentPolicy },
+  { key: policyHeader, value: contentPolicy() },
 ];
 
 const nextConfig: NextConfig = {
@@ -56,7 +65,13 @@ const nextConfig: NextConfig = {
     })),
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      {
+        source: "/admin/:path*",
+        headers: [{ key: policyHeader, value: contentPolicy(studioHosts) }],
+      },
+    ];
   },
   async redirects() {
     return [

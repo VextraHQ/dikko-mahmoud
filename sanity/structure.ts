@@ -4,6 +4,7 @@ import type {
   StructureResolver,
 } from "sanity/structure";
 import { BookOpen, Briefcase, Landmark } from "lucide-react";
+import { legalDocuments } from "@/content/legal";
 import { faqPlaces } from "@/lib/editor/faqs";
 import { firmPageId, legalDocumentId, smePageId } from "@/lib/editor/pages";
 import { homePageId, siteSettingsId } from "@/lib/editor/settings";
@@ -80,10 +81,12 @@ export const structure: StructureResolver = (S) =>
           "FAQs",
           faqPlaces.map((place) => pageFaqs(S, place)),
         ),
-        folder(S, "legal", "Privacy and Terms", [
-          page(S, legalDocumentId("privacy")),
-          page(S, legalDocumentId("terms")),
-        ]),
+        folder(
+          S,
+          "legal",
+          "Legal pages",
+          legalDocuments.map(({ key }) => page(S, legalDocumentId(key))),
+        ),
       ]).icon(Landmark),
       records(S, "office", "Offices"),
       page(S, siteSettingsId),

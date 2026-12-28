@@ -28,6 +28,7 @@ pnpm lint
 pnpm typecheck
 pnpm test
 pnpm build   # at handoffs and route/layout/config/dependency changes
+pnpm test:browser   # makes its own build with every setting empty
 ```
 
 Use the dev server and targeted formatting while iterating visually. Record

@@ -89,6 +89,7 @@ const listQuery = `*[_type in $types]{
   _type == "insight" && !(_id in path("drafts.**")) => {
     "body": null,
     "references": null,
+    "textImages": body[_type == "articleImage"].image,
     "wordCount": length(string::split(${articleText}, " ")[@ != ""])
   }
 }`;

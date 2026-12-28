@@ -17,6 +17,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:browser": "playwright test",
     "knip": "knip",
     "email:dev": "ln -sfn ../../../public/brand components/email/previews/static && email dev --dir components/email/previews --port 3030",
     "log:archive": "node scripts/archive-log.mjs",
@@ -55,6 +56,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@react-email/ui": "^6.11.21",
     "@tailwindcss/postcss": "^4",
     "@tailwindcss/typography": "^0.5.20",

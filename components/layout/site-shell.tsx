@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { CookieNotice } from "@/components/layout/cookie-notice";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { PreviewBanner } from "@/components/layout/preview-banner";
@@ -46,6 +47,7 @@ export function SiteShell({
       </main>
       <SiteFooter />
       {showNotice && <PreviewBanner />}
+      <CookieNotice />
     </div>
   );
 }

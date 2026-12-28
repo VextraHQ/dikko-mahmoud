@@ -10,7 +10,7 @@ type LegalSection = {
 };
 
 export type LegalDocument = {
-  key: "privacy" | "terms";
+  key: "privacy" | "terms" | "cookies";
   title: string;
   description: string;
   path: string;
@@ -34,6 +34,15 @@ export const legalDocuments: LegalDocument[] = [
     title: "Terms of Use",
     description: "Terms for using the Dikko & Mahmoud website.",
     path: routes.terms,
+    publicationStatus: "pending",
+    approvedUpdatedAt: null,
+    sections: [],
+  },
+  {
+    key: "cookies",
+    title: "Cookie Policy",
+    description: "How the Dikko & Mahmoud website uses cookies.",
+    path: routes.cookies,
     publicationStatus: "pending",
     approvedUpdatedAt: null,
     sections: [],

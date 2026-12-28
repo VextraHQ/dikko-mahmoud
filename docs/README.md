@@ -41,7 +41,7 @@ small so a developer or agent can resume work without relying on chat history.
 | `routes/insights.md`         | Insights listing and articles, CMS contract, reading experience                      |
 | `routes/contact.md`          | Contact page and enquiry form: approved spec, states, preview submission             |
 | `routes/sme-retainer.md`     | SME retainer page and its two tracks                                                 |
-| `routes/legal.md`            | Privacy Policy and Terms of Use: approval rules                                      |
+| `routes/legal.md`            | Privacy, Terms and Cookie Policy: approval, choices                                  |
 | `routes/system-pages.md`     | 404 and error pages: where each one appears                                          |
 | `routes/careers.md`          | Careers: not built; what is needed first                                             |
 | `insights-media.md`          | Stock-photo sources, delivery dimensions and image crop review                       |

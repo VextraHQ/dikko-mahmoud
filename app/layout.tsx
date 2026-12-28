@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
-import { Analytics } from "@vercel/analytics/next";
-
 import { fontVariables } from "./fonts";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
@@ -16,7 +14,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         {children}
         <Toaster />
-        <Analytics />
       </body>
     </html>
   );

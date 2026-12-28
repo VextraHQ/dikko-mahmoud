@@ -85,15 +85,15 @@ the site.
 `legalDocument` and `faq`. Their adapters are `settings.ts`, `pages.ts` and
 `faqs.ts` in `lib/editor/`.
 
-| Record            | Editors own                                                                           | Stays in code                                                                     |
-| ----------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Office            | Name, link key, note, address, phone, map position                                    | The dialling number, worked out from the phone number                             |
-| Site settings     | General email, hours, offices in one line, office order, footer text, social profiles | Footer links, navigation, where enquiries are delivered                           |
-| Home page         | The top slides, and the order of featured articles, people (up to four) and practices | Firm story, all headings and the slide layout: Home is on visual hold             |
-| The Firm          | Top of page, figures, story, journey, values, working with us, our presence           | Small labels, the people section and advisory groups, which await the firm's list |
-| SME retainer      | Headings, introduction, and a description and services for the two tracks             | The track names, the "awaiting confirmation" notes and the enquiry button         |
-| Privacy and Terms | Short description, date and sections                                                  | Title and address; the page shows no text until it is published                   |
-| FAQ               | Page (or one practice area page), question, answer, order and an optional image       | Each page's FAQ heading; practice pages reuse the shared FAQ heading              |
+| Record        | Editors own                                                                           | Stays in code                                                                     |
+| ------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Office        | Name, link key, note, address, phone, map position                                    | The dialling number, worked out from the phone number                             |
+| Site settings | General email, hours, offices in one line, office order, footer text, social profiles | Footer links, navigation, where enquiries are delivered                           |
+| Home page     | The top slides, and the order of featured articles, people (up to four) and practices | Firm story, all headings and the slide layout: Home is on visual hold             |
+| The Firm      | Top of page, figures, story, journey, values, working with us, our presence           | Small labels, the people section and advisory groups, which await the firm's list |
+| SME retainer  | Headings, introduction, and a description and services for the two tracks             | The track names, the "awaiting confirmation" notes and the enquiry button         |
+| Legal pages   | Short description, date and sections                                                  | Title and address; the page shows no text until it is published                   |
+| FAQ           | Page (or one practice area page), question, answer, order and an optional image       | Each page's FAQ heading; practice pages reuse the shared FAQ heading              |
 
 - An office exists once. Site settings picks and orders offices; people point to
   the same records. Home's own sections list no offices, so it has no office field.
@@ -101,7 +101,7 @@ the site.
   published.
 - A blank optional image keeps the current picture. A Firm section missing any of
   its text comes back as null rather than half filled.
-- Home, Site settings, The Firm, SME retainer, Privacy Policy and Terms of Use are
+- Home, Site settings, The Firm, SME retainer and the legal pages (Privacy, Terms and Cookie Policy) are
   Sanity "singletons" ([`fixed-documents.ts`](fixed-documents.ts)): one fixed ID
   each, outside the Create menu, with no Duplicate, Unpublish or Delete.
 - FAQs are listed by page. A FAQ started from a page's list already has that page
@@ -189,7 +189,7 @@ editing links.
 
 - **Menu** ([`structure.ts`](structure.ts)): Home, Insights, People, Practice areas
   and Matters and clients come first. Firm information holds The Firm, SME
-  retainer, FAQs and legal text. Offices, Site settings and the Editing guide are
+  retainer, FAQs and legal pages. Offices, Site settings and the Editing guide are
   last.
 - **Publishing** is Sanity's own: draft and published states, badges, Publish,
   Discard changes, Unpublish and version history. On Sanity's Free plan

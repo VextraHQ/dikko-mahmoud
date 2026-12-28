@@ -170,6 +170,7 @@ describe("legal preview gates", () => {
   it("finds each legal document by key and fails clearly for a missing one", () => {
     expect(getLegalDocument("privacy").path).toBe(routes.privacy);
     expect(getLegalDocument("terms").path).toBe(routes.terms);
+    expect(getLegalDocument("cookies").path).toBe(routes.cookies);
     expect(() => getLegalDocument("missing" as LegalDocument["key"])).toThrow(
       'Legal document "missing" is not defined.',
     );

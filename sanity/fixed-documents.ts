@@ -1,3 +1,4 @@
+import { legalDocuments } from "@/content/legal";
 import { firmPageId, legalDocumentId, smePageId } from "@/lib/editor/pages";
 import { homePageId, siteSettingsId } from "@/lib/editor/settings";
 
@@ -14,16 +15,11 @@ export const fixedDocuments = [
   },
   { documentId: firmPageId, schemaType: "firmPage", title: "The Firm" },
   { documentId: smePageId, schemaType: "smePage", title: "SME retainer" },
-  {
-    documentId: legalDocumentId("privacy"),
+  ...legalDocuments.map(({ key, title }) => ({
+    documentId: legalDocumentId(key),
     schemaType: "legalDocument",
-    title: "Privacy Policy",
-  },
-  {
-    documentId: legalDocumentId("terms"),
-    schemaType: "legalDocument",
-    title: "Terms of Use",
-  },
+    title,
+  })),
 ];
 
 export const fixedTypes = [

@@ -88,7 +88,7 @@ describe("Studio menu, built by Sanity without a project", () => {
       "The Firm",
       "SME retainer",
       "FAQs",
-      "Privacy and Terms",
+      "Legal pages",
     ]);
     expect(titles(open(firm, "FAQs"))).toEqual([
       "Home",
@@ -98,9 +98,10 @@ describe("Studio menu, built by Sanity without a project", () => {
       "Contact",
       "Practice area pages",
     ]);
-    expect(titles(open(firm, "Privacy and Terms"))).toEqual([
+    expect(titles(open(firm, "Legal pages"))).toEqual([
       "Privacy Policy",
       "Terms of Use",
+      "Cookie Policy",
     ]);
   });
 

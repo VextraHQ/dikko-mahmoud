@@ -18,6 +18,7 @@ describe("CMS preview destinations", () => {
       routes.smeRetainer,
       routes.privacy,
       routes.terms,
+      routes.cookies,
     ])
       expect(isReviewPreviewPath(route)).toBe(true);
   });

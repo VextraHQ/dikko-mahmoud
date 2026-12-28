@@ -1,52 +1,37 @@
 # Moving the Vercel project to Vextra
 
-**Status: planned, nothing moved.** Hassan's personal Vercel team (Hobby) holds the
-project today. Checked against Vercel's
-[transfer guide](https://vercel.com/docs/projects/transferring-projects) on
-25 December 2026.
-
-The transfer keeps deployments, environment settings, the GitHub link, security
-settings and Web Analytics. Logs, usage history and integrations don't move. It takes up
-to ten minutes, without downtime. Don't push or edit settings while it runs.
-
-## Before
-
-- [ ] Create or join Vextra's Vercel team, with a payment method. Hassan must own the
-      current team and be a member of the new one.
-- [ ] Choose the plan. A Hobby team can't deploy from a private GitHub organisation
-      repository, and can only roll back to the previous release.
-- [x] **Access protection:** every address asks for a login (27 December). Keep
-      **All Deployments**; Standard Protection would open `dikko-mahmoud.vercel.app` again.
-- [ ] Note the current settings: production branch (`main`), protection, and the six
-      Sanity settings, which exist only for the `feat/sanity-cms` branch.
-- [ ] Check that the secret values are also stored safely outside Vercel.
-- [ ] Agree a quiet time with no pushes, content edits or client review.
-
-## Move
-
-- [ ] Vercel → project **Settings → General → Transfer Project**. Keep the project name.
+Hassan transferred the existing project to [Vextra](https://vercel.com/vextra1/dikko-mahmoud).
+The [28 December check](implementation-log.md#2026-12-28--vercel-transfer-check-and-cookie-policy-proposal)
+confirmed the project ID stayed the same. See the [roadmap](roadmap.md) for the
+current review links and Vercel's [transfer guide](https://vercel.com/docs/projects/transferring-projects)
+for the transfer procedure.
 
 ## After
 
-- [ ] **Access protection:** open every address signed out. Each must ask for a login.
+- [x] **Access protection:** the main address, old partner profile, review site,
+      Contact, `/admin` and both deployment URLs required login after transfer.
+      Keep all deployments protected until launch approval.
+- [x] **Environment settings:** all six Sanity settings are still scoped to
+      Preview on `feat/sanity-cms`. Names and scope were checked without revealing values.
+- [x] **This computer:** relinked to `vextra1/dikko-mahmoud` on 28 December. The
+      project ID is unchanged.
+- [ ] **Recovery:** confirm secure backup of the settings and recovery contacts.
 - [ ] **Reviewers:** give Mustapha and the firm's reviewers access again if they lost it.
-- [ ] **GitHub:** check that Vercel's GitHub app can read `VextraHQ/dikko-mahmoud` and
-      that a push to `feat/sanity-cms` deploys. Only then make the repository private, and
-      only on a Pro team. Check another push deploys.
-- [ ] **Environment settings:** confirm all six are still there, on the same branch.
-- [ ] **Review links:** branch addresses contain the team's name, so expect new ones. Test
-      the old links, then update `roadmap.md` and `environment.md` and send the firm the
-      new ones.
-- [ ] **Sanity CORS:** add the new review address, with credentials allowed. Keep the old
-      one until everything below passes.
-- [ ] **Draft preview:** sign in at `/admin` on the new address, open a draft in Website
+- [ ] **GitHub:** verify an authorised branch push deploys to Vextra. Confirm
+      [private repository support](https://vercel.com/docs/git) and author access
+      before making the repository private with Hassan's approval. Retest deployment.
+- [ ] **Review links:** after the next push, check which branch address serves
+      the new commit. The inherited alias still contains the previous team name.
+      If it changes, update the roadmap, environment guide and reviewer links.
+- [ ] **Sanity CORS:** if the address changes, allow the new origin with credentials.
+      Keep the current one until the replacement passes all checks.
+- [ ] **Draft preview:** sign in at `/admin` on the verified address, open a draft in Website
       preview, then use Leave preview.
-- [ ] **Webhook:** change **Protected review website refresh** to the new address, ending
+- [ ] **Webhook:** verify **Protected review website refresh** points to the current address, ending
       `/api/sanity/revalidate`. Check that the `x-vercel-protection-bypass` value still
       works. Publish and unpublish a sample: Sanity must show a 200 response and the page
       must change.
-- [ ] **This computer:** link the project folder to the new team.
-- [ ] Remove the old CORS address and any access nobody needs.
+- [ ] Remove any superseded CORS addresses and unused access after verification.
 
 ## Rollback
 

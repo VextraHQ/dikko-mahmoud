@@ -13,7 +13,12 @@ describe("headerTone", () => {
   });
 
   it("uses light chrome for SME and legal reading pages", () => {
-    for (const route of [routes.smeRetainer, routes.privacy, routes.terms])
+    for (const route of [
+      routes.smeRetainer,
+      routes.privacy,
+      routes.terms,
+      routes.cookies,
+    ])
       expect(headerTone(route)).toBe("light");
   });
 

@@ -11,7 +11,8 @@ detailed decisions and evidence.
 ## 1. Page layouts and shared features already built
 
 - [x] Home, The Firm, nine practice pages and hub, People and profiles,
-      Insights and downloads, selected matters, Contact, SME, Privacy and Terms.
+      Insights and downloads, selected matters, Contact, SME, Privacy, Terms and
+      Cookie Policy.
 - [x] Responsive navigation and footer, directory and article filters,
       sharing, office maps, enquiry form, accessibility and SEO foundations.
 - [x] Presentation and connected CMS review environments are protected and
@@ -34,6 +35,10 @@ detailed decisions and evidence.
       header/preferred-office-field change.
 - [ ] Confirm firm information, figures, story, logo/brand, Home and Firm copy,
       FAQs, SME descriptions and approved Privacy/Terms text and dates.
+- [ ] Review the [proposed Cookie Policy and visitor choices](routes/legal.md#cookie-policy-proposal)
+      with the firm. Confirm the notice, which tools need permission, how long
+      preferences last, the privacy contact and the effective date. Keep the
+      draft unpublished until the firm approves it.
 - [ ] Confirm the complete office list (Abuja, Kano and Lagos liaison office
       in the draft), address, phone, email, hours, map pin and social links.
 - [ ] Provide or confirm up to 30 website profiles: names, positions,
@@ -61,6 +66,24 @@ detailed decisions and evidence.
       [media-review.md](media-review.md) for asset preparation.
 - [ ] Verify selected matters, client logos and related links follow the firm's
       consent decisions; restore eligible sections only when approved.
+- [x] Keep malformed imported Insights out of listings and the sitemap if
+      their article page cannot render. Cover the incomplete image case in
+      `tests/content-scale.test.ts`.
+- [x] Remove the unconfirmed partner email from source and review notes.
+- [ ] The same address is still on `main` and in Git history; decide with
+      repository visibility. Codex confirmed it is not in the CMS profiles
+      (28 December).
+- [x] Add the Cookie Policy to the existing legal pages, footer and CMS, with
+      the notice and Cookie settings. Accepting, declining and withdrawing are
+      tested on desktop and phone ([`tests/browser/`](../tests/browser/cookies.spec.ts)),
+      including when the browser cannot save the answer.
+- [x] Keep the browser tests away from real Upstash, Turnstile, Resend and Sanity
+      settings.
+- [ ] On the hosted site, check storage and requests with the live Turnstile
+      keys and Vercel Analytics before the policy names any cookie.
+- [ ] Test the security policy with a Studio image upload and publish, then
+      [enforce it](environment.md#turning-the-content-policy-on).
+- [ ] Confirm the GitHub checks pass on the first push.
 
 ## 5. Sanity integration and migration
 
@@ -83,7 +106,7 @@ detailed decisions and evidence.
       25 FAQs, and the Home, The Firm, SME, Privacy, Terms and Site settings records.
       The 27 demo articles and temporary images were left out. Offices, people,
       practices, Home, The Firm and Site settings were published for review on
-      27 December; the rest are still drafts.
+      27 December, and all 25 FAQs on 28 December. The rest are still drafts.
 - [x] Home's top slides and the firm's figures can be edited in the CMS, and are
       published there for review (27 December).
 - [ ] **Before publishing real content or adding confidential material,** get the firm's
@@ -98,6 +121,9 @@ detailed decisions and evidence.
       with published review records becoming readable then.
 - [ ] By 21 January, get the firm's agreement above or unpublish anything it hasn't
       approved.
+- [ ] Before removing a read token, verify public reads return the intended
+      records and private reads still require credentials. Check signed-in
+      draft preview separately. [Review check on 28 December](implementation-log.md#2026-12-28--vercel-transfer-check-and-cookie-policy-proposal).
 - [ ] Delete the three REVIEW SAMPLE drafts before client training, once Hassan says yes.
       Visitors can't see them, but draft preview still shows them.
 - [ ] Confirm account ownership, who is an Administrator and the asset access
@@ -107,7 +133,8 @@ detailed decisions and evidence.
 - [x] Unpublishing a matter, client or practice example clears it from the website
       even while Sanity cannot be read; ordinary updates keep the last good copy
       (24 December, outage tested locally; normal publishing checked on the review site).
-- [ ] The firm checks and completes the drafts: 8 FAQ answers, 8 practice pages, photos,
+- [ ] The firm checks and completes the drafts: the published FAQ
+      answers, 8 practice pages, photos,
       SME descriptions, Privacy and Terms, and whether A.B. Mahmoud's email is public (it
       was left out of the draft).
 - [ ] Add what the firm supplies, up to 30 profiles, five Insights and six approved
@@ -166,7 +193,10 @@ See [email integration](integrations/email.md) and [environment settings](enviro
       Preserve existing email service during any DNS changes.
 - [x] Login protection covers every address, including the older site on `main`
       (27 December, checked signed out).
-- [ ] Move the Vercel project to Vextra ([transfer checklist](vercel-transfer.md)).
+- [x] Move the Vercel project to Vextra. [Verified on 28 December](implementation-log.md#2026-12-28--vercel-transfer-check-and-cookie-policy-proposal).
+- [ ] Finish the [post-transfer checks](vercel-transfer.md#after). Verify the
+      next branch deployment, signed-in preview and refresh,
+      and confirm repository privacy and reviewer access.
 - [ ] Obtain old-site backup, public URL inventory and access; prepare up to
       25 agreed permanent redirects. Verify each destination and updated links.
 - [x] `/admin` opens only the dataset its deployment may use, and a misspelled or
@@ -206,6 +236,6 @@ separate agreement.
 
 ## Recommended order from here
 
-Follow the [launch plan](delivery-plan.md). For the firm's review, open the drafts through
-`/admin` and Website preview: signing in to the review site alone doesn't show drafts. For a
-plain link, use the presentation site. Start with one lawyer profile.
+Follow the [launch plan](delivery-plan.md). For the firm's review, use the
+[connected review site](roadmap.md#review-sites) for published records. Open
+drafts through `/admin` and Website preview. Start with one lawyer profile.

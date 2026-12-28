@@ -98,7 +98,6 @@ export const profiles: readonly PersonProfile[] = [
       "Corporate governance",
       "Public policy & government advisory",
     ],
-    links: [{ platform: "email", value: "abmahmoud@dikkoandmahmoud.com" }],
   },
   {
     personId: "bello-aminu-abdullahi",

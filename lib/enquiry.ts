@@ -9,6 +9,9 @@ import { practiceIndex } from "@/content/practice-index";
 // The Contact form's rules, shared by the form (in the browser) and the
 // Server Action (on the server), so both check exactly the same things.
 
+// Zod otherwise tries to run generated code, which the security policy refuses.
+z.config({ jitless: true });
+
 const reasonIds = enquiryReasons.map((reason) => reason.id) as [
   EnquiryReasonId,
   ...EnquiryReasonId[],

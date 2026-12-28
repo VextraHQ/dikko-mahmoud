@@ -5,6 +5,7 @@ import {
   getInsight,
   getInsightListing,
   getSiteHomeInsights,
+  getSiteRelatedInsights,
   getSiteSitemapEntries,
 } from "@/lib/insights/repository";
 import { pickRelatedPeople } from "@/lib/people/profiles";
@@ -33,6 +34,17 @@ const paragraph = (value: string) => ({
   markDefs: [],
   children: [{ _type: "span", _key: "span", text: value, marks: [] }],
 });
+
+const textImage = (image: object) => ({
+  _type: "articleImage",
+  _key: "image",
+  image,
+});
+const finishedImage = {
+  asset: { _ref: "image-abc123-1200x800-jpg" },
+  alt: "Sample image",
+  credit: "Sample credit",
+};
 
 const people = numbers(150).map((n) => ({
   _type: "person",
@@ -86,8 +98,15 @@ const articles = numbers(500).map((n) => ({
   practices: [{ _ref: "practice-1" }],
   body: [
     paragraph(n === 321 ? `${text(1_500)} zebra` : text(1_501)),
-    { _type: "articleImage", _key: "image", image: {} },
-  ].slice(0, n === 7 ? 2 : 1),
+    ...(n === 7 ? [textImage({ ...finishedImage, asset: undefined })] : []),
+    ...(n === 8 ? [textImage(finishedImage)] : []),
+  ],
+}));
+const listedArticles = articles.map(({ body, ...article }) => ({
+  ...article,
+  body: null,
+  wordCount: 1501,
+  textImages: body.flatMap((block) => ("image" in block ? [block.image] : [])),
 }));
 const home = {
   _type: "homePage",
@@ -126,7 +145,7 @@ function answer(url: URL) {
     ...practices,
     ...matters,
     home,
-    ...articles.map((article) => ({ ...article, body: null, wordCount: 1501 })),
+    ...listedArticles,
     ...(isRaw ? draftArticles : []),
   ].filter((item) => param("types").includes((item as typeof home)._type));
 }
@@ -158,14 +177,14 @@ afterEach(() => {
 describe("a site with hundreds of records", () => {
   it("lists every article without reading any article's text", async () => {
     const page = await getInsightListing({ page: "2" });
-    expect(page).toMatchObject({ total: 500, totalPages: 56, page: 2 });
+    expect(page).toMatchObject({ total: 499, totalPages: 56, page: 2 });
     expect(page.items).toHaveLength(9);
     expect(page.items[0]).toMatchObject({
       title: "Sample article 491",
       readTimeMinutes: 8,
     });
     expect((await getSiteHomeInsights())?.feature.id).toBe("article-9");
-    expect(await getSiteSitemapEntries()).toHaveLength(500);
+    expect(await getSiteSitemapEntries()).toHaveLength(499);
     expect(articleReads).toEqual([]);
     expect(textReads).toBe(0);
   });
@@ -184,10 +203,27 @@ describe("a site with hundreds of records", () => {
     expect(articleReads).toEqual(["article-9"]);
   });
 
-  it("has no page for an unknown article or one it can't show", async () => {
+  it("has no page for an unknown article", async () => {
     expect(await getInsight("missing")).toBeNull();
     expect(articleReads).toEqual([]);
-    expect(await getInsight("article-7")).toBeNull();
+  });
+
+  it("leaves an article with a broken image out everywhere, not its neighbour", async () => {
+    const articleIds = ["article-7", "article-8"];
+    const pages = await Promise.all(articleIds.map((id) => getInsight(id)));
+    expect(pages.map((page) => page?.id)).toEqual([undefined, "article-8"]);
+
+    const sitemap = (await getSiteSitemapEntries()).map(({ id }) => id);
+    const listed = await getInsightListing({ sort: "oldest" });
+    const found = await getInsightListing({ q: "sample article 7" });
+    const related = await getSiteRelatedInsights({
+      ...pages[1]!,
+      id: "article-9",
+    });
+    expect(articleIds.map((id) => sitemap.includes(id))).toEqual([false, true]);
+    expect(listed.items.map(({ id }) => id)).toContain("article-8");
+    for (const { items } of [listed, found, { items: related }])
+      expect(items.map(({ id }) => id)).not.toContain("article-7");
   });
 
   it("finds a word that appears only in one article's text", async () => {

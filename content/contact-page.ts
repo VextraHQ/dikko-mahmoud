@@ -178,6 +178,6 @@ export const contactOffices = {
   officeLabel: "Office",
   directions: "Get directions",
   mapTitle: (city: string) => `Map of the ${city} office`,
-  showMap: "Show map",
-  showMapLabel: (city: string) => `Show map of the ${city} office`,
+  showMap: "Show Google map",
+  showMapLabel: (city: string) => `Show Google map of the ${city} office`,
 };

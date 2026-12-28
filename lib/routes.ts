@@ -28,6 +28,7 @@ export const routes = {
   smeRetainer: "/sme-retainer",
   privacy: "/privacy-policy",
   terms: "/terms-of-use",
+  cookies: "/cookie-policy",
 } as const;
 
 /**
@@ -44,6 +45,7 @@ export const launchedRoutes: readonly string[] = [
   routes.smeRetainer,
   routes.privacy,
   routes.terms,
+  routes.cookies,
   routes.insights,
   routes.contact,
   ...(awardsEnabled &&
@@ -83,6 +85,7 @@ export function isReviewPreviewPath(path: string) {
       routes.smeRetainer,
       routes.privacy,
       routes.terms,
+      routes.cookies,
     ].some((route) => route === path) ||
     [
       routes.insights,
