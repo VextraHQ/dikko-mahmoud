@@ -152,9 +152,7 @@ export const enquiryForm = {
     heading: (name: string) => `Thank you, ${name}.`,
     testNotes: {
       simulated: "Test complete. No email was sent.",
-      test: "Test complete. The emails went to the test inbox, not to the firm.",
-      "test-without-receipt":
-        "Test complete. The enquiry went to the test inbox, not to the firm. We couldn’t confirm that the visitor’s receipt was sent.",
+      test: "Test complete. Emails go to the test inbox, not to the firm.",
     },
     summary: "Your enquiry",
     about: "About",

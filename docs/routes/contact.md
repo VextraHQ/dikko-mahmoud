@@ -2,8 +2,8 @@
 
 Status: layout approved by the user on 12 November 2026 from the interactive
 wireframe (designer's look, Codex's behaviour, reason-first topic picker). The
-page and form are built for the no-index preview. Nothing is sent: the delivery
-workflow runs with simulated services (see "Delivery").
+page and form are built for the no-index preview. Nothing reaches the firm before
+launch (see "Delivery").
 
 Approved wireframe: https://claude.ai/artifact/7pDBPikTonXoHnRH4uBF3B
 
@@ -162,8 +162,8 @@ field by mistake, the form clears it and offers "Try again".
 ## Delivery
 
 The firm notification, visitor receipt, spam check, rate limit, timeouts and
-duplicate protection are built. Live sending is built too and waits for its keys. Real Turnstile and Upstash keys
-work locally; the review site still needs them, and it simulates email delivery. See
+duplicate protection are built. Live sending waits for its keys. Review and local testing
+default to one test inbox or simulation. Local `EMAIL_MODE=live` enables real recipients. See
 [integrations/email.md](../integrations/email.md).
 
 ## Verification
@@ -184,4 +184,4 @@ Built locally with fixtures; the page still reads `content/`. Field ownership is
 
 ## Connected review
 
-Connected review mode reads Site settings, office records and Contact FAQs from Sanity. The enquiry form uses the published practice catalogue, including server validation, while delivery there remains simulated. The temporary Resend key is kept in the local environment.
+Connected review mode reads Site settings, office records and Contact FAQs from Sanity. The enquiry form uses the published practice catalogue, including server validation, while delivery there never reaches the firm.

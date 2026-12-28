@@ -18,11 +18,12 @@ then Vercel's address, then the fallback in `content/site.ts`.
 
 The enquiry form (`integrations/email.md`):
 
-| Variable                                                   | For                         | When empty                                                                                                                                          |
-| ---------------------------------------------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`   | Spam check                  | Cloudflare's test keys, which always pass. The live site refuses.                                                                                   |
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`       | Rate limit and safe retries | Kept in memory. The live site refuses.                                                                                                              |
-| `RESEND_API_KEY`, `ENQUIRY_TO_EMAIL`, `ENQUIRY_FROM_EMAIL` | Enquiry email               | The live site refuses unless all three are set. Review sites always simulate. `pnpm dev` with the first two sends tests to `ENQUIRY_TO_EMAIL` only. |
+| Variable                                                   | For                                                              | When empty                                                                                   |
+| ---------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`   | Spam check                                                       | Cloudflare's test keys, which always pass. The live site refuses.                            |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`       | Rate limit and safe retries                                      | Kept in memory. The live site refuses.                                                       |
+| `EMAIL_MODE`                                               | [Local email testing](integrations/email.md#checking-it-locally) | Defaults to `test`. Local options are `simulated`, `test` and `live`. Leave unset on Vercel. |
+| `RESEND_API_KEY`, `ENQUIRY_TO_EMAIL`, `ENQUIRY_FROM_EMAIL` | Enquiry email                                                    | Live delivery requires all three. Test delivery needs the first two or it simulates sending. |
 
 "Refuses" means the form says it couldn't send and offers the firm's email address.
 Set each pair together: test and real Turnstile keys don't work with each other.
@@ -65,7 +66,7 @@ The old `/studio` address redirects to `/admin`. The allowed local origin is
 still `http://localhost:3000` because CORS uses the origin rather than the path.
 Values are handed over through a secure channel, never written in this repo.
 
-The [review site](https://dikko-mahmoud-git-feat-sanity-cms-hassan-umar-hassans-projects.vercel.app)
+The [review site](https://dikko-mahmoud-git-feat-sanity-cms-vextra1.vercel.app)
 redirects signed-out visitors to Vercel authentication. Use it to edit or test publishing.
 
 ### Review refresh webhook
@@ -139,8 +140,16 @@ follows the same rule:
 | `NEXT_PUBLIC_SANITY_PROJECT_ID`                                                 | The firm's project                               |
 | `SANITY_API_READ_TOKEN`, `SANITY_API_PREVIEW_TOKEN`, `SANITY_REVALIDATE_SECRET` | New values for production, never the review ones |
 
-Production needs its own webhook, with the filter and projection above, and the
-live address as an allowed Studio origin. The live site refuses the review
+At launch, once the firm confirms its domain:
+
+1. Add the domain to the Turnstile widget and verify the sending domain in Resend.
+2. Add the domain and its `www` version to the Vercel project, then change the DNS.
+   Keep the firm's email records.
+3. Add the exact live address to Sanity's CORS origins, with credentials.
+4. Create a second webhook for the `production` dataset, with the filter and projection
+   above, the live address and its own secret. Keep the review one.
+
+The live address isn't needed in Sanity before then. The live site refuses the review
 dataset, and every other deployment refuses production.
 
 With `SANITY_CONTENT_MODE` empty the site uses `content/`. A misspelled mode stops

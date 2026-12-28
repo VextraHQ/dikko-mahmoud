@@ -60,7 +60,7 @@ async function enquiryDetails(input: unknown) {
 
 /**
  * Receives a Contact enquiry. Only the live site emails the firm and the
- * visitor. Details: docs/integrations/email.md.
+ * visitor; other sites use a test inbox. Details: docs/integrations/email.md.
  */
 export async function submitEnquiry(
   input: unknown,
@@ -98,14 +98,8 @@ export async function submitEnquiry(
     );
     return { status: "uncertain" };
   }
-  const receiptFailed = outcome.receipt === "failed";
-  if (receiptFailed) {
+  if (outcome.receipt === "failed") {
     console.warn(`Enquiry ${outcome.id.slice(0, 12)}: receipt not sent`);
   }
-  const mode = deliveryMode();
-  if (mode !== "test") return { status: "received", delivery: mode };
-  return {
-    status: "received",
-    delivery: receiptFailed ? "test-without-receipt" : "test",
-  };
+  return { status: "received", delivery: deliveryMode() };
 }

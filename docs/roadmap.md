@@ -11,14 +11,14 @@ with what is ready and add the rest through the CMS. Unfinished sections stay vi
 their notices, at the firm's request, so the firm can see what it still has to supply. The
 website and CMS are on `feat/sanity-cms`.
 
-| Part                          | Status                  | What's left                                                                        |
-| ----------------------------- | ----------------------- | ---------------------------------------------------------------------------------- |
-| Foundation, design and motion | Built for review        | The firm's own photographs. Home is on visual hold.                                |
-| Website pages                 | Built for review        | Final text, profiles, permissions, SME/legal wording, office details               |
-| Review CMS                    | Working                 | The firm checks the drafts and supplies what is missing                            |
-| Enquiry form and emails       | Built, waiting for keys | Keys in Vercel, sending domain, the firm's confirmed inbox and one real email test |
-| Live site                     | Not started             | Approved content, domain, live dataset, final checks and written launch approval   |
-| Handover                      | Editing guide done      | Tutorial, training, recovery and ownership                                         |
+| Part                          | Status                        | What's left                                                                                              |
+| ----------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Foundation, design and motion | Built for review              | The firm's own photographs. Home is on visual hold.                                                      |
+| Website pages                 | Built for review              | Final text, profiles, permissions, SME/legal wording, office details                                     |
+| Review CMS                    | Working                       | The firm checks the drafts and supplies what is missing                                                  |
+| Enquiry form and emails       | Built, waiting for the domain | Hosted test with the real spam check, sending domain, the firm's confirmed inbox and one real email test |
+| Live site                     | Not started                   | Approved content, domain, live dataset, final checks and written launch approval                         |
+| Handover                      | Editing guide done            | Tutorial, training, recovery and ownership                                                               |
 
 - **In the review CMS:** the site's existing content. Offices, people, practice areas, Home,
   The Firm and Site settings were published for review on 27 December, and all 25 FAQs on
@@ -26,11 +26,12 @@ website and CMS are on `feat/sanity-cms`.
   samples (a person, a practice and an article) are unpublished, so Insights has no articles.
   They still show in draft preview, which has 5 people and 10 practices instead of 4 and 9.
 - **Live dataset:** empty and switched off.
-- **Hosting:** Vextra now owns the Vercel project. The existing review address
-  still works. Check the address again after the next branch deployment.
+- **Hosting:** Vextra owns the Vercel project, and a push to the branch deploys there. The
+  review address changed with the move; use the links below. GitHub's checks pass.
 - **Cookie Policy:** the [page, notice and visitor choices](routes/legal.md#cookie-policy-proposal)
   are built. The wording is with the firm to review.
-- **Emails:** the live site will send once its keys are added. Review sites never send.
+- **Emails:** production needs its keys. Review uses one test inbox or simulation.
+  Local testing defaults to the same behaviour and can [opt into real recipients](integrations/email.md#checking-it-locally).
 - **Approval:** the design is approved (confirmed by Hassan, 27 December). The final text
   and the launch itself still need the firm's approval.
 - **On hold at the firm's request:** Careers and Awards.
@@ -41,9 +42,10 @@ website and CMS are on `feat/sanity-cms`.
 
 1. The firm answers the five launch questions in the [launch plan](delivery-plan.md#what-the-firm-gives-us-first).
    The rest of the [delivery checklist](handover-checklist.md) section 3 can follow through the CMS.
-2. Hassan settles commercial Vercel hosting before the trial ends on 11 January, then
-   approves the push. GitHub stays public (Hassan, 28 December).
-3. Vextra completes the [checks after the Vercel move](vercel-transfer.md#after).
+2. Vextra finishes the [checks after the Vercel move](vercel-transfer.md#after): one
+   contact form test with the real spam check, and test emails from the review site.
+3. The Vercel trial ends on 11 January; the project stays on Vextra's hosting (Hassan,
+   28 December). GitHub stays public.
 4. Follow the [launch plan](delivery-plan.md), then merge to `main`.
 
 ## Don't, without Hassan's approval
@@ -56,10 +58,10 @@ website and CMS are on `feat/sanity-cms`.
 
 ## Review sites
 
-| Site                                                                                                     | Shows                                                                 |
-| -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| [Connected review](https://dikko-mahmoud-git-feat-sanity-cms-hassan-umar-hassans-projects.vercel.app)    | What is published in the review CMS; unpublished sections stay hidden |
-| [CMS at /admin](https://dikko-mahmoud-git-feat-sanity-cms-hassan-umar-hassans-projects.vercel.app/admin) | Edit and preview the drafts                                           |
+| Site                                                                                | Shows                                                                 |
+| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| [Connected review](https://dikko-mahmoud-git-feat-sanity-cms-vextra1.vercel.app)    | What is published in the review CMS; unpublished sections stay hidden |
+| [CMS at /admin](https://dikko-mahmoud-git-feat-sanity-cms-vextra1.vercel.app/admin) | Edit and preview the drafts                                           |
 
 Both links and the older site on `main` required a Vercel login on 28 December. Settings are in [environment.md](environment.md), and the
 CMS plan is in [integrations/sanity.md](integrations/sanity.md).

@@ -1954,3 +1954,75 @@ these fixes.
 - **Still open:** commercial hosting, then Hassan's approval to push. After the push, check
   GitHub Actions, the protected deployment, CMS editing, draft preview, automatic refresh
   and Contact. Real email, live Turnstile and Upstash on the hosted site are untested.
+
+## 2026-12-28 — First deployment on Vextra's hosting
+
+- **Pushed:** with Hassan's approval, `f017d69` and then `5762a2c`. Vercel deployed both and
+  GitHub's `code` and `browser` checks passed. `main`, production data and DNS are unchanged.
+- **New review address:** it is in the [roadmap](roadmap.md#review-sites). Signed-out visitors
+  still meet the Vercel login. Every main page opens, robots blocks search engines and the
+  visitor notices show.
+- **Sanity:** Hassan allowed the new address. The refresh webhook still pointed to the old one, so
+  only its address was changed. A sample FAQ appeared on Insights after publishing and
+  went after deletion, each with a 200 response. The review content was then identical to
+  before.
+- **Contact:** a sample enquiry on a phone-sized screen reached "Enquiry received", with no email sent.
+  That was before the real keys. With them, the form shows Cloudflare's box, and sending
+  without ticking it asks the visitor to tick it.
+- **FAQ warning:** Contact logged a React "unique key" warning in development. Named the two
+  parts of each question row in `components/shared/faq-section.tsx`; it no longer appears
+  and nothing looks different.
+- **Local email test:** Resend refused one with 403. With its test sender, Resend only
+  delivers to the account owner's address.
+- **Checks:** formatting, lint, types, 457 unit tests, knip, and the build with 18 browser tests.
+- **Still open:** CMS editing and draft preview on the new address (done in the next entry),
+  an enquiry with the real spam check and Upstash, and a Studio image upload under the
+  security policy.
+
+## 2026-12-28 — One rule for enquiry email, and the CMS checked
+
+- **Email rule:** the live site emails the firm and the visitor. Every other site sends both
+  emails to one test inbox, or simulates sending when none is set. Before, only `pnpm dev`
+  could send tests. Test notes went from three to two, and a failed test receipt is logged.
+- **Unchanged:** the live site's behaviour, spam check, limit, duplicate protection and the
+  "couldn't confirm" message.
+- **Guide:** `docs/integrations/email.md` went from 278 lines to about 125.
+- **CMS on the review address, signed in:** a sample FAQ was written and saved in the Studio,
+  showed in draft preview and not to visitors, and went after Leave preview. Publishing
+  showed it to visitors and unpublishing removed it. It was then deleted, and the review
+  content is identical to before. Unpublish is under the entry's "Published" tab.
+- **Files:** `lib/email/resend.ts`, `lib/email/services.ts`, `lib/enquiry.ts`,
+  `content/contact-page.ts`, `app/(site)/contact/actions.ts`, both `tests/enquiry-*.test.ts`
+  files for delivery and services, `.env.example` and the docs that described the old rule.
+- **Checks:** formatting, lint, types, 460 unit tests, knip, and the build with 18 browser tests.
+  The new tests fail on the old rule.
+- **Still open:** an enquiry with the real spam check and Upstash, test emails from the review
+  site (needs two settings in Vercel), and a Studio image upload under the security policy.
+
+## 2026-12-28 — Test both enquiry recipients locally
+
+- Hassan reopened local email testing only. On a local server, `EMAIL_MODE=live`
+  uses the configured sender, sends the notification to the configured inbox and
+  sends the receipt to the address on the form. Each can reply to the other.
+- Blank or `test` keeps the one-inbox default when configured. `simulated` and
+  unknown values send nothing. Vercel ignores the local override. No credentials,
+  service settings or deployments changed.
+- Updated the example settings, [email guide](integrations/email.md#checking-it-locally)
+  and delivery tracker. Six checks failed before the change. All 471 unit tests,
+  lint, type checking, Knip and the isolated production build with 18 browser tests
+  passed afterwards. Email requests were simulated. Actual two-inbox delivery
+  still requires a verified sender and an authorised test.
+- Feature work is closed again.
+
+## 2026-12-28 — Both test emails confirmed in a real inbox
+
+- With `EMAIL_MODE=test`, one real submission of the Contact form on a local server sent the
+  notification and the receipt through Resend. Each request returned 200, and Mustapha
+  confirmed that both emails arrived.
+- This proves the form, Resend and the test inbox work together. It doesn't prove delivery to
+  two recipients, from the firm's domain or from the hosted site.
+- Claude reviewed the `EMAIL_MODE` change with the earlier email work before the push: the
+  live site and Vercel's review sites ignore the setting, and an unknown value sends nothing.
+- **Still open:** an enquiry with the real spam check and Upstash, test emails from the review
+  site, a Studio image upload, the hosted logs, and delivery to the firm and a visitor once a
+  sending domain is verified.

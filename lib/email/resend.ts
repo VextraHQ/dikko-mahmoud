@@ -11,14 +11,15 @@ const testSender = "onboarding@resend.dev";
 const hasInbox = () =>
   Boolean(process.env.RESEND_API_KEY && process.env.ENQUIRY_TO_EMAIL);
 
-/**
- * The live site sends to the firm and the visitor. The local development
- * server sends tests to one inbox. Everywhere else, sending is simulated.
- */
+/** Only a local server can override the default. Vercel controls hosted routing. */
 export function deliveryMode() {
   if (isLiveSite()) return "live";
-  const isTest = process.env.NODE_ENV === "development" && hasInbox();
-  return isTest ? "test" : "simulated";
+  if (!process.env.VERCEL_ENV && !process.env.VERCEL) {
+    const mode = process.env.EMAIL_MODE?.trim();
+    if (mode === "live") return "live";
+    if (mode && mode !== "test") return "simulated";
+  }
+  return hasInbox() ? "test" : "simulated";
 }
 
 /** Sends one email, or refuses when a setting is missing. */

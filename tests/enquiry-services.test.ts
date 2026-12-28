@@ -162,18 +162,52 @@ describe("Resend", () => {
     text: "Sample",
   };
 
-  function resend(mode = "development") {
-    vi.stubEnv("NODE_ENV", mode);
+  function resend() {
     vi.stubEnv("RESEND_API_KEY", "sample");
     vi.stubEnv("ENQUIRY_TO_EMAIL", "inbox@example.com");
   }
 
   function live() {
-    resend("production");
+    resend();
     vi.stubEnv("VERCEL_ENV", "production");
     vi.stubEnv("ENQUIRY_FROM_EMAIL", "website@mail.example.com");
     vi.spyOn(console, "error").mockImplementation(() => {});
   }
+
+  it.each([
+    ["", "", "simulated", "simulated"],
+    ["", "", "typo", "simulated"],
+    ["", "", "test", "test"],
+    ["preview", "1", "live", "test"],
+    ["", "1", "live", "test"],
+    ["production", "1", "simulated", "live"],
+    ["production", "1", "test", "live"],
+  ])(
+    "keeps email routing safe (%s, %s, %s)",
+    (hosting, vercel, mode, expected) => {
+      resend();
+      vi.stubEnv("VERCEL_ENV", hosting);
+      vi.stubEnv("VERCEL", vercel);
+      vi.stubEnv("EMAIL_MODE", mode);
+      expect(deliveryMode()).toBe(expected);
+    },
+  );
+
+  it.each(["RESEND_API_KEY", "ENQUIRY_TO_EMAIL", "ENQUIRY_FROM_EMAIL"])(
+    "refuses local live delivery without %s",
+    async (setting) => {
+      live();
+      vi.stubEnv("VERCEL_ENV", "");
+      vi.stubEnv("VERCEL", "");
+      vi.stubEnv("EMAIL_MODE", "live");
+      vi.stubEnv(setting, "");
+      const request = answer({});
+      await expect(
+        enquiryServices().deliver(email, "key"),
+      ).rejects.toBeInstanceOf(DeliveryRejected);
+      expect(request).not.toHaveBeenCalled();
+    },
+  );
 
   it("sends from the live site to the real recipient", async () => {
     live();
@@ -201,8 +235,16 @@ describe("Resend", () => {
     },
   );
 
-  it("sends to the test inbox only, with the retry key", async () => {
+  it.each([
+    ["development", ""],
+    ["production", ""],
+    ["production", "preview"],
+  ])("sends to the test inbox only (%s, %s)", async (mode, hosting) => {
     resend();
+    vi.stubEnv("NODE_ENV", mode);
+    vi.stubEnv("VERCEL_ENV", hosting);
+    vi.stubEnv("ENQUIRY_FROM_EMAIL", "website@mail.example.com");
+    expect(deliveryMode()).toBe("test");
     const request = answer({ id: "sample" });
     await enquiryServices().deliver(email, "key");
     const options = request.mock.calls[0][1];
@@ -214,21 +256,18 @@ describe("Resend", () => {
     expect(options?.headers).toMatchObject({ "Idempotency-Key": "key" });
   });
 
-  it("sends nothing from a review or built site, or without both settings", async () => {
-    const request = answer({ id: "sample" });
-    resend("production");
-    vi.stubEnv("ENQUIRY_FROM_EMAIL", "website@mail.example.com");
-    for (const hosting of ["", "preview"]) {
-      vi.stubEnv("VERCEL_ENV", hosting);
+  it.each(["RESEND_API_KEY", "ENQUIRY_TO_EMAIL"])(
+    "simulates sending on a review site without %s",
+    async (setting) => {
+      resend();
+      vi.stubEnv("VERCEL_ENV", "preview");
+      vi.stubEnv(setting, "");
+      const request = answer({ id: "sample" });
       expect(deliveryMode()).toBe("simulated");
       await enquiryServices().deliver(email, "key");
-    }
-    resend();
-    vi.stubEnv("ENQUIRY_TO_EMAIL", "");
-    expect(deliveryMode()).toBe("simulated");
-    await enquiryServices().deliver(email, "key");
-    expect(request).not.toHaveBeenCalled();
-  });
+      expect(request).not.toHaveBeenCalled();
+    },
+  );
 
   it("is certain nothing was sent only when Resend refuses", async () => {
     live();

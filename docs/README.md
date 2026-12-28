@@ -32,7 +32,7 @@ small so a developer or agent can resume work without relying on chat history.
 | `environment.md`             | Variables, security headers, publication switch, backup/recovery and launch          |
 | `vercel-transfer.md`         | Steps for moving the Vercel project to Vextra, and rollback                          |
 | `integrations/sanity.md`     | Sanity plan, field ownership, review Studio at `/admin` and integration phases       |
-| `integrations/email.md`      | Enquiry email: workflow, templates and previews (simulated; not live)                |
+| `integrations/email.md`      | Enquiry email: who gets it, settings, retries and going live                         |
 | `routes/home.md`             | Home: sections, what the CMS edits, behaviour to keep                                |
 | `routes/the-firm.md`         | The Firm: implementation, interactions, source gaps and acceptance                   |
 | `routes/practice-areas.md`   | Practice hub, menu and detail pages; sources and remaining content                   |

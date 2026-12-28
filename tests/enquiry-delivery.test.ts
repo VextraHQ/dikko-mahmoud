@@ -438,16 +438,15 @@ describe("the Contact action", () => {
     });
   });
 
-  it.each([
-    [200, "test"],
-    [422, "test-without-receipt"],
-  ])(
-    "says whether the test receipt went too (%i)",
-    async (receiptStatus, delivery) => {
-      vi.stubEnv("NODE_ENV", "development");
+  it.each([200, 422])(
+    "says it went to the test inbox on a review site (receipt %i)",
+    async (receiptStatus) => {
+      vi.stubEnv("VERCEL_ENV", "preview");
+      vi.stubEnv("EMAIL_MODE", "live");
       vi.stubEnv("RESEND_API_KEY", "sample");
       vi.stubEnv("ENQUIRY_TO_EMAIL", "test@example.com");
       vi.spyOn(console, "warn").mockImplementation(() => {});
+      vi.spyOn(console, "error").mockImplementation(() => {});
       vi.resetModules();
       const { submitEnquiry: submit } =
         await import("@/app/(site)/contact/actions");
@@ -457,17 +456,19 @@ describe("the Contact action", () => {
       );
       await expect(
         submit(fullEnquiry, crypto.randomUUID(), goodToken),
-      ).resolves.toEqual({ status: "received", delivery });
+      ).resolves.toEqual({ status: "received", delivery: "test" });
     },
   );
 
-  describe("on the live site", () => {
-    type Sent = { to: string; reply_to: string; subject: string };
+  describe("live email delivery", () => {
+    type Sent = { from: string; to: string; reply_to: string; subject: string };
 
-    async function liveAction(statuses: number[]) {
+    async function liveAction(statuses: number[], local = false) {
       const sent: { email: Sent; key: string | null }[] = [];
       for (const [name, value] of Object.entries({
-        VERCEL_ENV: "production",
+        VERCEL_ENV: local ? "" : "production",
+        VERCEL: local ? "" : "1",
+        EMAIL_MODE: local ? "live" : "",
         TURNSTILE_SECRET_KEY: "0x-sample",
         UPSTASH_REDIS_REST_URL: "https://sample.upstash.test",
         UPSTASH_REDIS_REST_TOKEN: "sample",
@@ -502,16 +503,22 @@ describe("the Contact action", () => {
       return { submit, sent };
     }
 
-    it("emails the firm, then the visitor, each able to reply", async () => {
-      const { submit, sent } = await liveAction([]);
-      await expect(submit(fullEnquiry, submission, goodToken)).resolves.toEqual(
-        { status: "received", delivery: "live" },
-      );
-      expect(sent.map(({ email }) => [email.to, email.reply_to])).toEqual([
-        ["intake@example.com", fullEnquiry.email],
-        [fullEnquiry.email, "intake@example.com"],
-      ]);
-    });
+    it.each([false, true])(
+      "emails the firm, then the visitor, each able to reply (local: %s)",
+      async (local) => {
+        const { submit, sent } = await liveAction([], local);
+        await expect(
+          submit(fullEnquiry, submission, goodToken),
+        ).resolves.toEqual({ status: "received", delivery: "live" });
+        expect(sent.map(({ email }) => email.from)).toEqual(
+          Array(2).fill("Dikko & Mahmoud <website@mail.example.com>"),
+        );
+        expect(sent.map(({ email }) => [email.to, email.reply_to])).toEqual([
+          ["intake@example.com", fullEnquiry.email],
+          [fullEnquiry.email, "intake@example.com"],
+        ]);
+      },
+    );
 
     it("still succeeds when only the receipt fails", async () => {
       const { submit } = await liveAction([200, 422]);

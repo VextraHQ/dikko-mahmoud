@@ -17,21 +17,22 @@ for the transfer procedure.
       project ID is unchanged.
 - [ ] **Recovery:** confirm secure backup of the settings and recovery contacts.
 - [ ] **Reviewers:** give Mustapha and the firm's reviewers access again if they lost it.
-- [ ] **GitHub:** verify an authorised branch push deploys to Vextra. Confirm
+- [x] **GitHub:** a branch push deploys to Vextra (28 December).
+- [ ] **Private repository, if wanted later:** confirm
       [private repository support](https://vercel.com/docs/git) and author access
       before making the repository private with Hassan's approval. Retest deployment.
-- [ ] **Review links:** after the next push, check which branch address serves
-      the new commit. The inherited alias still contains the previous team name.
-      If it changes, update the roadmap, environment guide and reviewer links.
-- [ ] **Sanity CORS:** if the address changes, allow the new origin with credentials.
-      Keep the current one until the replacement passes all checks.
-- [ ] **Draft preview:** sign in at `/admin` on the verified address, open a draft in Website
-      preview, then use Leave preview.
-- [ ] **Webhook:** verify **Protected review website refresh** points to the current address, ending
-      `/api/sanity/revalidate`. Check that the `x-vercel-protection-bypass` value still
-      works. Publish and unpublish a sample: Sanity must show a 200 response and the page
-      must change.
-- [ ] Remove any superseded CORS addresses and unused access after verification.
+- [x] **Review links:** the address changed. The [roadmap](roadmap.md#review-sites) has the
+      new one; the old one still served the previous deployment on 28 December.
+- [x] **Sanity CORS:** the new address is allowed with credentials and the old one removed
+      (28 December).
+- [x] **Draft preview:** a sample written at `/admin` on the new address showed in Website
+      preview, stayed hidden from visitors and went after Leave preview (28 December).
+- [x] **Webhook:** **Protected review website refresh** points to the new address, with its
+      filter, projection and header unchanged. Publishing and deleting a sample FAQ each
+      gave a 200 response and changed the page (28 December).
+- [ ] Remove unused access after verification. Hassan to decide whether
+      `https://dikkoandmahmoud.com`, which still serves the old website, and
+      `https://dikko-mahmoud.vercel.app` should stay in Sanity's CORS origins before launch.
 
 ## Rollback
 

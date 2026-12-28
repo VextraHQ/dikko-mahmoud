@@ -86,7 +86,7 @@ detailed decisions and evidence.
       keys and Vercel Analytics before the policy names any cookie.
 - [ ] Test the security policy with a Studio image upload and publish, then
       [enforce it](environment.md#turning-the-content-policy-on).
-- [ ] Confirm the GitHub checks pass on the first push.
+- [x] The GitHub checks pass on a push (28 December).
 
 ## 5. Sanity integration and migration
 
@@ -166,9 +166,10 @@ See [email integration](integrations/email.md) and [environment settings](enviro
       next to the website's server (27 December).
 - [x] Real Upstash and Turnstile keys work locally (27 December): the limit, a retry and
       the secret key were checked, and the form shows Cloudflare's box.
-- [ ] Add the four Upstash and Turnstile keys in Vercel for Preview and Production, redeploy,
-      and send a test enquiry on the review site. Add the firm's domain to the Turnstile
-      widget once it is confirmed.
+- [x] The four Upstash and Turnstile keys are in Vercel for Preview on `feat/sanity-cms`, and
+      the review site shows the real spam check (28 December).
+- [ ] Send a test enquiry on the review site with that check. Add the keys for Production,
+      and the firm's domain to the Turnstile widget, once the domain is confirmed.
 - [ ] Before launch, choose who gets Upstash's warning emails, or a paid plan. It deletes a
       free database after about 30 days without a request, and without it the live form
       refuses enquiries.
@@ -180,8 +181,14 @@ See [email integration](integrations/email.md) and [environment settings](enviro
       (27 December), or replies to the receipt (28 December). Set `ENQUIRY_TO_EMAIL` to the firm's confirmed inbox at launch.
 - [x] A retry repeats the first try's inbox, subject and text (25 December), and the
       whole receipt (28 December).
-- [x] Resend connected for test emails from the local development server only
-      (25 December). Review sites always simulate delivery.
+- [x] Resend connected for test emails (25 December). Review and local default to one
+      test inbox or simulation. Local [email modes](integrations/email.md#checking-it-locally)
+      include opt-in real recipients, checked with stand-ins only (28 December).
+- [x] A real Contact submission on a local server sent both test emails through Resend, and
+      Mustapha confirmed they reached the test inbox (28 December). The hosted test and
+      delivery to the firm and a visitor are separate items below.
+- [ ] Add `RESEND_API_KEY` and a test `ENQUIRY_TO_EMAIL` in Vercel for Preview on
+      `feat/sanity-cms`, redeploy, and check both test emails arrive.
 - [x] Live sending built (28 December): the firm's notification, the visitor's receipt and
       a reply address on both. The live confirmation has no test note, and a missing
       setting shows a failure, never a false success. Tested with stand-in services only.
@@ -194,15 +201,17 @@ See [email integration](integrations/email.md) and [environment settings](enviro
 
 ## 7. Production setup, SEO, recovery and final QA
 
+- [ ] At launch, add the domain to Vercel, Sanity, Turnstile and Resend, and create the live
+      webhook ([order](environment.md#production-settings-prepared-and-switched-off)).
 - [ ] Confirm firm-owned domain, hosting, Sanity and email/supporting services,
       delegated access, approved plans and billing/recovery ownership.
       Preserve existing email service during any DNS changes.
 - [x] Login protection covers every address, including the older site on `main`
       (27 December, checked signed out).
 - [x] Move the Vercel project to Vextra. [Verified on 28 December](implementation-log.md#2026-12-28--vercel-transfer-check-and-cookie-policy-proposal).
-- [ ] Finish the [post-transfer checks](vercel-transfer.md#after). Verify the
-      next branch deployment, signed-in preview and refresh,
-      and confirm repository privacy and reviewer access.
+- [ ] Finish the [post-transfer checks](vercel-transfer.md#after): repository privacy and
+      reviewer access. The branch deployment, automatic refresh, signed-in editing and draft
+      preview passed on 28 December.
 - [ ] Obtain old-site backup, public URL inventory and access; prepare up to
       25 agreed permanent redirects. Verify each destination and updated links.
 - [x] `/admin` opens only the dataset its deployment may use, and a misspelled or

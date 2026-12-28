@@ -7,8 +7,7 @@ import { isLiveSite } from "@/lib/publication";
 
 /**
  * Turnstile is real. Upstash is used when it is set up, and always on the live
- * site; elsewhere the limits live in memory. Resend sends from the live site and,
- * as tests, from the local development server; elsewhere delivery is simulated.
+ * site; elsewhere the limits live in memory. `deliveryMode` says who gets email.
  */
 export function enquiryServices(): EnquiryServices {
   return {

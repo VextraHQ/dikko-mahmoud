@@ -409,10 +409,12 @@ NativeSelect, Separator and the React Hook Form adapter before secondary pages.
 controls/Field remain server-compatible; Radix and React Hook Form own narrow
 client boundaries. Zod and `@hookform/resolvers` were added for the Contact
 enquiry form: `lib/enquiry.ts` owns the one schema used by the client form
-(`hooks/use-enquiry-form.ts`) and the preview Server Action
+(`hooks/use-enquiry-form.ts`) and the Server Action
 (`app/(site)/contact/actions.ts`). The action runs the delivery workflow in
-`lib/email/` with simulated services and sends nothing; its templates are React
-Email components in `components/email/`. See `docs/integrations/email.md`.
+`lib/email/`: production emails the firm and visitor. Review uses one test inbox or
+simulates sending. Local testing can also opt into real recipients with `EMAIL_MODE`.
+Its templates are React Email components in
+`components/email/`. See `docs/integrations/email.md`.
 `@portabletext/react` and `@portabletext/types` own rich article rendering and
 typed portable blocks; Sanity Studio at `/admin` uses the private review dataset. The connected review reads and authenticated preview use server-only tokens.
 Portrait cards use Next Image.
