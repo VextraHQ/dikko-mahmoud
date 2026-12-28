@@ -98,9 +98,12 @@ export function FaqSection({
               >
                 <AccordionTrigger
                   className="gap-4 rounded-2xl px-5 py-5 focus-visible:-outline-offset-2 sm:px-6"
-                  indicator={<AccordionChevron />}
+                  indicator={<AccordionChevron key="indicator" />}
                 >
-                  <span className="text-navy-deep type-card flex-1 font-serif transition-colors duration-350 ease-in-out group-data-[state=open]/accordion:text-white">
+                  <span
+                    key="question"
+                    className="text-navy-deep type-card flex-1 font-serif transition-colors duration-350 ease-in-out group-data-[state=open]/accordion:text-white"
+                  >
                     {item.question}
                   </span>
                 </AccordionTrigger>
