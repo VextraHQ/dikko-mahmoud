@@ -16,7 +16,7 @@ export const practiceHubFaq = {
       id: "overlap",
       question: "What if my matter involves more than one practice area?",
       answer:
-        "Describe the whole matter in one enquiry. You do not need to divide it into separate practice areas.",
+        "Give us a brief overview in one enquiry. You do not need to divide it into separate practice areas.",
     },
     {
       id: "clients",

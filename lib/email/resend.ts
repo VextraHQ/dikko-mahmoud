@@ -1,22 +1,37 @@
+import { firmBrand } from "@/content/firm";
 import {
   DeliveryRejected,
   type EnquiryServices,
 } from "@/lib/email/send-enquiry";
+import { isLiveSite } from "@/lib/publication";
 
 /** Resend's shared sender, for use until the firm's domain is verified. */
-const testSender = "Dikko & Mahmoud <onboarding@resend.dev>";
+const testSender = "onboarding@resend.dev";
 
-/** Real test emails go out from the local development server only. */
-export const sendsTestEmails = () =>
-  process.env.NODE_ENV === "development" &&
+const hasInbox = () =>
   Boolean(process.env.RESEND_API_KEY && process.env.ENQUIRY_TO_EMAIL);
 
-/** Sends every email to the test inbox, whoever it is written to. */
-export const deliverTestEmail: EnquiryServices["deliver"] = async (
-  { subject, html, text, replyTo },
+/**
+ * The live site sends to the firm and the visitor. The local development
+ * server sends tests to one inbox. Everywhere else, sending is simulated.
+ */
+export function deliveryMode() {
+  if (isLiveSite()) return "live";
+  const isTest = process.env.NODE_ENV === "development" && hasInbox();
+  return isTest ? "test" : "simulated";
+}
+
+/** Sends one email, or refuses when a setting is missing. */
+export const deliverWithResend: EnquiryServices["deliver"] = async (
+  { to, subject, html, text, replyTo },
   key,
 ) => {
-  if (!sendsTestEmails()) throw new DeliveryRejected("Test emails are off.");
+  const mode = deliveryMode();
+  const sender = mode === "live" ? process.env.ENQUIRY_FROM_EMAIL : testSender;
+  if (mode === "simulated" || !hasInbox() || !sender) {
+    console.error("Enquiry email settings are missing.");
+    throw new DeliveryRejected("The Resend settings are missing.");
+  }
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -25,8 +40,8 @@ export const deliverTestEmail: EnquiryServices["deliver"] = async (
       "Idempotency-Key": key,
     },
     body: JSON.stringify({
-      from: testSender,
-      to: process.env.ENQUIRY_TO_EMAIL,
+      from: `${firmBrand.name} <${sender}>`,
+      to: mode === "live" ? to : process.env.ENQUIRY_TO_EMAIL,
       reply_to: replyTo,
       subject,
       html,
@@ -38,5 +53,6 @@ export const deliverTestEmail: EnquiryServices["deliver"] = async (
   // 409 means another try used this key, so the email may have gone.
   const isRefused = response.status < 500 && response.status !== 409;
   const message = `Resend answered ${response.status}.`;
+  console.error(message);
   throw isRefused ? new DeliveryRejected(message) : new Error(message);
 };

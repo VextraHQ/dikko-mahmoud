@@ -139,7 +139,7 @@ pages read today. The page itself still reads `content/`.
 
 - The detail sections appear only when the introduction, "Your needs" heading
   and "Your needs" text are all filled in. Until then the page shows the summary
-  and the "being prepared" note, as it does now for eight practices.
+  and the "being updated" note, as it does now for eight practices.
 - The contact and people are references, so an unpublished person drops out.
 - Named matters are not in the practice form yet; they need their own consent
   (batch 8.3).

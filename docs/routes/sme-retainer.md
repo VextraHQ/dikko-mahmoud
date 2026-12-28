@@ -13,7 +13,7 @@ and its two tracks, Advisory and Secretarial. It is linked from Practice areas.
    your business.", a one-line description and a "Make an enquiry" button.
 2. **Tracks.** "Two tracks of support.": one numbered card each for Advisory
    and Secretarial. A card shows the track's description and services once
-   they exist; until then it shows "Service details awaiting confirmation".
+   they exist; until then it shows "Service details are being updated".
 3. **Enquiry band and footer.** The shared closing band.
 
 ## Content and approval
@@ -39,7 +39,7 @@ and its two tracks, Advisory and Secretarial. It is linked from Practice areas.
 ## Editor model · 20 December 2026
 
 `smePage` holds the headings, the introduction, and a description and services for
-each track. A blank track keeps its "awaiting confirmation" note. The help text
+each track. A blank track keeps its "being updated" note. The help text
 tells editors not to enter fees, prices or contract terms.
 
 Built locally with fixtures; the page still reads `content/`. Field ownership is in

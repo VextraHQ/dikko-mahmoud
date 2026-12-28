@@ -12,8 +12,8 @@ const copy = enquiryForm.received;
 /**
  * Shown in place of the form after sending, in the form's own language:
  * an eyebrow, a serif heading and hairline rows like the fields above it.
- * Until real delivery it says plainly that this was a test, repeats what the
- * visitor entered and explains what happens next without promising a
+ * Away from the live site it says plainly that this was a test. It repeats
+ * what the visitor entered and explains what happens next without promising a
  * response time.
  */
 export function EnquiryReceived({
@@ -67,9 +67,11 @@ export function EnquiryReceived({
       <h3 className="type-subsection mt-4 font-serif wrap-anywhere">
         {copy.heading(enquiry.name)}
       </h3>
-      <p className="text-muted-foreground mt-4 border-l-2 border-amber-300 pl-4 text-sm/6">
-        {copy.testNotes[delivery]}
-      </p>
+      {delivery !== "live" && (
+        <p className="text-muted-foreground mt-4 border-l-2 border-amber-300 pl-4 text-sm/6">
+          {copy.testNotes[delivery]}
+        </p>
+      )}
 
       <h4 className={cn(eyebrowClass, "text-muted-foreground mt-10")}>
         {copy.summary}

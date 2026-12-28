@@ -51,16 +51,12 @@ export function LegalPageLayout({ document }: { document: LegalDocument }) {
           <p className="text-muted-foreground mt-6 text-base/7">
             {document.description}
           </p>
-          <p className="text-muted-foreground mt-5 text-sm/6">
-            {updatedAt ? (
-              <>
-                {copy.updatedLabel}:{" "}
-                <time dateTime={updatedAt}>{formatInsightDate(updatedAt)}</time>
-              </>
-            ) : (
-              copy.datePending
-            )}
-          </p>
+          {updatedAt && (
+            <p className="text-muted-foreground mt-5 text-sm/6">
+              {copy.updatedLabel}:{" "}
+              <time dateTime={updatedAt}>{formatInsightDate(updatedAt)}</time>
+            </p>
+          )}
           {sections.length ? (
             <div className="mt-10 space-y-9 sm:mt-14">
               {sections.map((section) => (

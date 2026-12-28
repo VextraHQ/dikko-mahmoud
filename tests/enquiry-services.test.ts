@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { deliverTestEmail, sendsTestEmails } from "@/lib/email/resend";
+import { contact } from "@/content/contact";
+import { deliverWithResend, deliveryMode } from "@/lib/email/resend";
 import { DeliveryRejected } from "@/lib/email/send-enquiry";
 import { enquiryServices } from "@/lib/email/services";
 import { passesTurnstile, turnstileSiteKey } from "@/lib/email/turnstile";
@@ -110,6 +111,7 @@ describe("Upstash", () => {
     const first = {
       receivedAt: "2026-12-20T09:30:00.000Z",
       firmEmail: "firm@example.com",
+      receiptContact: contact,
     };
     answer([{ result: null }, { result: JSON.stringify(first) }]);
     await expect(
@@ -133,6 +135,7 @@ describe("Upstash", () => {
       upstashServices.firstAttempt("id", {
         receivedAt: "2026-12-20T09:30:00.000Z",
         firmEmail: "firm@example.com",
+        receiptContact: contact,
       }),
     ).rejects.toThrow();
   });
@@ -150,7 +153,7 @@ describe("Upstash", () => {
   });
 });
 
-describe("Resend test emails", () => {
+describe("Resend", () => {
   const email = {
     to: "visitor@example.com",
     replyTo: "visitor@example.com",
@@ -165,32 +168,70 @@ describe("Resend test emails", () => {
     vi.stubEnv("ENQUIRY_TO_EMAIL", "inbox@example.com");
   }
 
+  function live() {
+    resend("production");
+    vi.stubEnv("VERCEL_ENV", "production");
+    vi.stubEnv("ENQUIRY_FROM_EMAIL", "website@mail.example.com");
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  }
+
+  it("sends from the live site to the real recipient", async () => {
+    live();
+    const request = answer({ id: "sample" });
+    expect(deliveryMode()).toBe("live");
+    await enquiryServices().deliver(email, "key");
+    const options = request.mock.calls[0][1];
+    expect(JSON.parse(String(options?.body))).toMatchObject({
+      from: "Dikko & Mahmoud <website@mail.example.com>",
+      to: "visitor@example.com",
+    });
+    expect(options?.headers).toMatchObject({ "Idempotency-Key": "key" });
+  });
+
+  it.each(["RESEND_API_KEY", "ENQUIRY_TO_EMAIL", "ENQUIRY_FROM_EMAIL"])(
+    "refuses on the live site without %s, instead of pretending",
+    async (setting) => {
+      live();
+      vi.stubEnv(setting, "");
+      const request = answer({ id: "sample" });
+      await expect(
+        enquiryServices().deliver(email, "key"),
+      ).rejects.toBeInstanceOf(DeliveryRejected);
+      expect(request).not.toHaveBeenCalled();
+    },
+  );
+
   it("sends to the test inbox only, with the retry key", async () => {
     resend();
     const request = answer({ id: "sample" });
     await enquiryServices().deliver(email, "key");
     const options = request.mock.calls[0][1];
     expect(JSON.parse(String(options?.body))).toMatchObject({
+      from: "Dikko & Mahmoud <onboarding@resend.dev>",
       to: "inbox@example.com",
       reply_to: "visitor@example.com",
     });
     expect(options?.headers).toMatchObject({ "Idempotency-Key": "key" });
   });
 
-  it("sends nothing from a hosted or built site, or without both settings", async () => {
+  it("sends nothing from a review or built site, or without both settings", async () => {
     const request = answer({ id: "sample" });
     resend("production");
-    expect(sendsTestEmails()).toBe(false);
-    await enquiryServices().deliver(email, "key");
+    vi.stubEnv("ENQUIRY_FROM_EMAIL", "website@mail.example.com");
+    for (const hosting of ["", "preview"]) {
+      vi.stubEnv("VERCEL_ENV", hosting);
+      expect(deliveryMode()).toBe("simulated");
+      await enquiryServices().deliver(email, "key");
+    }
     resend();
     vi.stubEnv("ENQUIRY_TO_EMAIL", "");
-    expect(sendsTestEmails()).toBe(false);
+    expect(deliveryMode()).toBe("simulated");
     await enquiryServices().deliver(email, "key");
     expect(request).not.toHaveBeenCalled();
   });
 
   it("is certain nothing was sent only when Resend refuses", async () => {
-    resend();
+    live();
     for (const [status, isRefused] of [
       [403, true],
       [422, true],
@@ -199,7 +240,7 @@ describe("Resend test emails", () => {
       [500, false],
     ] as const) {
       answer({}, status);
-      const error = await deliverTestEmail(email, "key").catch((e) => e);
+      const error = await deliverWithResend(email, "key").catch((e) => e);
       expect(error).toBeInstanceOf(Error);
       expect(error instanceof DeliveryRejected).toBe(isRefused);
     }

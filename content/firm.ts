@@ -88,8 +88,8 @@ export const journeyIntro = {
   description:
     "Built on public service. Shaped by people. Explore the moments that continue to define Dikko & Mahmoud.",
   pagingHint: "Select a year to explore",
-  pendingCopy: "This milestone’s story is awaiting editorial confirmation.",
-  pendingMedia: "Milestone media and caption awaiting confirmation",
+  pendingCopy: "More about this milestone will be added.",
+  pendingMedia: "An image for this milestone will be added.",
   stockNote: "Illustrative photograph",
 };
 
@@ -255,7 +255,7 @@ export const firmPeople = {
   heading: ["Founded on experience.", "Led with purpose."],
   founderId: "ab-mahmoud",
   closing:
-    "Meet the partners whose experience supports the practice. Further team profiles are awaiting confirmation.",
+    "Meet the partners whose experience supports the practice. Further team profiles will follow.",
 };
 
 export const firmPresence = {

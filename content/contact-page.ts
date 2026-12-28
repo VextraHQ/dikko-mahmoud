@@ -146,7 +146,7 @@ export const enquiryForm = {
   detailsKept: "Your details are still here.",
   emailInstead: "You can also email",
   retry: "Try again",
-  // Shown instead of the form after a preview submission.
+  // Shown instead of the form after sending. The live site has no test note.
   received: {
     eyebrow: "Enquiry received",
     heading: (name: string) => `Thank you, ${name}.`,

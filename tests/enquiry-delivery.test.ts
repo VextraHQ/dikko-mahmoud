@@ -44,6 +44,7 @@ vi.mock("next/cache", () => ({
 }));
 
 const firmEmail = "firm@example.com";
+const receiptContact = { ...contact, email: "info@example.com" };
 
 const submission = "00000000-0000-4000-8000-000000000001";
 const another = "00000000-0000-4000-8000-000000000002";
@@ -72,6 +73,7 @@ function setup(overrides: Partial<EnquiryServices> = {}) {
       spamToken: goodToken,
       address,
       firmEmail,
+      receiptContact,
       services,
       templates,
     });
@@ -110,7 +112,7 @@ describe("a normal enquiry", () => {
       fullEnquiry.email,
     ]);
     expect(sent[0].replyTo).toBe(fullEnquiry.email);
-    expect(sent[1].replyTo).toBeUndefined();
+    expect(sent[1].replyTo).toBe(firmEmail);
   });
 });
 
@@ -136,6 +138,7 @@ describe("enquiries that must send nothing", () => {
       spamToken: goodToken,
       address: "192.0.2.1",
       firmEmail,
+      receiptContact,
       services: simulatedServices(),
       templates,
     });
@@ -335,6 +338,7 @@ describe("delivery problems", () => {
         spamToken: goodToken,
         address: "192.0.2.1",
         firmEmail: inbox,
+        receiptContact,
         practiceOptions: [{ value: "tax", label }],
         services,
         templates,
@@ -457,6 +461,114 @@ describe("the Contact action", () => {
     },
   );
 
+  describe("on the live site", () => {
+    type Sent = { to: string; reply_to: string; subject: string };
+
+    async function liveAction(statuses: number[]) {
+      const sent: { email: Sent; key: string | null }[] = [];
+      for (const [name, value] of Object.entries({
+        VERCEL_ENV: "production",
+        TURNSTILE_SECRET_KEY: "0x-sample",
+        UPSTASH_REDIS_REST_URL: "https://sample.upstash.test",
+        UPSTASH_REDIS_REST_TOKEN: "sample",
+        RESEND_API_KEY: "sample",
+        ENQUIRY_TO_EMAIL: "intake@example.com",
+        ENQUIRY_FROM_EMAIL: "website@mail.example.com",
+      }))
+        vi.stubEnv(name, value);
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      const kept = new Map<string, unknown>();
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async (url: string | URL, init?: RequestInit) => {
+          const body = JSON.parse(String(init?.body));
+          if (String(url) === verifyUrl)
+            return Response.json({ success: true });
+          if (String(url).includes("upstash")) {
+            const [[, key, value]] = body;
+            if (value === 0) return Response.json([{}, { result: 1 }]);
+            if (!kept.has(key)) kept.set(key, value);
+            return Response.json([{}, { result: kept.get(key) }]);
+          }
+          const key = new Headers(init?.headers).get("idempotency-key");
+          sent.push({ email: body, key });
+          return Response.json({}, { status: statuses.shift() ?? 200 });
+        }),
+      );
+      vi.resetModules();
+      const { submitEnquiry: submit } =
+        await import("@/app/(site)/contact/actions");
+      return { submit, sent };
+    }
+
+    it("emails the firm, then the visitor, each able to reply", async () => {
+      const { submit, sent } = await liveAction([]);
+      await expect(submit(fullEnquiry, submission, goodToken)).resolves.toEqual(
+        { status: "received", delivery: "live" },
+      );
+      expect(sent.map(({ email }) => [email.to, email.reply_to])).toEqual([
+        ["intake@example.com", fullEnquiry.email],
+        [fullEnquiry.email, "intake@example.com"],
+      ]);
+    });
+
+    it("still succeeds when only the receipt fails", async () => {
+      const { submit } = await liveAction([200, 422]);
+      await expect(submit(fullEnquiry, submission, goodToken)).resolves.toEqual(
+        { status: "received", delivery: "live" },
+      );
+    });
+
+    it("never says received when the firm's email is refused", async () => {
+      const { submit, sent } = await liveAction([403]);
+      await expect(submit(fullEnquiry, submission, goodToken)).resolves.toEqual(
+        { status: "failed" },
+      );
+      expect(sent).toHaveLength(1);
+    });
+
+    it("repeats the same email and key when a retry follows no answer", async () => {
+      const { submit, sent } = await liveAction([500]);
+      await expect(submit(fullEnquiry, submission, goodToken)).resolves.toEqual(
+        { status: "uncertain" },
+      );
+      vi.stubEnv("ENQUIRY_TO_EMAIL", "changed@example.com");
+      await expect(
+        submit(fullEnquiry, submission, goodToken),
+      ).resolves.toMatchObject({ status: "received" });
+      expect(sent[1]).toEqual(sent[0]);
+    });
+
+    it("repeats the same receipt and key after the settings and CMS change", async () => {
+      let published = { ...contact, email: "shown@example.com" };
+      vi.doMock("@/lib/editor/site-content", () => ({
+        readSiteContent: async () => ({
+          settings: { contact: published },
+          practices: [{ slug: fullEnquiry.practice, title: "Sample" }],
+        }),
+      }));
+      const { submit, sent } = await liveAction([200, 500]);
+      await submit(fullEnquiry, submission, goodToken);
+      published = {
+        ...contact,
+        email: "changed@example.com",
+        offices: contact.offices.slice(1),
+      };
+      vi.stubEnv("ENQUIRY_TO_EMAIL", "new-inbox@example.com");
+      await submit(fullEnquiry, submission, goodToken);
+      vi.doUnmock("@/lib/editor/site-content");
+
+      const receipts = sent.filter(({ key }) => key?.startsWith("receipt-"));
+      expect(receipts).toHaveLength(2);
+      expect(receipts[1]).toEqual(receipts[0]);
+      expect(receipts[0].email).toMatchObject({
+        reply_to: "intake@example.com",
+        text: expect.stringContaining("shown@example.com"),
+      });
+    });
+  });
+
   it("still receives an enquiry while Sanity is down", async () => {
     vi.stubEnv("SANITY_CONTENT_MODE", "review");
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -541,7 +653,7 @@ describe("the Contact action", () => {
     ["", contact.email],
     ["intake@example.com", "intake@example.com"],
   ])(
-    "ignores the CMS email when choosing the inbox (setting: %j)",
+    "shows the CMS email but never routes to it (setting: %j)",
     async (setting, inbox) => {
       const sent: OutgoingEmail[] = [];
       vi.stubEnv("ENQUIRY_TO_EMAIL", setting);
@@ -561,7 +673,11 @@ describe("the Contact action", () => {
       await expect(
         submit(fullEnquiry, crypto.randomUUID(), goodToken),
       ).resolves.toMatchObject({ status: "received" });
-      expect(sent.map((email) => email.to)).toEqual([inbox, fullEnquiry.email]);
+      expect(sent.map((email) => [email.to, email.replyTo])).toEqual([
+        [inbox, fullEnquiry.email],
+        [fullEnquiry.email, inbox],
+      ]);
+      expect(sent[1].text).toContain("edited@example.com");
       vi.doUnmock("@/lib/email/simulated-services");
       vi.doUnmock("@/lib/editor/site-content");
     },

@@ -1906,3 +1906,51 @@ these fixes.
 - Checks: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (448
   tests), `pnpm knip` and `pnpm test:browser` (18 tests, including its build)
   passed. Nothing was committed or pushed.
+
+## 2026-12-28 — Live enquiry email and launch direction
+
+- **Direction (Hassan):** development is closed. The firm launches with what is ready, and
+  unfinished sections stay visible with their notices. GitHub stays public. Updated the
+  roadmap, launch plan and checklist.
+- **Live email:** on the live site, Send now emails the firm and then the visitor
+  (`lib/email/resend.ts`). It needs a new setting, `ENQUIRY_FROM_EMAIL`. If any setting is
+  missing, the form says it couldn't send. Review sites still simulate, and `pnpm dev`
+  still sends tests to one inbox. Replies to the receipt go to `ENQUIRY_TO_EMAIL`
+  (see the corrections below).
+- **Phone fix:** after Send, the menu covered "Enquiry received" on phones. The
+  confirmation now opens below it, with a browser test.
+- **Copy:** the practice FAQ about several areas of law asks for a brief overview, in the
+  code and, after the corrections below, in the review CMS.
+- **Launch rehearsal:** a local production build with the launch switch on read the
+  published review content and used stand-ins for Resend, Turnstile and Upstash. Every
+  main page opened, and an enquiry on desktop and phone produced one email to the firm and one
+  receipt each. No real email was sent.
+- **Still open:** real email with the firm's domain, live Turnstile, the hosted site, and
+  the legal text, which still shows its notice.
+- Checks: formatting, lint, types, 456 unit tests, knip, and the build with 18 browser tests.
+
+## 2026-12-28 — Codex email corrections and visitor-facing notices
+
+- **Local test sender:** the firm's name was added twice. The test sender is now a bare
+  address, with a test for the exact result.
+- **Email routing:** `ENQUIRY_TO_EMAIL` now receives enquiries and replies to the receipt,
+  as in iProduce Africa (Hassan). Sanity only controls the contact details shown. No
+  setting was added.
+- **Retries:** the contact details shown on the receipt are kept with the first attempt, so
+  a retry repeats the same receipt and key after the inbox, email or offices change.
+- **Notices:** unfinished sections stay visible, but now speak to visitors, for example
+  "This information is being updated. Please contact our team for further details." This
+  covers the legal pages, SME retainer, practices, The Firm's story and people, Home's
+  people introduction and an article without an author. A legal page without an approved
+  date shows no date. Approval and client-consent rules are unchanged.
+- **Review CMS:** with Hassan's approval, published the new answer to "What if my matter
+  involves more than one practice area?". No other record changed.
+- **Checks:** formatting, lint, types, 457 unit tests, knip, and the build with 18 browser
+  tests. The two new regression tests fail on the old code. The notices were read on the
+  local site. No real email was sent.
+- **Accepted:** Codex reviewed these changes and the live email work, reran every check and
+  closed all findings. It also confirmed that a new enquiry uses an updated inbox while a
+  retry keeps the first one. Feature development is closed.
+- **Still open:** commercial hosting, then Hassan's approval to push. After the push, check
+  GitHub Actions, the protected deployment, CMS editing, draft preview, automatic refresh
+  and Contact. Real email, live Turnstile and Upstash on the hosted site are untested.

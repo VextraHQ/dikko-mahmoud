@@ -11,10 +11,10 @@ updated date, links to the other legal documents, and the document's sections.
 ## Behaviour
 
 - A document's sections render only when its `publicationStatus` is
-  `approved`. Until then the page shows "Text awaiting firm approval".
+  `approved`. Until then the page shows "This information is being updated".
 - The "Last updated" date renders only when the document is approved and
-  `approvedUpdatedAt` is a real date written as `YYYY-MM-DD`. Otherwise the page
-  says the date is awaiting approval.
+  `approvedUpdatedAt` is a real date written as `YYYY-MM-DD`. Otherwise no
+  date is shown.
 - Entering draft text does not publish it. `legalPresentation`
   (`content/legal.ts`) is the one place that decides, and it is tested.
 - The pages have print styles so a visitor can print or save a clean copy.
@@ -50,7 +50,7 @@ updated date, links to the other legal documents, and the document's sections.
 `legalDocument` has three fixed records: Privacy Policy, Terms of Use and Cookie
 Policy (`legal-cookies`, created when an editor first opens it). Editors
 enter the approved wording, its date and a short description. Until the record is
-published the page keeps its "awaiting firm approval" state. The signed-in
+published the page keeps its "being updated" notice. The signed-in
 preview shows the draft text.
 
 The connected pages read the CMS through `readSiteContent`. Local mode uses

@@ -1,11 +1,18 @@
 # Enquiry email
 
-**Status: built, with simulated delivery. The firm and visitors are never emailed.** The templates,
-guards, retries and failure handling run for real when someone submits the
-Contact form. The spam check is Cloudflare Turnstile. The rate
-limit uses Upstash once its settings exist, and memory until then. The email
-provider is a stand-in, except for the [local test emails](#test-emails-on-your-computer). Live delivery needs the decisions and accounts
-below, and its own approval.
+**Status: built, and off until the live site has its keys. The firm and visitors have not
+been emailed yet.** Where an enquiry goes depends on where the site runs
+(`deliveryMode` in `lib/email/resend.ts`):
+
+| Site                                      | What Send does                                                                             |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Live site, all settings present           | Emails the firm, then the visitor. No test note.                                           |
+| Live site, any setting missing            | Says it couldn't send and offers the firm's email. It never pretends.                      |
+| Review sites and `pnpm start`             | Simulated. Nothing is sent, and the confirmation says so.                                  |
+| `pnpm dev` with a Resend key and an inbox | [Test emails](#test-emails-on-your-computer), all to that inbox. The confirmation says so. |
+
+The spam check is Cloudflare Turnstile. The rate limit uses Upstash once its settings
+exist, and memory until then.
 
 ## What happens to an enquiry
 
@@ -18,7 +25,8 @@ services into `sendEnquiry` (`lib/email/send-enquiry.ts`), which:
 3. Sends the firm its notification, with reply-to set to the sender. This
    decides the outcome. A refusal is a failure; no answer within 8 seconds is
    "uncertain", because the email may still have gone.
-4. Sends the visitor a receipt. If that fails, the visitor still sees success,
+4. Sends the visitor a receipt, with reply-to set to the same inbox that receives the
+   enquiry (`ENQUIRY_TO_EMAIL`). If that fails, the visitor still sees success,
    because the firm has the enquiry; the failure is logged.
 
 | What happened                     | Visitor sees                          | Firm gets         |
@@ -53,9 +61,9 @@ at most one email per key, including when two attempts arrive at once. So:
 - details changed after a failed attempt are a different email. If the first
   attempt was only uncertain, the firm may then get both versions.
 
-The first try's arrival time, inbox and practice name are kept per key for 24
-hours (`firstAttempt`), so a retry is the same email even if Sanity changed in
-between. Nothing the visitor typed is stored.
+The first try's arrival time, inbox, practice name and the contact details shown on
+the receipt are kept per key for 24 hours (`firstAttempt`), so a retry repeats both
+emails exactly, even if Sanity or the inbox setting changed in between. Nothing the visitor typed is stored.
 
 ### Spam check
 
@@ -150,9 +158,10 @@ supported, so the components come from `react-email` 6.
 
 ## Where enquiries go
 
-`ENQUIRY_TO_EMAIL`, a server setting, is the only thing that chooses the inbox. When it is
-empty, the address in `content/contact.ts` is used. The general email in the CMS is what
-visitors see; changing it never redirects enquiries.
+`ENQUIRY_TO_EMAIL`, a server setting, is the only thing that routes email: it receives enquiries,
+and visitors' replies to the receipt. Visitors who reply see this address. When it is empty, the live site refuses, and other sites address the simulation to `content/contact.ts`. Sanity
+only controls the contact details shown on the site and in the receipt; changing them never
+redirects an enquiry or a reply.
 
 ## When Sanity is down
 
@@ -199,19 +208,28 @@ then says "The emails went to the test inbox, not to the firm."
 - Leave `ENQUIRY_TO_EMAIL` empty to go back to simulated delivery. The `@example.com`
   addresses that simulate problems work only then.
 
-Hosted sites and `pnpm start` never send, even with both settings.
+Review sites and `pnpm start` never send, even with the settings.
 
 ## Going live
 
-Extend `lib/email/resend.ts` to send from the firm's verified domain to the real
-recipients, use it on the live site, then set the real keys. Each
-service has something to check:
+No code is left to write. Once launch is approved:
+
+1. Add a sending subdomain in Resend, such as `mail.` on the firm's domain, and have its
+   DNS records added. Leave the firm's Microsoft 365 email records alone.
+2. In Vercel, for **Production** only, set `RESEND_API_KEY` (a new key limited to
+   sending), `ENQUIRY_TO_EMAIL` (the inbox the firm confirmed) and `ENQUIRY_FROM_EMAIL`
+   (an address on that subdomain, without a name).
+3. Set the Turnstile and Upstash keys for Production, then deploy.
+4. Send one real enquiry. Check that the firm gets it once, the visitor gets the receipt,
+   and Reply works from both.
+
+To stop sending, remove `ENQUIRY_FROM_EMAIL` and deploy again. The form then offers the
+firm's email instead. Each service has something to check:
 
 - **Resend:** the retry key goes with every email and lasts 24 hours. A 409 or a
   server error counts as "uncertain", because the email may have gone; any other
   refusal is certain. Resend also rejects a key reused with a changed
-  email; `firstAttempt` prevents that for the notification. The receipt can still
-  change if an office does, which counts only as a failed receipt. Test that the
+  email; `firstAttempt` prevents that for both emails. Test that the
   firm receives the enquiry once.
 - **Turnstile:** add the final domain to the widget and set both real keys.
   The live site refuses Cloudflare's test keys, which let everyone through.
@@ -229,9 +247,9 @@ service has something to check:
    the email is the record.
 4. The receipt wording, approved by the firm.
 
-## Variables it will need
+## Variables it needs
 
-`RESEND_API_KEY`, `ENQUIRY_TO_EMAIL`, `TURNSTILE_SECRET_KEY`,
+`RESEND_API_KEY`, `ENQUIRY_TO_EMAIL`, `ENQUIRY_FROM_EMAIL`, `TURNSTILE_SECRET_KEY`,
 `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `UPSTASH_REDIS_REST_URL`,
 `UPSTASH_REDIS_REST_TOKEN`. See `docs/environment.md`.
 
@@ -251,7 +269,7 @@ after the pilot.
 - A failed send shows the form's failure message with entries kept.
 - A bot filling the hidden field, or a flood from one address, sends nothing.
 - Tests cover the action's results: received, invalid, failed, uncertain.
-- The "Test complete." notes on the confirmation are removed.
+- The live confirmation has no "Test complete." note (done, 28 December).
 
 ## Account ownership
 

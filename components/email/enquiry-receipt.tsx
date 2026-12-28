@@ -6,6 +6,7 @@ import {
 } from "@/components/email/email-shell";
 import { contact as siteContact } from "@/content/contact";
 import { emailBrand, receiptEmail as copy } from "@/content/enquiry-emails";
+import type { ReceiptContact } from "@/lib/email/send-enquiry";
 import { getSiteUrl } from "@/lib/metadata";
 import { routes } from "@/lib/routes";
 import { keepTogether } from "@/lib/typography";
@@ -33,7 +34,7 @@ export function EnquiryReceipt({
   contact = siteContact,
 }: {
   logoSrc?: string;
-  contact?: Pick<typeof siteContact, "email" | "offices">;
+  contact?: ReceiptContact;
 }) {
   return (
     <EmailShell preview={copy.text}>

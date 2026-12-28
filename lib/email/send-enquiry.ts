@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
+import type { contact } from "@/content/contact";
 import { receiptEmail } from "@/content/enquiry-emails";
 import { enquirySubject } from "@/lib/email/enquiry-details";
 import { guardEnquiry, type GuardServices } from "@/lib/email/guard";
@@ -14,11 +15,15 @@ export type OutgoingEmail = EmailBody & {
   subject: string;
 };
 
+/** The firm's details printed on the receipt. They never route an email. */
+export type ReceiptContact = Pick<typeof contact, "email" | "offices">;
+
 /** What a retry must repeat, so the provider sees the same email again. */
 export type FirstAttempt = {
   receivedAt: string;
   firmEmail: string;
   practiceLabel?: string;
+  receiptContact: ReceiptContact;
 };
 
 export type EnquiryServices = GuardServices & {
@@ -39,7 +44,7 @@ export type EnquiryTemplates = {
     receivedAt: Date,
     practiceLabel?: string,
   ) => Promise<EmailBody>;
-  receipt: () => Promise<EmailBody>;
+  receipt: (contact: ReceiptContact) => Promise<EmailBody>;
 };
 
 export type EnquiryOutcome =
@@ -107,6 +112,7 @@ export async function sendEnquiry({
   spamToken,
   address,
   firmEmail,
+  receiptContact,
   services,
   templates,
   practiceOptions,
@@ -115,7 +121,9 @@ export async function sendEnquiry({
   submissionId: unknown;
   spamToken: unknown;
   address: string;
+  /** Receives the enquiry, and the visitor's reply to the receipt. */
   firmEmail: string;
+  receiptContact: ReceiptContact;
   services: EnquiryServices;
   templates: EnquiryTemplates;
   practiceOptions?: { value: string; label: string }[];
@@ -135,12 +143,15 @@ export async function sendEnquiry({
 
   const id = enquiryKey(submission.data, enquiry);
 
+  let first: FirstAttempt = {
+    receivedAt: new Date().toISOString(),
+    firmEmail,
+    practiceLabel,
+    receiptContact,
+  };
+
   async function notification() {
-    const first = await services.firstAttempt(id, {
-      receivedAt: new Date().toISOString(),
-      firmEmail,
-      practiceLabel,
-    });
+    first = await services.firstAttempt(id, first);
     return {
       to: first.firmEmail,
       replyTo: enquiry.email,
@@ -156,8 +167,9 @@ export async function sendEnquiry({
   async function receiptMessage() {
     return {
       to: enquiry.email,
+      replyTo: first.firmEmail,
       subject: receiptEmail.subject,
-      ...(await templates.receipt()),
+      ...(await templates.receipt(first.receiptContact)),
     };
   }
 

@@ -144,8 +144,9 @@ export type SubmitEnquiry = (
   spamToken: string,
 ) => Promise<EnquiryResult>;
 
-/** Nothing was sent, or it went to the test inbox only. */
-export type EnquiryDelivery = "simulated" | "test" | "test-without-receipt";
+/** Really sent, not sent at all, or sent to the test inbox only. */
+export type EnquiryDelivery =
+  "live" | "simulated" | "test" | "test-without-receipt";
 
 export type EnquiryResult =
   | { status: "received"; delivery: EnquiryDelivery }

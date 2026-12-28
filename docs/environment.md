@@ -18,11 +18,11 @@ then Vercel's address, then the fallback in `content/site.ts`.
 
 The enquiry form (`integrations/email.md`):
 
-| Variable                                                 | For                         | When empty                                                                                                                  |
-| -------------------------------------------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Spam check                  | Cloudflare's test keys, which always pass. The live site refuses.                                                           |
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`     | Rate limit and safe retries | Kept in memory. The live site refuses.                                                                                      |
-| `RESEND_API_KEY`, `ENQUIRY_TO_EMAIL`                     | Enquiry email               | Delivery is simulated. With both set, `pnpm dev` sends test emails to `ENQUIRY_TO_EMAIL` only. Hosted sites never send yet. |
+| Variable                                                   | For                         | When empty                                                                                                                                          |
+| ---------------------------------------------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`   | Spam check                  | Cloudflare's test keys, which always pass. The live site refuses.                                                                                   |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`       | Rate limit and safe retries | Kept in memory. The live site refuses.                                                                                                              |
+| `RESEND_API_KEY`, `ENQUIRY_TO_EMAIL`, `ENQUIRY_FROM_EMAIL` | Enquiry email               | The live site refuses unless all three are set. Review sites always simulate. `pnpm dev` with the first two sends tests to `ENQUIRY_TO_EMAIL` only. |
 
 "Refuses" means the form says it couldn't send and offers the firm's email address.
 Set each pair together: test and real Turnstile keys don't work with each other.
@@ -166,7 +166,8 @@ Set for every page in `next.config.ts`.
 The policy is in report-only mode so it cannot break the site while it is
 checked. The public site has a tight list. `/admin` also allows the addresses
 [Sanity requires](https://www.sanity.io/docs/studio/system-requirements).
-`pnpm test:browser` fails if a tested page asks for anything outside the list.
+`pnpm test:browser` fails if a tested page asks for anything outside the list. It uses
+Cloudflare's test keys, so it needs an internet connection.
 
 1. Open the deployed site with the browser console open.
 2. Visit every page, open the menu, play a video, open Contact and its maps,

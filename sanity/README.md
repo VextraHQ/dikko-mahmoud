@@ -91,7 +91,7 @@ the site.
 | Site settings | General email, hours, offices in one line, office order, footer text, social profiles | Footer links, navigation, where enquiries are delivered                           |
 | Home page     | The top slides, and the order of featured articles, people (up to four) and practices | Firm story, all headings and the slide layout: Home is on visual hold             |
 | The Firm      | Top of page, figures, story, journey, values, working with us, our presence           | Small labels, the people section and advisory groups, which await the firm's list |
-| SME retainer  | Headings, introduction, and a description and services for the two tracks             | The track names, the "awaiting confirmation" notes and the enquiry button         |
+| SME retainer  | Headings, introduction, and a description and services for the two tracks             | The track names, the "being updated" notes and the enquiry button                 |
 | Legal pages   | Short description, date and sections                                                  | Title and address; the page shows no text until it is published                   |
 | FAQ           | Page (or one practice area page), question, answer, order and an optional image       | Each page's FAQ heading; practice pages reuse the shared FAQ heading              |
 

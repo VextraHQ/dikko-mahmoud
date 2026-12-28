@@ -5,17 +5,20 @@ project stands. Other documents link here instead of repeating it.
 
 ## Where we are
 
-The website and CMS are built for review on `feat/sanity-cms`. Launch now depends mostly on
-the firm's approval, content and access.
+Development is closed: Codex accepted the code on 28 December with no findings left. Only
+genuine faults are fixed from here. The firm wants to launch
+with what is ready and add the rest through the CMS. Unfinished sections stay visible with
+their notices, at the firm's request, so the firm can see what it still has to supply. The
+website and CMS are on `feat/sanity-cms`.
 
-| Part                          | Status             | What's left                                                                      |
-| ----------------------------- | ------------------ | -------------------------------------------------------------------------------- |
-| Foundation, design and motion | Built for review   | The firm's own photographs. Home is on visual hold.                              |
-| Website pages                 | Built for review   | Final text, profiles, permissions, SME/legal wording, office details             |
-| Review CMS                    | Working            | The firm checks the drafts and supplies what is missing                          |
-| Enquiry form and emails       | Built, not live    | Four keys in Vercel, sender, inbox, domain and a real email test                 |
-| Live site                     | Not started        | Approved content, domain, live dataset, final checks and written launch approval |
-| Handover                      | Editing guide done | Tutorial, training, recovery and ownership                                       |
+| Part                          | Status                  | What's left                                                                        |
+| ----------------------------- | ----------------------- | ---------------------------------------------------------------------------------- |
+| Foundation, design and motion | Built for review        | The firm's own photographs. Home is on visual hold.                                |
+| Website pages                 | Built for review        | Final text, profiles, permissions, SME/legal wording, office details               |
+| Review CMS                    | Working                 | The firm checks the drafts and supplies what is missing                            |
+| Enquiry form and emails       | Built, waiting for keys | Keys in Vercel, sending domain, the firm's confirmed inbox and one real email test |
+| Live site                     | Not started             | Approved content, domain, live dataset, final checks and written launch approval   |
+| Handover                      | Editing guide done      | Tutorial, training, recovery and ownership                                         |
 
 - **In the review CMS:** the site's existing content. Offices, people, practice areas, Home,
   The Firm and Site settings were published for review on 27 December, and all 25 FAQs on
@@ -27,7 +30,7 @@ the firm's approval, content and access.
   still works. Check the address again after the next branch deployment.
 - **Cookie Policy:** the [page, notice and visitor choices](routes/legal.md#cookie-policy-proposal)
   are built. The wording is with the firm to review.
-- **Emails:** hosted sites never send any.
+- **Emails:** the live site will send once its keys are added. Review sites never send.
 - **Approval:** the design is approved (confirmed by Hassan, 27 December). The final text
   and the launch itself still need the firm's approval.
 - **On hold at the firm's request:** Careers and Awards.
@@ -36,10 +39,12 @@ the firm's approval, content and access.
 
 ## Next
 
-1. The firm sends what is listed in the [delivery checklist](handover-checklist.md)
-   section 3, and confirms whether it is keeping `dikkoandmahmoud.com`.
-2. Vextra completes the [checks after the Vercel move](vercel-transfer.md#after).
-3. Follow the [launch plan](delivery-plan.md).
+1. The firm answers the five launch questions in the [launch plan](delivery-plan.md#what-the-firm-gives-us-first).
+   The rest of the [delivery checklist](handover-checklist.md) section 3 can follow through the CMS.
+2. Hassan settles commercial Vercel hosting before the trial ends on 11 January, then
+   approves the push. GitHub stays public (Hassan, 28 December).
+3. Vextra completes the [checks after the Vercel move](vercel-transfer.md#after).
+4. Follow the [launch plan](delivery-plan.md), then merge to `main`.
 
 ## Don't, without Hassan's approval
 

@@ -35,7 +35,7 @@ export const peopleHome = {
   eyebrow: "Our people",
   heading: "Experienced minds. A personal commitment.",
   description:
-    "Meet the four partners featured in this preview. Further team profiles will follow once confirmed by the firm.",
+    "Meet the partners behind our advice. Further team profiles will follow.",
   action: "Meet our lawyers",
 };
 

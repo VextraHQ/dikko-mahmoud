@@ -190,7 +190,7 @@ export function projectSmePage(
 
 /**
  * The legal pages. Until the firm approves a document the page keeps its
- * "awaiting approval" state; `legalPresentation` makes the final check.
+ * "being updated" notice; `legalPresentation` makes the final check.
  */
 export function projectLegalDocuments(
   documents: readonly LegalEditorDocument[],

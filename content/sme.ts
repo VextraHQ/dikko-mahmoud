@@ -18,8 +18,7 @@ export const smeRetainer = {
       services: [] as string[],
     },
   ],
-  pendingHeading: "Service details awaiting confirmation",
-  pendingDescription:
-    "The firm’s approved description and services for this track will appear here once supplied.",
+  pendingHeading: "Service details are being updated",
+  pendingDescription: "Please contact our team for further details.",
   reviewNote: "Presentation preview · retainer content awaiting firm approval",
 };

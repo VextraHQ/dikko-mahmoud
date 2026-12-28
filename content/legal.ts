@@ -59,10 +59,8 @@ export function getLegalDocument(key: LegalDocument["key"]) {
 export const legalCopy = {
   eyebrow: "Legal information",
   navHeading: "Legal documents",
-  pendingHeading: "Text awaiting firm approval",
-  pendingDescription:
-    "This page is a presentation preview. The firm’s approved text will appear here once supplied and confirmed.",
-  datePending: "Update date awaiting firm approval",
+  pendingHeading: "This information is being updated",
+  pendingDescription: "Please contact our team for further details.",
   updatedLabel: "Last updated",
 };
 

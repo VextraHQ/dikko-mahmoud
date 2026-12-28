@@ -80,6 +80,12 @@ test("Contact names what is missing, then sends a test enquiry", async ({
   await expect(
     page.getByText(enquiryForm.received.testNotes.simulated),
   ).toBeVisible({ timeout: 20_000 });
+
+  const menu = await page.locator("header").first().boundingBox();
+  const received = await page
+    .getByText(enquiryForm.received.eyebrow)
+    .boundingBox();
+  expect(received!.y).toBeGreaterThan(menu!.y + menu!.height);
 });
 
 test("a map loads from Google only when it is asked for", async ({ page }) => {

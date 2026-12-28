@@ -141,9 +141,9 @@ export const practiceCopy = {
   menuDescription: "Browse our areas of practice and the services within each.",
   menuAction: "View all practice areas",
   servicePending:
-    "Service detail is awaiting editorial confirmation for this preview.",
+    "This information is being updated. Please contact our team for further details.",
   detailPending:
-    "Detailed services, experience and practice-specific content are being prepared for this preview.",
+    "Information about this practice is being updated. Please contact our team for further details.",
   needsEyebrow: "Your needs",
   servicesEyebrow: "Legal support",
   servicesHeading: "How we can help.",

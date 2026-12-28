@@ -158,7 +158,7 @@ export const practiceDocument = {
               type: "text",
               rows: 3,
               description:
-                "Shown when a visitor opens the service. Leave blank to show a note that the details are being prepared.",
+                "Shown when a visitor opens the service. Leave blank to show a note that the details are being updated.",
             },
           ],
         },

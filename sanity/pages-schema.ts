@@ -34,7 +34,7 @@ const milestone = {
       type: "text",
       rows: 3,
       description:
-        "One or two sentences. Leave blank to use the chosen person’s career milestone for the same year; with neither, the page says the story is awaiting confirmation.",
+        "One or two sentences. Leave blank to use the chosen person’s career milestone for the same year; with neither, the page says more will be added.",
     },
     {
       name: "person",
@@ -233,7 +233,7 @@ const retainerTrack = (name: string, title: string) => ({
       type: "text",
       rows: 3,
       description:
-        "What this track covers. Don't enter fees, prices or contract terms. Leave blank to show a note that the details are awaiting confirmation.",
+        "What this track covers. Don't enter fees, prices or contract terms. Leave blank to show a note that the details are being updated.",
     },
     {
       name: "services",
@@ -298,14 +298,14 @@ const legalDocument = {
       title: "Last updated",
       type: "date",
       description:
-        "The date readers see. Enter the date the firm approved this wording. Leave blank and the page says the date is awaiting approval.",
+        "The date readers see. Enter the date the firm approved this wording. Leave blank and no date is shown.",
     },
     {
       name: "sections",
       title: "Sections",
       type: "array",
       description:
-        "The full wording, section by section. Drag to order. Publish only text the firm has approved; until then the page says it is awaiting approval.",
+        "The full wording, section by section. Drag to order. Publish only text the firm has approved; until then the page says it is being updated.",
       of: [
         {
           name: "legalSection",

@@ -1,6 +1,6 @@
 # Website delivery and handover checklist
 
-**Updated 27 December 2026.** This lists what is done and what is left. The current status
+**Updated 28 December 2026.** This lists what is done and what is left. The current status
 is in the [roadmap](roadmap.md), and the steps to launch are in the
 [launch plan](delivery-plan.md).
 
@@ -64,6 +64,9 @@ detailed decisions and evidence.
       27 December, with approved assets; check crops, alt text,
       loading and responsive layouts using final content. Use
       [media-review.md](media-review.md) for asset preparation.
+- [x] Unfinished sections stay visible at launch with their notices, at the firm's
+      request (Hassan, 28 December). Drafts, and matters without the client's agreement,
+      stay private.
 - [ ] Verify selected matters, client logos and related links follow the firm's
       consent decisions; restore eligible sections only when approved.
 - [x] Keep malformed imported Insights out of listings and the sitemap if
@@ -174,15 +177,18 @@ See [email integration](integrations/email.md) and [environment settings](enviro
       (24 December, delivery still simulated). The inbox in `content/contact.ts`
       still needs the firm's confirmation, below.
 - [x] Changing the public email in the CMS no longer changes where enquiries would go
-      (27 December). Set `ENQUIRY_TO_EMAIL` to the firm's confirmed inbox at launch.
-- [x] A retry repeats the first try's inbox, subject and text (25 December).
+      (27 December), or replies to the receipt (28 December). Set `ENQUIRY_TO_EMAIL` to the firm's confirmed inbox at launch.
+- [x] A retry repeats the first try's inbox, subject and text (25 December), and the
+      whole receipt (28 December).
 - [x] Resend connected for test emails from the local development server only
-      (25 December). Hosted sites still simulate delivery.
-- [ ] **When turning on live email:** remove the "Test complete." notes from the
-      form's confirmation, in the same change that turns real sending on.
+      (25 December). Review sites always simulate delivery.
+- [x] Live sending built (28 December): the firm's notification, the visitor's receipt and
+      a reply address on both. The live confirmation has no test note, and a missing
+      setting shows a failure, never a false success. Tested with stand-in services only.
+- [ ] Set `RESEND_API_KEY`, `ENQUIRY_TO_EMAIL` and `ENQUIRY_FROM_EMAIL` in Vercel for
+      Production only ([steps](integrations/email.md#going-live)).
 - [ ] Verify actual firm notification, visitor receipt, reply-to, failure/timeout
-      and bounce handling. A retried enquiry must reach the firm once; the visitor's
-      receipt can still change if office details change between tries. Test the templates in real
+      and bounce handling. A retried enquiry must reach the firm once. Test the templates in real
       mail clients and confirm the firm's intake owner. Enable live delivery
       only with approval.
 

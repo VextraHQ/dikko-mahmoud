@@ -124,11 +124,12 @@ the preselection follows once the page has loaded.
 - **Privacy link:** opens in a new tab, so the entries are not lost.
 - **Long messages:** nothing is cut. The counter turns red and Send asks for a shorter one.
 
-### Preview submission
+### Submission
 
 A Server Action validates the enquiry with the same Zod schema the form uses,
-runs the simulated delivery workflow and returns
-`{ status: "received", delivery }`. A hidden honeypot field rejects simple
+runs the delivery workflow and returns `{ status: "received", delivery }`. The
+confirmation carries a test note everywhere except the live site, and opens just below
+the menu so "Enquiry received" is always seen. A hidden honeypot field rejects simple
 bots. Each call also carries the form's submission ID (see
 [integrations/email.md](../integrations/email.md) → Retries and duplicates).
 Anything not received returns one of the statuses above. If a browser fills the hidden
@@ -161,8 +162,8 @@ field by mistake, the form clears it and offers "Try again".
 ## Delivery
 
 The firm notification, visitor receipt, spam check, rate limit, timeouts and
-duplicate protection are built. Real Turnstile and Upstash keys work locally; the
-review site still needs them, and it simulates email delivery. See
+duplicate protection are built. Live sending is built too and waits for its keys. Real Turnstile and Upstash keys
+work locally; the review site still needs them, and it simulates email delivery. See
 [integrations/email.md](../integrations/email.md).
 
 ## Verification
@@ -183,4 +184,4 @@ Built locally with fixtures; the page still reads `content/`. Field ownership is
 
 ## Connected review
 
-Connected review mode reads Site settings, office records and Contact FAQs from Sanity. The enquiry form uses the published practice catalogue, including server validation, while delivery remains simulated. The temporary Resend key is kept in the local environment.
+Connected review mode reads Site settings, office records and Contact FAQs from Sanity. The enquiry form uses the published practice catalogue, including server validation, while delivery there remains simulated. The temporary Resend key is kept in the local environment.

@@ -72,7 +72,12 @@ export function useEnquiryForm({
   // Move focus to the confirmation so screen readers announce the outcome
   // and keyboard users are not left on a button that no longer exists.
   useEffect(() => {
-    if (sent) confirmationRef.current?.focus();
+    if (!sent) return;
+    confirmationRef.current?.focus({ preventScroll: true });
+    confirmationRef.current?.scrollIntoView({
+      block: "start",
+      behavior: "instant",
+    });
   }, [sent]);
 
   function fail(status: Parameters<typeof failureAfter>[1]) {

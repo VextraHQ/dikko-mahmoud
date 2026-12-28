@@ -8,7 +8,7 @@ import { contact } from "@/content/contact";
 import { outagePracticeOptions } from "@/lib/email/enquiry-details";
 import { visitorAddress } from "@/lib/email/guard";
 import { renderEmail } from "@/lib/email/render";
-import { sendsTestEmails } from "@/lib/email/resend";
+import { deliveryMode } from "@/lib/email/resend";
 import { sendEnquiry, type EnquiryTemplates } from "@/lib/email/send-enquiry";
 import { enquiryServices } from "@/lib/email/services";
 import { readSiteContent } from "@/lib/editor/site-content";
@@ -16,7 +16,7 @@ import type { EnquiryFailure, EnquiryResult } from "@/lib/enquiry";
 
 const services = enquiryServices();
 
-/** Set on the server, so a CMS edit can't redirect confidential enquiries. */
+/** Set on the server, so a CMS edit can't redirect enquiries or replies. */
 const enquiryInbox = () => process.env.ENQUIRY_TO_EMAIL || contact.email;
 
 const refusals = {
@@ -25,7 +25,7 @@ const refusals = {
   "guard-failed": "failed",
 } satisfies Record<string, EnquiryFailure>;
 
-const templatesFor = (firmContact: typeof contact): EnquiryTemplates => ({
+const templates: EnquiryTemplates = {
   notification: (enquiry, receivedAt, practiceLabel) =>
     renderEmail(
       createElement(EnquiryNotification, {
@@ -34,9 +34,9 @@ const templatesFor = (firmContact: typeof contact): EnquiryTemplates => ({
         practiceLabel,
       }),
     ),
-  receipt: () =>
-    renderEmail(createElement(EnquiryReceipt, { contact: firmContact })),
-});
+  receipt: (receiptContact) =>
+    renderEmail(createElement(EnquiryReceipt, { contact: receiptContact })),
+};
 
 /** An enquiry still goes through on the site's own details if Sanity is down. */
 async function enquiryDetails(input: unknown) {
@@ -59,8 +59,8 @@ async function enquiryDetails(input: unknown) {
 }
 
 /**
- * Receives a Contact enquiry. The whole workflow runs, but the firm and the
- * visitor are never emailed yet. Plan: docs/integrations/email.md.
+ * Receives a Contact enquiry. Only the live site emails the firm and the
+ * visitor. Details: docs/integrations/email.md.
  */
 export async function submitEnquiry(
   input: unknown,
@@ -74,9 +74,13 @@ export async function submitEnquiry(
     spamToken,
     address: visitorAddress(await headers()),
     firmEmail: enquiryInbox(),
+    receiptContact: {
+      email: firmContact.email,
+      offices: firmContact.offices,
+    },
     practiceOptions,
     services,
-    templates: templatesFor(firmContact),
+    templates,
   });
 
   if (outcome.status === "invalid") return { status: "invalid" };
@@ -98,7 +102,8 @@ export async function submitEnquiry(
   if (receiptFailed) {
     console.warn(`Enquiry ${outcome.id.slice(0, 12)}: receipt not sent`);
   }
-  if (!sendsTestEmails()) return { status: "received", delivery: "simulated" };
+  const mode = deliveryMode();
+  if (mode !== "test") return { status: "received", delivery: mode };
   return {
     status: "received",
     delivery: receiptFailed ? "test-without-receipt" : "test",

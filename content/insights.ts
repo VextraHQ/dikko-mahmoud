@@ -16,4 +16,4 @@ export function getInsightAuthor(article: { authorId?: string | null }) {
   return article.authorId ? getPerson(article.authorId) : undefined;
 }
 
-export const insightAuthorPending = "Author awaiting firm confirmation";
+export const insightAuthorPending = "Author to be confirmed";
